@@ -1,6 +1,6 @@
 import { mediaUrl } from '../../shared/api'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarX, CircleAlert, Clock, Info, Plus, SearchCheck } from 'lucide-react'
+import { CalendarX, CircleAlert, Clock, Info, Plus, SearchCheck, Store } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -15,6 +15,7 @@ import {
 import type { SavedCard } from '../api/cards'
 import { declineMessageKey, errorTone } from '../api/errors'
 import { getAvailability, type StadiumDetail, type TimeSlot } from '../api/stadiums'
+import { useLoginUser } from '../auth/sessionContext'
 import { AddCardSheet } from '../cards/AddCardSheet'
 import { CardRow } from '../cards/CardRow'
 import { useCards } from '../cards/queries'
@@ -89,6 +90,8 @@ function ChooseTime({
 function Checkout({ params }: { params: CheckoutParams }) {
   const { t } = useTranslation()
   const goBack = useGoBack()
+  const navigate = useNavigate()
+  const me = useLoginUser()
   const detail = useStadium(params.stadiumId)
   // Background refetches must never swap the form out mid-payment: availability
   // is read once here, and once the form has shown, its stadium and hour stay.
@@ -146,6 +149,21 @@ function Checkout({ params }: { params: CheckoutParams }) {
     )
   }
   const { stadium, slot } = shown
+  // An owner cannot take their own pitch through the player flow (backend 403 OWN_STADIUM):
+  // say so here, before a card is chosen, rather than refuse the payment.
+  if (stadium.ownerId === me.id) {
+    return (
+      <Screen header={header}>
+        <StateView
+          icon={Store}
+          title={t('checkout.ownStadiumTitle')}
+          description={t('checkout.ownStadiumText')}
+          actionLabel={t('checkout.toOwnerMode')}
+          onAction={() => navigate('/owner', { replace: true })}
+        />
+      </Screen>
+    )
+  }
   return (
     <CheckoutForm
       params={params}
@@ -409,7 +427,7 @@ function CheckoutForm({
         </div>
       )}
       {state.kind === 'failed' && (
-        <Notice tone={errorTone(state.errorKey)}>{t(state.errorKey)}</Notice>
+        <Notice tone={errorTone(state.errorKey)}>{state.message ?? t(state.errorKey)}</Notice>
       )}
 
       <Card className="flex gap-3 p-3">

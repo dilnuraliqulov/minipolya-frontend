@@ -493,9 +493,10 @@ never a hard-coded string, not even a placeholder or an `aria-label`. Uzbek
 uses `ʻ` (U+02BB) in oʻ/gʻ and `ʼ` (U+02BC) for the tutuq belgisi. Claude
 writes the ru/en translations itself and lists every new key in
 `docs/translations-to-review.md` for a native speaker to check. Backend error
-prose is never shown: `src/miniapp/api/errors.ts` is the **one** mapping from
+prose is not shown: `src/miniapp/api/errors.ts` is the **one** mapping from
 an `ApiError` (code → status → exact message from `shared/api/messages.ts`)
-to a translation key.
+to a translation key. The one exception is a 403 with no key of its own
+(`backendDetail`): its real reason is shown rather than a generic "no permission".
 
 **Look.** Light and dark from the shared tokens; the Mini App palette from
 `design/telegram-webapp.pen` (`p3-*` variables) overrides the shared variable
@@ -580,6 +581,9 @@ lists. Only a declined card may be retried with another card.
 
 **Owner mode** (`/owner/*`, entered from Profil → Ega rejimi) shows the
 **owner's own prices**; amounts the owner types are soʻm → `somToTiyin`.
+
+**Card numbers** are 16 digits starting 8600 / 5614 (Uzcard) or 9860 (Humo) —
+`cards/cardInput.ts` `BRANDS`, the same rule as the backend's `CardMask`.
 
 **Card data.** The card number, expiry and SMS code live only in
 `AddCardSheet`'s state and reach the API through plain calls — never

@@ -878,7 +878,7 @@ Creates the booking **and charges the chosen saved card in the same call.**
 | 400 | `"Stadium is closed on <date>"` (a `stadium_closure` overlaps) |
 | 400 | `"Cannot book more than 4 weeks ahead"` |
 | 400 | `"This stadium requires full payment; it has no minimum booking amount"` (`MINIMUM` on a stadium with no minimum) |
-| 403 | `"You cannot book your own stadium; add a manual booking instead"` |
+| 403 | `code: "OWN_STADIUM"`, `"Bu sizning maydoningiz. Uni band qilish uchun ega rejimida qoʻlda bron qoʻshing"` — the player owns the stadium (backend 2026-11-30); the Mini App says so before checkout from `ownerId` |
 | 404 | `"Stadium not available"` (missing, not approved, or inactive) |
 | 404 | `"Card not found"` (unknown, not the caller's, or deactivated) |
 | 404 | `"User not found"` |
@@ -1152,7 +1152,7 @@ never stored, logged or returned.
 |---|---|---|
 | `id` | UUID | the only handle the client ever uses |
 | `maskedNumber` | string | `"8600 •••• •••• 1234"` (`provider/CardMask`, both providers, since `9e9acb5`); cards saved earlier keep `"8600 •••• 1234"` — the client must show both |
-| `cardType` | string | `uzcard` (8600…) \| `humo` (9860…) \| `unknown` |
+| `cardType` | string | `uzcard` (8600…, 5614…) \| `humo` (9860…) \| `unknown` |
 | `expiry` | string | `MM/YY` as the provider reports it |
 | `isActive` | boolean | |
 | `createdAt` | timestamp (UTC) | |
@@ -1168,7 +1168,7 @@ There is **no token field** — payment calls take `cardId`.
 | `cardNumber` | string | yes | `@Pattern(\d{16})` — `"cardNumber must be 16 digits"` |
 | `expiry` | string | yes | `@Pattern(\d{2}/\d{2})` — `"expiry must be MM/YY"` |
 
-Only **Uzcard (`8600…`) and Humo (`9860…`)** are bound; the expiry must not have
+Only **Uzcard (`8600…`, `5614…`) and Humo (`9860…`)** are bound (16 digits; anything else is a 400 `CARD_NOT_SUPPORTED` before ATMOS is asked); the expiry must not have
 passed. No Luhn check.
 
 **Response** — `{ "bindingId": string, "maskedPhone": string }` (where the
@@ -1184,7 +1184,7 @@ The `message` is Uzbek Latin with `'` for ʻ/ʼ; branch on `code`:
 
 | `code` | When | `message` |
 |---|---|---|
-| `CARD_NOT_SUPPORTED` | not Uzcard / Humo (ATMOS `STPIMS-ERR-117`, `-050`) | `"Faqat Uzcard va Humo kartalari qabul qilinadi"` |
+| `CARD_NOT_SUPPORTED` | not Uzcard / Humo (ATMOS `STPIMS-ERR-117`, `-050`) | `"Bu turdagi karta qoʻllab-quvvatlanmaydi"` |
 | `CARD_EXPIRY_INVALID` | the expiry does not match the card (`-090`, `-004`) | `"Karta raqami yoki amal qilish muddati noto'g'ri"` |
 | `CARD_EXPIRED` | the card has expired (`-067`) | `"Kartaning amal qilish muddati tugagan"` |
 | `SMS_CODE_WRONG` | wrong SMS code (`-098`); the binding stays open | `"SMS kod noto'g'ri"` |
@@ -1219,7 +1219,7 @@ cooldown), `SMS_RESEND_UNAVAILABLE`, `BINDING_NOT_FOUND`; 404
 502 (§1.7).
 
 **Fake provider (dev and tests, since `9e9acb5`).** It answers like ATMOS and
-keeps its state across restarts. Any 16 digits starting `8600`/`9860` with an
+keeps its state across restarts. Any 16 digits starting `8600`/`5614`/`9860` with an
 expiry not passed bind (`13/29` → `CARD_EXPIRY_INVALID`, last month →
 `CARD_EXPIRED`, `4111…` → `CARD_NOT_SUPPORTED`); **any 6-digit code** confirms,
 `000000` → `SMS_CODE_WRONG`, `999999` → `SMS_CODE_EXPIRED`. Card endings pick a

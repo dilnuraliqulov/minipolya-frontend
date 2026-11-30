@@ -16,8 +16,10 @@ export const API_CODES = {
   accountBlocked: 'ACCOUNT_BLOCKED',
   /** 409 from `PATCH /api/users/me`: the phone belongs to another account. */
   phoneTaken: 'PHONE_TAKEN',
+  /** 403 from `POST /api/bookings`: the player owns this stadium (a manual booking instead). */
+  ownStadium: 'OWN_STADIUM',
   // Adding a card (POST /api/cards, /resend, /confirm): 400s from CardBindingException.
-  /** Not an Uzcard / Humo number. */
+  /** Not a card this platform takes (16 digits, 8600 / 5614 / 9860). */
   cardNotSupported: 'CARD_NOT_SUPPORTED',
   /** The number and expiry do not match a card. */
   cardExpiryInvalid: 'CARD_EXPIRY_INVALID',

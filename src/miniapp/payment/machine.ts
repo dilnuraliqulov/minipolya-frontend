@@ -1,6 +1,6 @@
 import { API_CODES, isApiError } from '../../shared/api'
 import { getBooking, type Booking } from '../api/bookings'
-import { errorMessageKey, type ErrorMessageKey } from '../api/errors'
+import { backendDetail, errorMessageKey, type ErrorMessageKey } from '../api/errors'
 import { getMyPayments } from '../api/payments'
 
 export type PaymentType = 'booking' | 'remainder'
@@ -15,7 +15,8 @@ export type PaymentState =
   | { kind: 'slotTaken' }
   /** R28: the booking's hold ran out before it was paid; the slot must be booked again. */
   | { kind: 'holdExpired' }
-  | { kind: 'failed'; errorKey: ErrorMessageKey }
+  /** `message`: the backend's own words for a 403 this client has no text for (backendDetail). */
+  | { kind: 'failed'; errorKey: ErrorMessageKey; message?: string }
 
 export interface RunPaymentOptions {
   paymentType: PaymentType
@@ -124,7 +125,10 @@ export async function runPayment(
     } else if (paymentType === 'booking' && isApiError(error) && error.status === 409) {
       return { kind: 'slotTaken' }
     } else {
-      return { kind: 'failed', errorKey: errorMessageKey(error) }
+      const message = backendDetail(error)
+      return message === undefined
+        ? { kind: 'failed', errorKey: errorMessageKey(error) }
+        : { kind: 'failed', errorKey: errorMessageKey(error), message }
     }
   }
   if (isSuccess(booking, paymentType)) return { kind: 'success', booking }

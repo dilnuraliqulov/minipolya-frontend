@@ -108,7 +108,7 @@
     "cardDeclined": "The card was declined. Choose another card or check this one.",
     "insufficientFunds": "Not enough money on the card. Choose another card or top this one up.",
     "providerUnavailable": "The payment system is temporarily unavailable. Please try again shortly.",
-    "cardNotSupported": "Only Uzcard and Humo cards are accepted.",
+    "cardNotSupported": "This type of card is not supported.",
     "cardExpiryInvalid": "The card number or expiry date is wrong. Check them and try again.",
     "cardExpired": "This card has expired. Use another card.",
     "smsCodeWrong": "Wrong SMS code. Enter it again.",
@@ -150,7 +150,8 @@
     "districtRequired": "Choose a district.",
     "descriptionLength": "More details can be at most 500 characters.",
     "landmarkLength": "The landmark can be at most 150 characters.",
-    "locationRequired": "Mark the pitch on the map."
+    "locationRequired": "Mark the pitch on the map.",
+    "ownStadium": "This is your pitch. To take it, add a manual booking in owner mode."
   },
   "languages": {
     "uz": "Oʻzbekcha",
@@ -348,7 +349,10 @@
     "badLinkTitle": "No time chosen",
     "badLinkText": "Choose a free time on the pitch page.",
     "slotGoneTitle": "This time is no longer free",
-    "chooseTime": "Choose a time"
+    "chooseTime": "Choose a time",
+    "ownStadiumTitle": "This is your pitch",
+    "ownStadiumText": "You cannot book your own pitch as a player. Add a manual booking in owner mode, under the schedule.",
+    "toOwnerMode": "Switch to owner mode"
   },
   "favorites": {
     "emptyTitle": "No favourite pitches yet",
@@ -373,7 +377,7 @@
     "privacy": "Card details are not stored in MiniPolya.",
     "footer": "Card details are not stored in MiniPolya — only a payment token is kept.",
     "numberLength": "The card number must have 16 digits",
-    "numberBrand": "Only Uzcard (8600…) and Humo (9860…) cards are accepted",
+    "numberBrand": "This type of card is not supported",
     "expiryShape": "Enter the expiry as MM/YY, e.g. 08/28",
     "expiryPast": "This card has expired",
     "noInternet": "No internet connection",
@@ -387,7 +391,11 @@
     "deleteText": "{{card}} will be removed from the list. You can add it again later.",
     "deleteConfirm": "Delete",
     "back": "Back",
-    "deleted": "Card deleted"
+    "deleted": "Card deleted",
+    "numberPlaceholder": "0000 0000 0000 0000",
+    "expiryPlaceholder": "MM/YY",
+    "supported": "Uzcard and Humo cards",
+    "previewHolder": "Card"
   },
   "bookings": {
     "status": {
