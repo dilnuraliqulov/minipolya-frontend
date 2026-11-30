@@ -102,9 +102,7 @@ describe('Maydon qoʻshish — the wizard', () => {
     expect(await screen.findByText('4/6 · Qulayliklar')).toBeInTheDocument()
     next()
     expect(await screen.findByText('5/6 · Ish vaqti va narx')).toBeInTheDocument()
-    expect(
-      screen.getByText('Oʻyinchilar karta toʻlovi hisobiga biroz yuqoriroq narxni koʻradi.'),
-    ).toBeInTheDocument()
+    expect(screen.getByText(/^Oʻyinchilar aynan shu narxni koʻradi\./)).toBeInTheDocument()
     next()
     expect(screen.getByText('Narx 10 000 dan 5 000 000 soʻmgacha boʻlsin')).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Sizning narxingiz (1 soat)'), {

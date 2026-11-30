@@ -352,7 +352,17 @@
     "chooseTime": "Choose a time",
     "ownStadiumTitle": "This is your pitch",
     "ownStadiumText": "You cannot book your own pitch as a player. Add a manual booking in owner mode, under the schedule.",
-    "toOwnerMode": "Switch to owner mode"
+    "toOwnerMode": "Switch to owner mode",
+    "fullTitle": "Full payment",
+    "minimumTitle": "Minimum payment",
+    "minimumNote": "{{now}} now, the remaining {{rest}} on game day (card or cash)",
+    "fullNote": "All of it now, nothing left to pay later",
+    "fullOnlyBelowFee": "This pitch’s minimum is not above the service fee, so only full payment is available.",
+    "fullOnlyAboveFull": "The minimum is not below the full price, so only full payment is available.",
+    "breakdown": "Price breakdown",
+    "pitchPrice": "Pitch price",
+    "serviceFee": "Service fee",
+    "payNow": "Due now"
   },
   "favorites": {
     "emptyTitle": "No favourite pitches yet",
@@ -462,7 +472,9 @@
     "payRestButton": "Pay · {{amount}}",
     "restPaid": "Payment received",
     "notFoundTitle": "Booking not found",
-    "notFoundText": "This booking does not exist or is not yours."
+    "notFoundText": "This booking does not exist or is not yours.",
+    "pitchRental": "Pitch rental",
+    "receipt": "View receipt"
   },
   "review": {
     "rate": "Rate the game",
@@ -608,7 +620,9 @@
     "leaveText": "You will leave {{name}}. To come back, ask the captain for a link.",
     "leaveConfirm": "Leave",
     "left": "You left the team",
-    "emptyHow": "Create a team, find an opponent, and split the pitch between the two sides."
+    "emptyHow": "Create a team, find an opponent, and split the pitch between the two sides.",
+    "pitchShare": "Pitch share (half)",
+    "holdExplain": "Until an opponent is found, the money is blocked on your card. It is charged when an opponent joins and returned in full if none is found."
   },
   "game": {
     "title": "Game",
@@ -645,7 +659,13 @@
     "payButton": "Pay · {{amount}}",
     "unclearTitle": "Check the result",
     "unclearText": "No answer came back. The payment may have gone through — check My games instead of trying again.",
-    "toGames": "Go to My games"
+    "toGames": "Go to My games",
+    "payRest": "Pay the rest",
+    "teamsPayment": "Teams’ payments",
+    "paidNow": "Paid now",
+    "optionFull": "Full",
+    "optionMinimum": "Minimum",
+    "side": "Side {{side}}"
   },
   "accept": {
     "title": "Accept the challenge",
@@ -787,7 +807,8 @@
       "updated": "Price rule saved",
       "editBase": "Change the base price",
       "base": "Base price",
-      "baseText": "For every hour no price rule covers. The player price is worked out from it."
+      "baseText": "For every hour no price rule covers. The player price is worked out from it.",
+      "receives": "Paid by card, you receive: {{amount}} (after the ATMOS fee)"
     },
     "closures": {
       "title": "Closed days",
@@ -901,7 +922,7 @@
       "hoursNote": "Whole hours only, 24-hour format. Closing after midnight is allowed (06:00 at the latest).",
       "yourPrice": "Your price (1 hour)",
       "priceHint": "From 10 000 to 5 000 000 UZS",
-      "playerPriceNote": "Players see a slightly higher price because of the card payment.",
+      "playerPriceNote": "Players see exactly this price. The platform’s service fee is added on top separately and is not taken from you; on card payments ATMOS takes its fee from your part.",
       "reviewHours": "Opening hours",
       "reviewPrice": "Your price",
       "perHour": "{{price}} / hour",
@@ -1014,7 +1035,7 @@
     },
     "terms": {
       "minimum": "Deposit",
-      "playerPays": "Players pay: {{amount}}",
+      "playerPays": "The player pays now: {{amount}} (service fee included)",
       "title": "Booking terms",
       "agreed": "Agreed with the platform",
       "cancel": "Free cancellation",

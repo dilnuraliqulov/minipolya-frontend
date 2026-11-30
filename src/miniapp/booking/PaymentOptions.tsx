@@ -3,100 +3,158 @@ import { useTranslation } from 'react-i18next'
 import type { PaymentOption } from '../api/bookings'
 import { cx } from '../components'
 import { formatMoney } from '../format'
+import { fullOnlyKey, type MinimumReason } from './fullOnly'
 
 /**
- * "Toʻlov turi" (design E12). With a deposit on the slot (`depositAmount` and
- * `remainderAmount` straight from the availability) the player chooses between
- * Oldindan toʻlov and Toʻliq toʻlov; without one there is no choice — only the
- * full price, shown as the one option.
+ * "Toʻlov turi": two option cards, every amount straight from the backend.
  *
- * A team game (T12) uses the same cards with its quote's amounts; there the part
- * payment is called "Minimal toʻlov" (`kind="team"`).
+ * - **Minimal toʻlov** — what is paid now (`deposit`) and what is left for the game day
+ *   (`remainder`), by card or in cash. Shown only when the backend offers it.
+ * - **Toʻliq toʻlov** — `total`, the whole price (service fee included).
+ *
+ * Without a minimum there is no choice: the full payment is the one card, with the one-line
+ * reason the backend gave (`reason`). The same cards serve a booking and a team game.
  */
 export function PaymentOptions({
   value,
   onChange,
-  price,
+  total,
   deposit,
   remainder,
+  reason,
   disabled,
-  kind = 'booking',
 }: {
   value: PaymentOption
   onChange: (option: PaymentOption) => void
-  price: number
+  /** Tiyin: the full payment. */
+  total: number
+  /** Tiyin: what the minimum charges now; absent when it is not offered. */
   deposit?: number
+  /** Tiyin: what is left after the minimum. */
   remainder?: number
+  /** Why only full is offered (when `deposit` is absent). */
+  reason?: MinimumReason
   disabled?: boolean
-  /** `team`: the part payment reads "Minimal toʻlov" instead of "Oldindan toʻlov". */
-  kind?: 'booking' | 'team'
 }) {
   const { t } = useTranslation()
   const id = useId()
-  const fullLabel = t('checkout.full', { amount: formatMoney(price) })
+  const fullTitle = t('checkout.fullTitle')
+  const fullAmount = formatMoney(total)
 
   if (deposit === undefined) {
     return (
       <div className="flex flex-col gap-2">
-        <div className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-accent bg-background px-4">
-          <span className="flex-1 text-md font-medium text-primary">{fullLabel}</span>
-          <Dot checked />
-        </div>
-        <p className="px-1 text-sm text-secondary">{t('checkout.fullOnly')}</p>
+        <OptionCard
+          id={`${id}-FULL`}
+          title={fullTitle}
+          amount={fullAmount}
+          checked
+          disabled={disabled}
+        />
+        <p className="px-1 text-sm text-secondary">{t(fullOnlyKey(reason))}</p>
       </div>
     )
   }
 
-  const options: Array<{ option: PaymentOption; label: string; note?: string }> = [
-    {
-      option: 'MINIMUM',
-      label: t(kind === 'team' ? 'checkout.minimum' : 'checkout.deposit', {
-        amount: formatMoney(deposit),
-      }),
-      note:
-        remainder !== undefined
-          ? t('checkout.remainderNote', { amount: formatMoney(remainder) })
-          : t('checkout.remainderNoteGeneric'),
-    },
-    { option: 'FULL', label: fullLabel },
-  ]
   return (
     <div role="radiogroup" aria-label={t('checkout.paymentType')} className="flex flex-col gap-3">
-      {options.map(({ option, label, note }) => {
-        const checked = value === option
-        return (
-          <button
-            key={option}
-            type="button"
-            role="radio"
-            aria-checked={checked}
-            aria-labelledby={`${id}-${option}`}
-            aria-describedby={note ? `${id}-${option}-note` : undefined}
-            disabled={disabled}
-            onClick={() => onChange(option)}
-            className={cx(
-              'flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left disabled:opacity-60',
-              checked ? 'border-accent bg-accent-soft' : 'border-border bg-background',
-            )}
-          >
-            <span className="flex flex-1 flex-col gap-1">
-              <span id={`${id}-${option}`} className="text-md font-medium text-primary">
-                {label}
-              </span>
-              {note && (
-                <span
-                  id={`${id}-${option}-note`}
-                  className={cx('text-sm', checked ? 'text-primary' : 'text-secondary')}
-                >
-                  {note}
-                </span>
-              )}
-            </span>
-            <Dot checked={checked} />
-          </button>
-        )
-      })}
+      <OptionCard
+        id={`${id}-MINIMUM`}
+        title={t('checkout.minimumTitle')}
+        amount={formatMoney(deposit)}
+        note={
+          remainder !== undefined
+            ? t('checkout.minimumNote', {
+                now: formatMoney(deposit),
+                rest: formatMoney(remainder),
+              })
+            : t('checkout.remainderNoteGeneric')
+        }
+        checked={value === 'MINIMUM'}
+        disabled={disabled}
+        onSelect={() => onChange('MINIMUM')}
+      />
+      <OptionCard
+        id={`${id}-FULL`}
+        title={fullTitle}
+        amount={fullAmount}
+        note={t('checkout.fullNote')}
+        checked={value === 'FULL'}
+        disabled={disabled}
+        onSelect={() => onChange('FULL')}
+      />
     </div>
+  )
+}
+
+function OptionCard({
+  id,
+  title,
+  amount,
+  note,
+  checked,
+  disabled,
+  onSelect,
+}: {
+  id: string
+  title: string
+  amount: string
+  note?: string
+  checked: boolean
+  disabled?: boolean
+  /** Absent: a lone card with nothing to choose (not a radio). */
+  onSelect?: () => void
+}) {
+  const body = (
+    <>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex items-baseline justify-between gap-3">
+          <span id={id} className="text-md font-semibold text-primary">
+            {title}
+          </span>
+          <span
+            id={`${id}-amount`}
+            className="shrink-0 text-md font-bold text-primary tabular-nums"
+          >
+            {amount}
+          </span>
+        </span>
+        {note && (
+          <span
+            id={`${id}-note`}
+            className={cx('text-sm', checked ? 'text-primary' : 'text-secondary')}
+          >
+            {note}
+          </span>
+        )}
+      </span>
+      <Dot checked={checked} />
+    </>
+  )
+  const className = cx(
+    'flex min-h-16 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors disabled:opacity-60',
+    checked ? 'border-accent bg-accent-soft ring-1 ring-accent' : 'border-border bg-background',
+  )
+  if (!onSelect) {
+    return (
+      <div className={className} aria-labelledby={`${id} ${id}-amount`}>
+        {body}
+      </div>
+    )
+  }
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={checked}
+      aria-labelledby={`${id} ${id}-amount`}
+      aria-describedby={note ? `${id}-note` : undefined}
+      disabled={disabled}
+      onClick={onSelect}
+      className={className}
+    >
+      {body}
+    </button>
   )
 }
 

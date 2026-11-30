@@ -28,6 +28,15 @@ export interface GameTeam {
   side: GameSide
   teamId: string
   leaderId: string
+  /**
+   * Tiyin: the team's half of the pitch price, the platform's fee and the two together —
+   * only on teams under the service-fee model; absent on older ones.
+   */
+  pitchShare?: number
+  serviceFee?: number
+  totalAmount?: number
+  /** The fiscal receipt link of the team's latest card payment, when ATMOS returned one. */
+  ofdUrl?: string
   teamName?: string
   /** Changeset 054; absent on a team created before levels existed. */
   teamLevel?: TeamLevel
@@ -168,6 +177,14 @@ export interface TeamQuoteOption {
 /** `TeamGameQuoteResponse`: `minimum` only when offered, `full` always, last. */
 export interface TeamGameQuote {
   options: TeamQuoteOption[]
+  /** Tiyin: this side's half of the pitch price. */
+  pitchShare?: number
+  /** Tiyin: the platform's fee per team in force now. */
+  serviceFee?: number
+  /** Tiyin: the full payment, `pitchShare + serviceFee`. */
+  totalAmount?: number
+  /** Why only full is offered; absent when the minimum is. */
+  minimumUnavailableReason?: string
   /** UTC: the last moment the team could cancel and get its money back. */
   cancellationDeadline: string
 }

@@ -23,16 +23,19 @@ const challenge: Challenge = {
   endsAt: '2026-11-06T16:00:00Z',
   durationHours: 1,
   totalPrice: 31_000_000,
-  amountToPayNow: 5_500_000,
+  amountToPayNow: 5_000_000,
   remainderAmount: 7_500_000,
-  fullAmount: 13_000_000,
+  fullAmount: 12_500_000,
 }
 /** T7: the minimum and the full option, as in the design's example. */
 const quote = {
   options: [
-    { option: 'minimum', amount: 5_500_000, remainderAmount: 7_500_000 },
-    { option: 'full', amount: 13_000_000, remainderAmount: 0 },
+    { option: 'minimum', amount: 5_000_000, remainderAmount: 7_500_000 },
+    { option: 'full', amount: 12_500_000, remainderAmount: 0 },
   ],
+  pitchShare: 10_000_000,
+  serviceFee: 2_500_000,
+  totalAmount: 12_500_000,
   cancellationDeadline: '2099-11-05T15:00:00Z',
 }
 const fullOnly = { ...quote, options: [quote.options[1]] }
@@ -85,21 +88,25 @@ describe('Raqibni qabul qilish', () => {
     expect(await screen.findByText('Chilonzor Lions')).toBeInTheDocument()
     expect(screen.getByText('Yunusobod United')).toBeInTheDocument()
     const types = screen.getByRole('radiogroup', { name: 'Toʻlov turi' })
-    const minimum = within(types).getByRole('radio', { name: 'Minimal toʻlov: 55\u00A0000 soʻm' })
+    const minimum = within(types).getByRole('radio', { name: 'Minimal toʻlov 50\u00A0000 soʻm' })
     expect(minimum).toBeChecked()
     expect(minimum).toHaveAccessibleDescription(
-      'Qolgan 75\u00A0000 soʻmni keyin ilovada yoki maydonda naqd toʻlaysiz.',
+      'Hozir 50\u00A0000 soʻm, qolgani 75\u00A0000 soʻm oʻyin kuni (karta yoki naqd)',
     )
     expect(
-      within(types).getByRole('radio', { name: 'Toʻliq toʻlov: 130\u00A0000 soʻm' }),
+      within(types).getByRole('radio', { name: 'Toʻliq toʻlov 125\u00A0000 soʻm' }),
     ).not.toBeChecked()
     expect(screen.queryByText('Maydon narxi')).toBeNull()
+    expect(screen.getByText('Maydon ulushi (yarmi)').nextSibling).toHaveTextContent('100 000 soʻm')
+    // The joining team pays now; only the creating team is told about a hold.
+    expect(screen.queryByText(/kartangizda bloklanadi/)).toBeNull()
+    expect(screen.getByText('Hozir toʻlanadi').nextSibling).toHaveTextContent('50 000 soʻm')
     expect(
       screen.getByText(/gacha bekor qilsangiz, jamoangiz toʻlagani toʻliq qaytariladi/),
     ).toBeInTheDocument()
     fireEvent.click(await screen.findByRole('radio', { name: /•••• 5678/ }))
     fireEvent.click(
-      screen.getByRole('button', { name: 'Toʻlash va qabul qilish · 55\u00A0000 soʻm' }),
+      screen.getByRole('button', { name: 'Toʻlash va qabul qilish · 50\u00A0000 soʻm' }),
     )
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/games/g1'))
     expect(api.calls(JOIN)).toEqual([
@@ -110,10 +117,10 @@ describe('Raqibni qabul qilish', () => {
   it('pays in full when the captain picks it, and the button shows that amount', async () => {
     const api = stub({ [JOIN]: { id: 'p1' }, 'GET /api/games/g1': jsonResponse(404, null, 'x') })
     renderApp(URL)
-    fireEvent.click(await screen.findByRole('radio', { name: 'Toʻliq toʻlov: 130\u00A0000 soʻm' }))
+    fireEvent.click(await screen.findByRole('radio', { name: 'Toʻliq toʻlov 125\u00A0000 soʻm' }))
     await screen.findByRole('radio', { name: /•••• 1234/ })
     fireEvent.click(
-      screen.getByRole('button', { name: 'Toʻlash va qabul qilish · 130\u00A0000 soʻm' }),
+      screen.getByRole('button', { name: 'Toʻlash va qabul qilish · 125\u00A0000 soʻm' }),
     )
     await vi.waitFor(() => expect(api.calls(JOIN)).toHaveLength(1))
     expect(api.calls(JOIN)[0]).toMatchObject({ paymentOption: 'FULL' })
@@ -126,12 +133,12 @@ describe('Raqibni qabul qilish', () => {
       'GET /api/games/g1': jsonResponse(404, null, 'x'),
     })
     renderApp(URL)
-    expect(await screen.findByText('Toʻliq toʻlov: 130 000 soʻm')).toBeInTheDocument()
+    expect(await screen.findByText('Toʻliq toʻlov')).toBeInTheDocument()
     expect(screen.queryByRole('radiogroup', { name: 'Toʻlov turi' })).toBeNull()
     expect(screen.queryByText(/Minimal toʻlov/)).toBeNull()
     await screen.findByRole('radio', { name: /•••• 1234/ })
     fireEvent.click(
-      screen.getByRole('button', { name: 'Toʻlash va qabul qilish · 130\u00A0000 soʻm' }),
+      screen.getByRole('button', { name: 'Toʻlash va qabul qilish · 125\u00A0000 soʻm' }),
     )
     await vi.waitFor(() => expect(api.calls(JOIN)).toHaveLength(1))
     expect(api.calls(JOIN)[0]).toMatchObject({ paymentOption: 'FULL' })
@@ -166,7 +173,7 @@ describe('Raqibni qabul qilish', () => {
     fail = false
     fireEvent.click(retry)
     expect(
-      await screen.findByRole('radio', { name: 'Minimal toʻlov: 55\u00A0000 soʻm' }),
+      await screen.findByRole('radio', { name: 'Minimal toʻlov 50\u00A0000 soʻm' }),
     ).toBeInTheDocument()
   })
 

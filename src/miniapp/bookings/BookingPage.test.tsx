@@ -67,6 +67,43 @@ describe('Booking detail', () => {
     expect(within(pay).getByText('Toʻlanmagan')).toBeInTheDocument()
   })
 
+  it('breaks a service-fee booking down: Maydon ijarasi, Xizmat haqi, Jami, and links the receipt', async () => {
+    stub(
+      makeBooking({
+        ...partial,
+        price: 20_500_000,
+        pitchPrice: 20_000_000,
+        serviceFee: 500_000,
+        paidAmount: 5_000_000,
+        remainingAmount: 15_500_000,
+        ofdUrl: 'https://ofd.example/r/1',
+      }),
+    )
+    renderApp('/bookings/b1')
+    const pay = await screen.findByRole('region', { name: 'Toʻlov' })
+    const rowOf = (label: string) => within(pay).getByText(label, { selector: 'dt' }).parentElement!
+    expect(rowOf('Maydon ijarasi')).toHaveTextContent('200 000 soʻm')
+    expect(rowOf('Xizmat haqi')).toHaveTextContent('5 000 soʻm')
+    expect(rowOf('Jami')).toHaveTextContent('205 000 soʻm')
+    expect(rowOf('Toʻlangan')).toHaveTextContent('50 000 soʻm')
+    expect(within(pay).getByText('155 000 soʻm')).toBeInTheDocument()
+    expect(within(pay).getByRole('link', { name: 'Chekni koʻrish' })).toHaveAttribute(
+      'href',
+      'https://ofd.example/r/1',
+    )
+    // Players never see the ATMOS fee.
+    expect(within(pay).queryByText(/ATMOS|komissiya/i)).toBeNull()
+  })
+
+  it('reads an older booking with no breakdown: just its price', async () => {
+    stub()
+    renderApp('/bookings/b1')
+    const pay = await screen.findByRole('region', { name: 'Toʻlov' })
+    expect(within(pay).queryByText('Maydon ijarasi')).toBeNull()
+    expect(within(pay).queryByText('Xizmat haqi')).toBeNull()
+    expect(within(pay).queryByRole('link', { name: 'Chekni koʻrish' })).toBeNull()
+  })
+
   it('renders without the stadium when its request fails', async () => {
     stub(partial, { [STADIUM]: jsonResponse(500, null, 'Internal server error') })
     renderApp('/bookings/b1')

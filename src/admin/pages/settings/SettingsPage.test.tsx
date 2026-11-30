@@ -5,12 +5,36 @@ import { mockBackend, page, renderAt, signIn, stats, useAdminTestSetup } from '.
 
 const settings = {
   id: 's1',
+  bookingServiceFee: 500_000,
   teamGamePlatformFee: 2_500_000,
   casualGameServiceFee: 500_000,
   cardFeeBps: 150,
-  paymentRoundingStep: 10_000,
   defaultMinBookingAmount: 5_000_000,
   updatedAt: '2026-10-22T11:12:00Z',
+}
+
+/** The backend's preview of S → 7 000 so'm: one stadium whose minimum (6 000) would be hidden. */
+const preview = {
+  bookingServiceFee: 700_000,
+  teamGamePlatformFee: 2_500_000,
+  defaultMinBookingAmount: 5_000_000,
+  examplePitchPrice: 20_000_000,
+  exampleBookingTotal: 20_700_000,
+  exampleTeamShare: 10_000_000,
+  exampleTeamTotal: 12_500_000,
+  defaultMinimumHiddenForBookings: false,
+  defaultMinimumHiddenForTeams: false,
+  affectedStadiums: [
+    {
+      id: 'st1',
+      name: 'Chilonzor Arena',
+      status: 'approved',
+      minBookingAmount: 600_000,
+      usesDefault: false,
+      bookingMinimumHidden: true,
+      teamMinimumHidden: false,
+    },
+  ],
 }
 
 const history: AuditEntry[] = [
@@ -24,6 +48,7 @@ const history: AuditEntry[] = [
       { field: 'bookingCommissionPercent', oldValue: 5, newValue: 10 },
       { field: 'teamGamePlatformFee', oldValue: 2_000_000, newValue: 2_500_000 },
       { field: 'cardFeeBps', oldValue: 200, newValue: 150 },
+      { field: 'bookingServiceFee', oldValue: 500_000, newValue: 700_000 },
     ],
     ip: '10.0.0.1',
   },
@@ -126,67 +151,32 @@ describe('Sozlamalar', () => {
     signIn()
     renderAt('/sozlamalar')
     // The page is itself, the line simply says nothing.
-    expect(await screen.findByLabelText('Platforma haqi')).toBeInTheDocument()
+    expect(await screen.findByLabelText('Jamoa xizmat haqi')).toBeInTheDocument()
     await waitFor(() => expect(providerLine()).toBeNull())
   })
 
-  it('shows fees that are not whole so’m exactly, and saves them without rounding', async () => {
-    const { requests } = mockBackend({
-      ...base,
-      '/api/admin/settings': [
-        200,
-        { ...settings, teamGamePlatformFee: 12_345, paymentRoundingStep: 50 },
-      ],
-      'PUT /api/admin/settings': [200, { ...settings, updatedAt: '2026-10-23T00:00:00Z' }],
-    })
-    signIn()
-    renderAt('/sozlamalar')
-    expect(await screen.findByLabelText('Platforma haqi')).toHaveValue('123,45')
-    expect(field('Yaxlitlash qadami')).toHaveValue('0,5')
-    expect(screen.getByText("Har bir jamoadan: 123,45 so'm")).toBeInTheDocument()
-    // Retyping the same value is not a change.
-    fireEvent.change(field('Platforma haqi'), { target: { value: '123,450' } })
-    expect(screen.queryByRole('region', { name: 'Saqlanmagan oʻzgarishlar' })).toBeNull()
-    fireEvent.change(field('Xizmat haqi'), { target: { value: '5 000,07' } })
-    const bar = screen.getByRole('region', { name: 'Saqlanmagan oʻzgarishlar' })
-    fireEvent.click(within(bar).getByRole('button', { name: 'Saqlash' }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Saqlash' }))
-    await waitFor(() =>
-      expect(requests.find((r) => r.method === 'PUT')?.body).toEqual({
-        casualGameServiceFee: 500_007,
-      }),
-    )
-  })
-
-  it('shows the five settings in percent and so’m with a preview under each', async () => {
+  it('shows the settings in soʻm and percent, with no rounding step', async () => {
     mockBackend({ ...base })
     signIn()
     renderAt('/sozlamalar')
-    expect(await screen.findByLabelText('Platforma haqi')).toHaveValue('25\u00A0000')
-    expect(field('Xizmat haqi')).toHaveValue('5\u00A0000')
-    // The platform takes nothing from ordinary bookings: no commission row.
-    expect(screen.queryByText('Oddiy bronlar')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Komissiya')).not.toBeInTheDocument()
+    expect(await screen.findByLabelText('Bron xizmat haqi')).toHaveValue('5 000')
+    expect(field('Jamoa xizmat haqi')).toHaveValue('25 000')
+    expect(field('Xizmat haqi')).toHaveValue('5 000')
+    expect(field('Minimal toʻlov')).toHaveValue('50 000')
+    expect(field('Komissiya (karta)')).toHaveValue('1,5')
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
-      'Jamoa vs jamoa oʻyinlari',
+      'Xizmat haqi (oddiy bron)',
+      'Jamoaviy oʻyin xizmat haqi (har bir jamoa)',
       'Standart minimal toʻlov',
       'Doʻstlar bilan oʻyinlar',
       'Karta komissiyasi',
-      'Narxni yaxlitlash',
     ])
+    expect(screen.getByText("Har bir bronga: 5 000 so'm")).toBeInTheDocument()
     expect(screen.getByText("Har bir jamoadan: 25 000 so'm")).toBeInTheDocument()
-    expect(screen.getByText("Har bir oʻyinchidan: 5 000 so'm")).toBeInTheDocument()
-    // The card fee in percent (150 bps), the rounding step in so'm (10 000 tiyin).
-    expect(field('Komissiya (karta)')).toHaveValue('1,5')
-    expect(field('Yaxlitlash qadami')).toHaveValue('100')
     expect(screen.getByText('Har bir karta toʻlovidan: 1,5%')).toBeInTheDocument()
-    expect(screen.getByText("Oʻyinchilar narxi 100 so'mga yaxlitlanadi")).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'Oʻyinchilar uchun narx shu qadamgacha yuqoriga yaxlitlanadi. Farq maydon egasiga tushadi.',
-      ),
-    ).toBeInTheDocument()
-    expect(screen.queryByText(/brondan/)).not.toBeInTheDocument()
+    // "Narxni yaxlitlash" is gone: prices are shown as set.
+    expect(screen.queryByText('Narxni yaxlitlash')).toBeNull()
+    expect(screen.queryByLabelText('Yaxlitlash qadami')).toBeNull()
     expect(screen.queryByText('Saqlanmagan oʻzgarishlar bor')).not.toBeInTheDocument()
   })
 
@@ -199,21 +189,23 @@ describe('Sozlamalar', () => {
     expect(await within(table).findByText('5% → 10%')).toBeInTheDocument()
     expect(within(table).getByText('Oddiy bronlar komissiyasi')).toBeInTheDocument()
     expect(within(table).getByText("20 000 so'm → 25 000 so'm")).toBeInTheDocument()
-    expect(within(table).getByText('Jamoa vs jamoa: platforma haqi')).toBeInTheDocument()
-    expect(within(table).getByText('Karta komissiyasi')).toBeInTheDocument()
-    expect(within(table).getByText('2% → 1,5%')).toBeInTheDocument()
-    expect(within(table).getAllByText('Aziz Rahimov')).toHaveLength(3)
+    expect(
+      within(table).getByText('Jamoaviy oʻyin xizmat haqi (har bir jamoa)'),
+    ).toBeInTheDocument()
+    expect(within(table).getByText('Xizmat haqi (oddiy bron)')).toBeInTheDocument()
+    expect(within(table).getByText("5 000 so'm → 7 000 so'm")).toBeInTheDocument()
+    expect(within(table).getAllByText('Aziz Rahimov')).toHaveLength(4)
     expect(within(table).getByText('Tafsilotlar yoʻq')).toBeInTheDocument()
-    expect(within(table).getAllByText('22.10.2026 16:12')).toHaveLength(3)
     const audit = requests.find((r) => r.url.pathname === '/api/admin/audit-log')
     expect(audit?.url.searchParams.get('action')).toBe('SETTINGS_CHANGED,PLATFORM_SETTINGS_UPDATED')
   })
 
-  it('edits, confirms and saves only the changed field, in tiyin', async () => {
+  it('previews the change, lists the stadiums whose minimum would be hidden, then saves only the changed field', async () => {
     let saved = settings
     const { requests } = mockBackend({
       ...base,
       '/api/admin/settings': () => [200, saved],
+      'POST /api/admin/settings/preview': [200, preview],
       'PUT /api/admin/settings': (request) => {
         saved = { ...settings, ...(request.body as object), updatedAt: '2026-10-28T10:00:00Z' }
         return [200, saved]
@@ -221,33 +213,59 @@ describe('Sozlamalar', () => {
     })
     signIn()
     renderAt('/sozlamalar')
-    fireEvent.change(await screen.findByLabelText('Platforma haqi'), {
-      target: { value: '30 000' },
+    fireEvent.change(await screen.findByLabelText('Bron xizmat haqi'), {
+      target: { value: '7 000' },
     })
-    expect(field('Platforma haqi')).toHaveValue('30\u00A0000')
-    expect(screen.getByText("Har bir jamoadan: 30 000 so'm")).toBeInTheDocument()
+    expect(screen.getByText("Har bir bronga: 7 000 so'm")).toBeInTheDocument()
     const bar = screen.getByRole('region', { name: 'Saqlanmagan oʻzgarishlar' })
-    expect(bar).toHaveTextContent('Saqlanmagan oʻzgarishlar bor')
-
     fireEvent.click(within(bar).getByRole('button', { name: 'Saqlash' }))
-    const dialog = screen.getByRole('dialog', { name: 'Oʻzgarishlarni saqlash' })
-    expect(dialog).toHaveTextContent(
-      'Yangi qiymatlar faqat yangi toʻlovlarga qoʻllaniladi. Avvalgi toʻlovlar oʻzgarmaydi.',
+
+    // The backend's preview, before anything is saved.
+    const dialog = await screen.findByRole('dialog', { name: 'Oʻzgarishlarni saqlash' })
+    expect(requests.find((r) => r.url.pathname === '/api/admin/settings/preview')?.body).toEqual({
+      bookingServiceFee: 700_000,
+    })
+    expect(requests.some((r) => r.method === 'PUT')).toBe(false)
+    expect(dialog).toHaveTextContent("Misol (bron): 200 000 so'm + 7 000 so'm = 207 000 so'm")
+    expect(within(dialog).getByRole('link', { name: 'Chilonzor Arena' })).toHaveAttribute(
+      'href',
+      '/maydonlar/st1',
     )
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Saqlash' }))
+    expect(dialog).toHaveTextContent("6 000 so'm · bron")
+    expect(dialog).toHaveTextContent('Avvalgi bronlar, oʻyinlar va qoldiqlar oʻzgarmaydi.')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Tasdiqlash va saqlash' }))
 
     expect(await screen.findByText('Sozlamalar saqlandi')).toBeInTheDocument()
-    const put = requests.find((r) => r.method === 'PUT')
-    expect(put?.body).toEqual({ teamGamePlatformFee: 3_000_000 })
+    expect(requests.find((r) => r.method === 'PUT')?.body).toEqual({ bookingServiceFee: 700_000 })
     await waitFor(() =>
       expect(screen.queryByText('Saqlanmagan oʻzgarishlar bor')).not.toBeInTheDocument(),
     )
-    expect(field('Platforma haqi')).toHaveValue('30\u00A0000')
+    expect(field('Bron xizmat haqi')).toHaveValue('7 000')
   })
 
-  it('saves the card fee in basis points and the rounding step in tiyin', async () => {
+  it('closing the preview saves nothing', async () => {
     const { requests } = mockBackend({
       ...base,
+      'POST /api/admin/settings/preview': [200, { ...preview, affectedStadiums: [] }],
+    })
+    signIn()
+    renderAt('/sozlamalar')
+    fireEvent.change(await screen.findByLabelText('Jamoa xizmat haqi'), {
+      target: { value: '30 000' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent('Hech bir maydonning minimal toʻlovi yashirilmaydi.')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Bekor qilish' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(requests.some((r) => r.method === 'PUT')).toBe(false)
+    expect(screen.getByText('Saqlanmagan oʻzgarishlar bor')).toBeInTheDocument()
+  })
+
+  it('saves the card fee in basis points', async () => {
+    const { requests } = mockBackend({
+      ...base,
+      'POST /api/admin/settings/preview': [200, { ...preview, affectedStadiums: [] }],
       'PUT /api/admin/settings': (request) => [200, { ...settings, ...(request.body as object) }],
     })
     signIn()
@@ -255,101 +273,64 @@ describe('Sozlamalar', () => {
     fireEvent.change(await screen.findByLabelText('Komissiya (karta)'), {
       target: { value: '2,25' },
     })
-    expect(field('Komissiya (karta)')).toHaveValue('2,25')
-    fireEvent.change(field('Yaxlitlash qadami'), { target: { value: '1 000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Saqlash' }))
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: 'Tasdiqlash va saqlash',
+      }),
+    )
     expect(await screen.findByText('Sozlamalar saqlandi')).toBeInTheDocument()
-    expect(requests.find((r) => r.method === 'PUT')?.body).toEqual({
-      cardFeeBps: 225,
-      paymentRoundingStep: 100_000,
-    })
+    expect(requests.find((r) => r.method === 'PUT')?.body).toEqual({ cardFeeBps: 225 })
   })
 
-  it('shows the backend range errors on the card fee and the rounding step', async () => {
-    let message = 'cardFeeBps must be between 0 and 1000'
-    mockBackend({ ...base, 'PUT /api/admin/settings': () => [400, message] })
-    signIn()
-    renderAt('/sozlamalar')
-    fireEvent.change(await screen.findByLabelText('Komissiya (karta)'), { target: { value: '12' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Saqlash' }))
-    expect(await screen.findByText('Komissiya 0 dan 10% gacha boʻlishi kerak')).toBeInTheDocument()
-    expect(field('Komissiya (karta)')).toHaveAttribute('aria-invalid', 'true')
-
-    message = 'paymentRoundingStep must be between 1 and 1000000'
-    fireEvent.change(field('Yaxlitlash qadami'), { target: { value: '20000' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Saqlash' }))
-    expect(
-      await screen.findByText("Qadam 0,01 so'mdan 10 000 so'mgacha boʻlishi kerak"),
-    ).toBeInTheDocument()
-  })
-
-  it('saves the default minimum in tiyin and shows the T2 errors with the amounts in the form', async () => {
-    let reply: [number, unknown] = [200, { ...settings, defaultMinBookingAmount: 6_000_000 }]
-    const { requests } = mockBackend({ ...base, 'PUT /api/admin/settings': () => reply })
-    signIn()
-    renderAt('/sozlamalar')
-    const minimum = await screen.findByLabelText('Minimal toʻlov')
-    expect(minimum).toHaveValue('50\u00A0000')
-    expect(screen.getByText("Maydonning oʻz summasi boʻlmasa: 50 000 so'm")).toBeInTheDocument()
-    fireEvent.change(minimum, { target: { value: '60 000' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Saqlash' }))
-    expect(await screen.findByText('Sozlamalar saqlandi')).toBeInTheDocument()
-    expect(requests.find((r) => r.method === 'PUT')?.body).toEqual({
-      defaultMinBookingAmount: 6_000_000,
+  it('shows the backend range error on its field, from the preview, before any dialog', async () => {
+    mockBackend({
+      ...base,
+      'POST /api/admin/settings/preview': [
+        400,
+        "bookingServiceFee must be between 0 and 100 000 so'm",
+      ],
     })
-
-    reply = [
-      400,
-      "defaultMinBookingAmount must be more than the team game platform fee (25 000 so'm)",
-    ]
-    fireEvent.change(field('Minimal toʻlov'), { target: { value: '20 000' } })
+    signIn()
+    renderAt('/sozlamalar')
+    fireEvent.change(await screen.findByLabelText('Bron xizmat haqi'), {
+      target: { value: '150 000' },
+    })
     fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Saqlash' }))
     expect(
-      await screen.findByText("Platforma haqidan (25 000 so'm) koʻp boʻlishi kerak"),
+      await screen.findByText('0 dan 100 000 soʻmgacha, butun soʻmda boʻlishi kerak'),
     ).toBeInTheDocument()
-    expect(field('Minimal toʻlov')).toHaveAttribute('aria-invalid', 'true')
-
-    reply = [
-      400,
-      "teamGamePlatformFee must be less than the default minimum booking amount (50 000 so'm)",
-    ]
-    fireEvent.change(field('Minimal toʻlov'), { target: { value: '50 000' } })
-    fireEvent.change(field('Platforma haqi'), { target: { value: '60 000' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Saqlash' }))
-    expect(
-      await screen.findByText("Standart minimal toʻlovdan (50 000 so'm) kam boʻlishi kerak"),
-    ).toBeInTheDocument()
-    expect(field('Platforma haqi')).toHaveAttribute('aria-invalid', 'true')
+    expect(field('Bron xizmat haqi')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('"Bekor qilish" puts the saved values back', async () => {
     mockBackend({ ...base })
     signIn()
     renderAt('/sozlamalar')
-    fireEvent.change(await screen.findByLabelText('Platforma haqi'), {
+    fireEvent.change(await screen.findByLabelText('Jamoa xizmat haqi'), {
       target: { value: '15 000' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Bekor qilish' }))
-    expect(field('Platforma haqi')).toHaveValue('25\u00A0000')
+    expect(field('Jamoa xizmat haqi')).toHaveValue('25 000')
     expect(screen.queryByText('Saqlanmagan oʻzgarishlar bor')).not.toBeInTheDocument()
   })
 
-  it('shows the backend validation error on its field', async () => {
+  it('shows the backend validation error of the save on its field', async () => {
     mockBackend({
       ...base,
+      'POST /api/admin/settings/preview': [200, { ...preview, affectedStadiums: [] }],
       'PUT /api/admin/settings': [400, 'casualGameServiceFee must not be negative'],
     })
     signIn()
     renderAt('/sozlamalar')
     fireEvent.change(await screen.findByLabelText('Xizmat haqi'), { target: { value: '6 000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Saqlash' }))
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: 'Tasdiqlash va saqlash',
+      }),
+    )
     expect(await screen.findByText('Haq manfiy boʻlishi mumkin emas')).toBeInTheDocument()
     expect(field('Xizmat haqi')).toHaveAttribute('aria-invalid', 'true')
     // The draft is kept so the admin can correct it.
@@ -360,11 +341,11 @@ describe('Sozlamalar', () => {
     const { requests } = mockBackend({ ...base })
     signIn()
     renderAt('/sozlamalar')
-    fireEvent.change(await screen.findByLabelText('Xizmat haqi'), { target: { value: '' } })
+    fireEvent.change(await screen.findByLabelText('Bron xizmat haqi'), { target: { value: '' } })
     fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
     expect(screen.getByText('Qiymatni kiriting')).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(requests.some((r) => r.method === 'PUT')).toBe(false)
+    expect(requests.some((r) => r.method !== 'GET')).toBe(false)
   })
 
   it('shows an error state with retry, and an empty history', async () => {
@@ -380,6 +361,6 @@ describe('Sozlamalar', () => {
     const alert = await screen.findByRole('alert', {}, { timeout: 4000 })
     fail = false
     fireEvent.click(within(alert).getByRole('button', { name: 'Qayta urinish' }))
-    expect(await screen.findByLabelText('Platforma haqi')).toHaveValue('25\u00A0000')
+    expect(await screen.findByLabelText('Jamoa xizmat haqi')).toHaveValue('25 000')
   })
 })

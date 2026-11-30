@@ -151,7 +151,9 @@ describe('Maydonim — Bron shartlari (read-only)', () => {
     stub()
     renderApp('/owner/stadium/s1/terms', { session })
     expect(await screen.findByText('50 000 soʻm')).toBeInTheDocument()
-    expect(screen.getByText('Oʻyinchilar uchun: 55 000 soʻm')).toBeInTheDocument()
+    expect(
+      screen.getByText('Oʻyinchi hozir toʻlaydi: 55 000 soʻm (xizmat haqi ichida)'),
+    ).toBeInTheDocument()
     expect(screen.getByText('Boshlanishiga 12 soat qolguncha')).toBeInTheDocument()
     expect(screen.getByText('Platforma bilan kelishilgan')).toBeInTheDocument()
     expect(screen.queryByRole('textbox')).toBeNull()
@@ -170,7 +172,9 @@ describe('Maydonim — Bron shartlari (read-only)', () => {
     })
     renderApp('/owner/stadium/s1/terms', { session })
     expect(await screen.findByText('Platforma standarti')).toBeInTheDocument()
-    expect(screen.getByText('Oʻyinchilar uchun: 55 000 soʻm')).toBeInTheDocument()
+    expect(
+      screen.getByText('Oʻyinchi hozir toʻlaydi: 55 000 soʻm (xizmat haqi ichida)'),
+    ).toBeInTheDocument()
     expect(screen.queryByText('Toʻliq toʻlov')).toBeNull()
     expect(screen.getByText('Boshlanishiga 24 soat qolguncha')).toBeInTheDocument()
   })

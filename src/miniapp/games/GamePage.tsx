@@ -6,6 +6,7 @@ import {
   Info,
   MapPin,
   MessageCircle,
+  ReceiptText,
   SearchX,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -193,10 +194,13 @@ function GameContent({ game }: { game: GameDetail }) {
         <RemainderCard
           amount={teamRemaining(myTeam)}
           onPay={isLeader ? () => setSheet('pay') : undefined}
+          payLabel={t('game.payRest')}
         />
       )}
 
       {myTeam && <MyPayment team={myTeam} waiting={game.status === 'open'} />}
+
+      {teams.length > 1 && <TeamsPayment teams={teams} />}
 
       {canCancel && (
         <section className="flex flex-col gap-3" aria-labelledby="game-rules">
@@ -302,9 +306,29 @@ function MyPayment({ team, waiting }: { team: GameTeam; waiting: boolean }) {
         {t('game.myPayment')}
       </h3>
       <dl className="flex flex-col gap-2 text-base">
+        {team.pitchShare !== undefined && team.serviceFee !== undefined && (
+          <>
+            <div className="flex justify-between gap-3">
+              <dt className="text-secondary">{t('team.pitchShare')}</dt>
+              <dd className="text-primary tabular-nums">{formatMoney(team.pitchShare)}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-secondary">{t('checkout.serviceFee')}</dt>
+              <dd className="text-primary tabular-nums">{formatMoney(team.serviceFee)}</dd>
+            </div>
+            {team.totalAmount !== undefined && (
+              <div className="flex justify-between gap-3 border-b border-border pb-2">
+                <dt className="font-semibold text-primary">{t('checkout.total')}</dt>
+                <dd className="font-semibold text-primary tabular-nums">
+                  {formatMoney(team.totalAmount)}
+                </dd>
+              </div>
+            )}
+          </>
+        )}
         <div className="flex justify-between gap-3">
           <dt className="text-secondary">{t('game.paid')}</dt>
-          <dd className="text-primary">{formatMoney(paid)}</dd>
+          <dd className="text-primary tabular-nums">{formatMoney(paid)}</dd>
         </div>
         {remaining > 0 && (
           <div className="flex items-center justify-between gap-3">
@@ -317,6 +341,7 @@ function MyPayment({ team, waiting }: { team: GameTeam; waiting: boolean }) {
         )}
       </dl>
       {waiting && <p className="text-sm text-secondary">{t('game.refundIfNoOpponent')}</p>}
+      {team.ofdUrl && <ReceiptLink url={team.ofdUrl} />}
       {remaining === 0 && !waiting && (
         <div className="flex">
           <Badge tone="success">
@@ -325,6 +350,65 @@ function MyPayment({ team, waiting }: { team: GameTeam; waiting: boolean }) {
         </div>
       )}
     </Card>
+  )
+}
+
+/** Both sides' money, as every player of the game sees it: paid now and what is left. */
+function TeamsPayment({ teams }: { teams: GameTeam[] }) {
+  const { t } = useTranslation()
+  return (
+    <Card className="flex flex-col gap-3 p-4" role="region" aria-labelledby="teams-payment">
+      <h3 id="teams-payment" className="text-lg font-semibold text-primary">
+        {t('game.teamsPayment')}
+      </h3>
+      <ul className="flex flex-col gap-3">
+        {teams.map((team) => {
+          const remaining = teamRemaining(team)
+          return (
+            <li key={team.side} className="flex flex-col gap-1 text-base">
+              <span className="flex items-center justify-between gap-2">
+                <span className="truncate font-medium text-primary">
+                  {team.teamName ?? t('team.anonymous')}
+                </span>
+                <Badge tone="neutral">
+                  {team.paymentOption === 'full'
+                    ? t('game.optionFull')
+                    : team.paymentOption === 'minimum'
+                      ? t('game.optionMinimum')
+                      : t('game.side', { side: team.side.toUpperCase() })}
+                </Badge>
+              </span>
+              <span className="flex justify-between gap-3 text-sm">
+                <span className="text-secondary">{t('game.paidNow')}</span>
+                <span className="text-primary tabular-nums">
+                  {formatMoney(team.paidAmount ?? team.paidInApp)}
+                </span>
+              </span>
+              <span className="flex justify-between gap-3 text-sm">
+                <span className="text-secondary">{t('game.remainder')}</span>
+                <span className="text-primary tabular-nums">{formatMoney(remaining)}</span>
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </Card>
+  )
+}
+
+/** "Chek" — the fiscal receipt ATMOS issued, opened outside the app. */
+export function ReceiptLink({ url }: { url: string }) {
+  const { t } = useTranslation()
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex min-h-11 items-center gap-2 text-md font-semibold text-link"
+    >
+      <ReceiptText size={18} aria-hidden />
+      {t('booking.receipt')}
+    </a>
   )
 }
 

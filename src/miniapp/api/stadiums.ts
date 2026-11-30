@@ -109,17 +109,24 @@ export interface TimeSlot {
   available: boolean
   /** Why an hour can or cannot be booked; `past` = today, already started. */
   status: SlotStatus
-  /** Tiyin; the one price for this hour. Absent when not available. */
+  /** Tiyin; the owner's price for this hour, exactly as set. Absent when not available. */
   pricePerHour?: number
   /** Tiyin; the price before a promotion. */
   originalPrice?: number
+  /** Tiyin; the platform's service fee on a booking of this hour. Free slots only. */
+  serviceFee?: number
+  /** Tiyin; what a full booking charges: `pricePerHour + serviceFee`. Free slots only. */
+  totalAmount?: number
   /**
-   * E3: tiyin, what "Oldindan toʻlov" charges for this hour — the same figure
-   * `POST /api/bookings` takes with `MINIMUM`. Absent when only full payment exists.
+   * Tiyin, what "Minimal toʻlov" charges now for this hour — the same figure
+   * `POST /api/bookings` takes with `MINIMUM` (the service fee inside it). Absent when only
+   * full payment exists.
    */
   depositAmount?: number
-  /** E3: tiyin, what is left to pay after the deposit. Sent together with `depositAmount`. */
+  /** Tiyin, what is left after the minimum. Sent together with `depositAmount`. */
   remainderAmount?: number
+  /** Why only full payment exists (`minimum_not_above_fee` / `minimum_not_below_full`). */
+  minimumUnavailableReason?: string
   discountPercent?: number
   promotionName?: string
   hasWaitingGame: boolean

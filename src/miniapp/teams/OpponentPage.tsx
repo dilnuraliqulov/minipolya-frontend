@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarX, Info, Users } from 'lucide-react'
+import { CalendarX, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -35,6 +35,7 @@ import { useLedTeams } from './queries'
 import { TeamAvatar } from './TeamAvatar'
 import { chosenAmount, chosenOption, quoteChoice } from './teamQuote'
 import { TeamPaymentChoice } from './TeamPaymentChoice'
+import { PayNowLine } from '../booking/PriceBreakdown'
 
 /**
  * Raqib qidirish: a captain starts a team game on a free hour, choosing how much
@@ -190,6 +191,7 @@ function Opponent({ params }: { params: CheckoutParams }) {
   const option = chosenOption(options, picked)
   const footer = (
     <BottomBar>
+      <PayNowLine amount={chosenAmount(options, option)} />
       <Button
         haptic
         disabled={!team || !choice.card}
@@ -263,12 +265,8 @@ function Opponent({ params }: { params: CheckoutParams }) {
         value={option}
         onChange={setPicked}
         disabled={create.isPending}
+        creating
       />
-
-      <p className="flex gap-2 text-sm text-secondary">
-        <Info size={16} className="mt-0.5 shrink-0 text-link" aria-hidden />
-        {t('opponent.rules')}
-      </p>
 
       <CardPicker choice={choice} disabled={create.isPending} invalid={isDeclineKey(failure)} />
 
