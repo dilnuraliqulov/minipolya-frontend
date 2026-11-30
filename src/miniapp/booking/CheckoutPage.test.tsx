@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { tashkentToUtc, tashkentToday } from '../../shared/format'
 import { dayTitle, nextDate } from '../stadiums/dates'
-import { jsonResponse, stubApi } from '../test/api'
+import { jsonResponse, makeUser, stubApi } from '../test/api'
 import { makeBooking, makeCard, makePayment } from '../test/bookings'
 import { installFakeTelegram, removeFakeTelegram } from '../test/fakeTelegram'
 import { renderApp } from '../test/renderApp'
@@ -148,6 +148,47 @@ describe('Checkout', () => {
         paymentOption: 'MINIMUM',
       },
     ])
+  })
+
+  // The staging bug: "Toʻlash" answered 403 and the player saw only "no permission".
+  it('tells the owner up front that the pitch is theirs, and never posts the booking', async () => {
+    const api = stub({ [DETAIL]: { ...stadium, ownerId: makeUser().id } })
+    const { router } = renderApp(URL)
+    expect(await screen.findByText('Bu sizning maydoningiz')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Toʻlash · / })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Ega rejimiga oʻtish' }))
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/owner'))
+    expect(api.calls(BOOK)).toEqual([])
+  })
+
+  it('shows the backend message for a 403 on Toʻlash, not a generic "no permission"', async () => {
+    const api = stub({
+      [BOOK]: jsonResponse(403, null, 'This card does not belong to you'),
+    })
+    renderApp(URL)
+    fireEvent.click(await payButton())
+    expect(await screen.findByText('This card does not belong to you')).toBeInTheDocument()
+    expect(screen.queryByText('Bu amalga ruxsatingiz yoʻq.')).not.toBeInTheDocument()
+    // Exactly the one request the button sends, with the body the backend expects.
+    expect(api.calls(BOOK)).toEqual([
+      {
+        stadiumId: ID,
+        startsAt: tashkentToUtc(DATE, '20:00'),
+        cardId: 'c1',
+        paymentOption: 'MINIMUM',
+      },
+    ])
+  })
+
+  it('shows the owner text for a 403 OWN_STADIUM from the server', async () => {
+    stub({ [BOOK]: jsonResponse(403, null, 'Bu sizning maydoningiz', 'OWN_STADIUM') })
+    renderApp(URL)
+    fireEvent.click(await payButton())
+    expect(
+      await screen.findByText(
+        'Bu sizning maydoningiz. Uni band qilish uchun ega rejimida qoʻlda bron qoʻshing.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('shows Toʻlanmoqda… while the payment runs and pays once', async () => {

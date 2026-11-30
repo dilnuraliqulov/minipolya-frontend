@@ -108,7 +108,7 @@
     "cardDeclined": "Karta rad etildi. Boshqa karta tanlang yoki kartani tekshiring.",
     "insufficientFunds": "Kartada mablagʻ yetarli emas. Boshqa karta tanlang yoki kartani toʻldiring.",
     "providerUnavailable": "Toʻlov tizimi vaqtincha ishlamayapti. Birozdan soʻng urinib koʻring.",
-    "cardNotSupported": "Faqat Uzcard va Humo kartalari qabul qilinadi.",
+    "cardNotSupported": "Bu turdagi karta qoʻllab-quvvatlanmaydi.",
     "cardExpiryInvalid": "Karta raqami yoki amal qilish muddati notoʻgʻri. Tekshirib, qayta kiriting.",
     "cardExpired": "Kartaning amal qilish muddati tugagan. Boshqa kartadan foydalaning.",
     "smsCodeWrong": "SMS kod notoʻgʻri. Qaytadan kiriting.",
@@ -117,6 +117,9 @@
     "smsResendUnavailable": "Kodni qayta yuborib boʻlmadi. Karta maʼlumotlarini qaytadan kiriting.",
     "bindingNotFound": "Karta qoʻshish jarayoni tugagan. Qaytadan boshlang.",
     "cardBindingFailed": "Kartani qoʻshib boʻlmadi. Boshqa karta bilan urinib koʻring.",
+    "cardAlreadyAdded": "Bu karta allaqachon qoʻshilgan.",
+    "wrongOtp": "Tasdiqlash kodi notoʻgʻri. Toʻlov oʻtmadi, qaytadan urinib koʻring.",
+    "ownerNotConnected": "Maydon egasi hali karta orqali toʻlov qabul qila olmaydi. Pul yechilmadi.",
     "tooLate": "Oʻyin boshlanishiga 3 soatdan kam qoldi — endi qoʻshilib boʻlmaydi.",
     "paymentConfirming": "Toʻlov hali tasdiqlanmoqda — qayta toʻlamang, natija tez orada koʻrinadi.",
     "paymentUnclear": "Toʻlov tasdiqlanmadi. Pul yechilgan boʻlsa, toʻliq qaytariladi — Oʻyinlarim boʻlimida tekshiring.",
@@ -147,7 +150,8 @@
     "districtRequired": "Tumanni tanlang.",
     "descriptionLength": "Qoʻshimcha maʼlumot koʻpi bilan 500 belgi boʻlishi mumkin.",
     "landmarkLength": "Moʻljal koʻpi bilan 150 belgi boʻlishi mumkin.",
-    "locationRequired": "Maydon joyini xaritada belgilang."
+    "locationRequired": "Maydon joyini xaritada belgilang.",
+    "ownStadium": "Bu sizning maydoningiz. Uni band qilish uchun ega rejimida qoʻlda bron qoʻshing."
   },
   "languages": {
     "uz": "Oʻzbekcha",
@@ -345,7 +349,10 @@
     "badLinkTitle": "Vaqt tanlanmagan",
     "badLinkText": "Maydon sahifasida boʻsh vaqtni tanlang.",
     "slotGoneTitle": "Bu vaqt endi boʻsh emas",
-    "chooseTime": "Vaqtni tanlash"
+    "chooseTime": "Vaqtni tanlash",
+    "ownStadiumTitle": "Bu sizning maydoningiz",
+    "ownStadiumText": "Oʻz maydoningizni oʻyinchi sifatida band qila olmaysiz. Ega rejimida «Jadval»dan qoʻlda bron qoʻshing.",
+    "toOwnerMode": "Ega rejimiga oʻtish"
   },
   "favorites": {
     "emptyTitle": "Sevimli maydonlaringiz yoʻq",
@@ -370,7 +377,7 @@
     "privacy": "Karta maʼlumotlari MiniPolyaʼda saqlanmaydi.",
     "footer": "Karta maʼlumotlari MiniPolyaʼda saqlanmaydi — faqat toʻlov tokeni saqlanadi.",
     "numberLength": "Karta raqami 16 ta raqamdan iborat boʻlishi kerak",
-    "numberBrand": "Faqat Uzcard (8600…) va Humo (9860…) kartalari qabul qilinadi",
+    "numberBrand": "Bu turdagi karta qoʻllab-quvvatlanmaydi",
     "expiryShape": "Muddatni OO/YY koʻrinishida kiriting, masalan 08/28",
     "expiryPast": "Kartaning amal qilish muddati tugagan",
     "noInternet": "Internet aloqasi yoʻq",
@@ -384,7 +391,11 @@
     "deleteText": "{{card}} roʻyxatdan oʻchiriladi. Keyin uni qayta qoʻshishingiz mumkin.",
     "deleteConfirm": "Oʻchirish",
     "back": "Ortga",
-    "deleted": "Karta oʻchirildi"
+    "deleted": "Karta oʻchirildi",
+    "numberPlaceholder": "0000 0000 0000 0000",
+    "expiryPlaceholder": "OO/YY",
+    "supported": "Uzcard va Humo kartalari",
+    "previewHolder": "Karta"
   },
   "bookings": {
     "status": {

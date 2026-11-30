@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '../../shared/api'
 import i18n from '../i18n'
-import { errorMessage, errorMessageKey, errorTone, isUnclearPaymentError } from './errors'
+import {
+  declineMessageKey,
+  errorMessage,
+  errorMessageKey,
+  errorTone,
+  isDeclineKey,
+  isUnclearPaymentError,
+} from './errors'
 
 describe('errorMessageKey — the one mapping from backend errors to our text', () => {
   it.each([
@@ -48,11 +55,23 @@ describe('errorMessageKey — the one mapping from backend errors to our text', 
     // R44 (requested): a decline that says why.
     [new ApiError('x', 400, 'CARD_DECLINED'), 'errors.cardDeclined'],
     [new ApiError('x', 400, 'INSUFFICIENT_FUNDS'), 'errors.insufficientFunds'],
+    [new ApiError('x', 400, 'WRONG_OTP'), 'errors.wrongOtp'],
+    // A card the player already has (POST /api/cards, 409).
+    [
+      new ApiError('Bu karta allaqachon qoʻshilgan', 409, 'CARD_ALREADY_ADDED'),
+      'errors.cardAlreadyAdded',
+    ],
+    // The stadium's owner cannot be paid yet: a 502 with its own message, never a decline.
+    [
+      new ApiError('Maydon egasi toʻlov qabul qilishga hali ulanmagan', 502),
+      'errors.ownerNotConnected',
+    ],
     [new ApiError('Authentication required', 401), 'errors.session'],
     [new ApiError('Session ended', 401, 'TOKEN_REVOKED'), 'errors.session'],
     [new ApiError('Account is blocked', 403), 'errors.blocked'],
     [new ApiError('x', 403, 'ACCOUNT_BLOCKED'), 'errors.blocked'],
     [new ApiError('Access denied', 403), 'errors.forbidden'],
+    [new ApiError('Bu sizning maydoningiz', 403, 'OWN_STADIUM'), 'errors.ownStadium'],
     [new ApiError('User not found', 404), 'errors.notFound'],
     [new ApiError('name: must be between 1 and 120 characters', 400), 'errors.invalid'],
     [new ApiError('Data conflict', 409), 'errors.conflict'],
@@ -89,6 +108,19 @@ describe('errorMessageKey — the one mapping from backend errors to our text', 
     expect(errorMessageKey(error)).toBe(key)
   })
 
+  it('shows the backend own words for a 403 it has no text for, not a generic "no permission"', () => {
+    expect(errorMessage(new ApiError('This card does not belong to you', 403))).toBe(
+      'This card does not belong to you',
+    )
+    // A 403 with its own text keeps it: the owner's own pitch, a blocked account.
+    expect(errorMessage(new ApiError('Bu sizning maydoningiz', 403, 'OWN_STADIUM'))).toBe(
+      'Bu sizning maydoningiz. Uni band qilish uchun ega rejimida qoʻlda bron qoʻshing.',
+    )
+    expect(errorMessage(new ApiError('Account is blocked', 403))).toBe(i18n.t('errors.blocked'))
+    // A 403 with no message at all still says something.
+    expect(errorMessage(new ApiError('', 403))).toBe('Bu amalga ruxsatingiz yoʻq.')
+  })
+
   it('shows "the payment system is down" as a warning, never like a declined card', () => {
     const down = new ApiError(
       "To'lov tizimi vaqtincha ishlamayapti. Birozdan so'ng qayta urinib ko'ring",
@@ -100,6 +132,18 @@ describe('errorMessageKey — the one mapping from backend errors to our text', 
       'Toʻlov tizimi vaqtincha ishlamayapti. Birozdan soʻng urinib koʻring.',
     )
     expect(errorTone('errors.cardDeclined')).toBe('danger')
+  })
+
+  it('shows "the owner cannot be paid yet" as a warning: nothing was taken, not a decline', () => {
+    const owner = new ApiError('Maydon egasi toʻlov qabul qilishga hali ulanmagan', 502)
+    expect(errorTone(errorMessageKey(owner))).toBe('warning')
+    expect(isUnclearPaymentError(owner)).toBe(false)
+    expect(isDeclineKey(errorMessageKey(owner))).toBe(false)
+  })
+
+  it('a wrong confirmation code is a decline the player may retry', () => {
+    expect(declineMessageKey('WRONG_OTP')).toBe('errors.wrongOtp')
+    expect(isDeclineKey('errors.wrongOtp')).toBe(true)
   })
 
   it('never offers to pay again after 202 PAYMENT_PENDING', () => {

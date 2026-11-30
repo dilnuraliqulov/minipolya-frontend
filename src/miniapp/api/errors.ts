@@ -4,7 +4,8 @@ import { isAccountBlocked } from './blocked'
 
 /**
  * THE mapping from a failed request to the text a player sees. Backend
- * messages are English prose and are never shown; branch on `code` first,
+ * messages are English prose and are not shown — except a 403 with no text of its
+ * own here (`backendDetail`), whose real reason beats "no permission"; branch on `code` first,
  * then the HTTP status, and only where a flow must tell two same-status
  * failures apart, on an exact string from shared/api/messages.ts — added
  * here, nowhere else.
@@ -15,6 +16,7 @@ export type ErrorMessageKey =
   | 'errors.session'
   | 'errors.blocked'
   | 'errors.forbidden'
+  | 'errors.ownStadium'
   | 'errors.notFound'
   | 'errors.invalid'
   | 'errors.conflict'
@@ -40,6 +42,9 @@ export type ErrorMessageKey =
   | 'errors.cardDeclined'
   | 'errors.insufficientFunds'
   | 'errors.providerUnavailable'
+  | 'errors.ownerNotConnected'
+  | 'errors.wrongOtp'
+  | 'errors.cardAlreadyAdded'
   | 'errors.cardNotSupported'
   | 'errors.cardExpiryInvalid'
   | 'errors.cardExpired'
@@ -78,9 +83,11 @@ const CARD_CODES: Record<string, ErrorMessageKey> = {
   [API_CODES.smsResendUnavailable]: 'errors.smsResendUnavailable',
   [API_CODES.bindingNotFound]: 'errors.bindingNotFound',
   [API_CODES.cardBindingFailed]: 'errors.cardBindingFailed',
+  [API_CODES.cardAlreadyAdded]: 'errors.cardAlreadyAdded',
   // R44: a refused card payment (team-game 400s). CARD_EXPIRED above reads the same.
   [API_CODES.cardDeclined]: 'errors.cardDeclined',
   [API_CODES.insufficientFunds]: 'errors.insufficientFunds',
+  [API_CODES.wrongOtp]: 'errors.wrongOtp',
 }
 
 /** The 400s of `POST` / `PUT /api/owner/stadiums` (backend `StadiumRules`) → their text. */
@@ -110,6 +117,8 @@ export function declineMessageKey(reason: string | undefined): ErrorMessageKey {
       return 'errors.insufficientFunds'
     case API_CODES.cardExpired:
       return 'errors.cardExpired'
+    case API_CODES.wrongOtp:
+      return 'errors.wrongOtp'
     default:
       return 'errors.cardDeclined'
   }
@@ -123,7 +132,8 @@ export function isDeclineKey(key: ErrorMessageKey | null | undefined): boolean {
   return (
     key === 'errors.cardDeclined' ||
     key === 'errors.insufficientFunds' ||
-    key === 'errors.cardExpired'
+    key === 'errors.cardExpired' ||
+    key === 'errors.wrongOtp'
   )
 }
 
@@ -133,6 +143,7 @@ export function errorMessageKey(error: unknown): ErrorMessageKey {
   if (error.code === API_CODES.tokenRevoked) return 'errors.session'
   if (error.code === API_CODES.tooManyAttempts) return 'errors.tooMany'
   if (error.code === API_CODES.phoneTaken) return 'errors.phoneTaken'
+  if (error.code === API_CODES.ownStadium) return 'errors.ownStadium'
   // 202: paid, the rest still being settled by the backend.
   if (error.code === API_CODES.paymentPending) return 'errors.paymentPending'
   const cardKey = error.code === undefined ? undefined : CARD_CODES[error.code]
@@ -143,6 +154,10 @@ export function errorMessageKey(error: unknown): ErrorMessageKey {
   // so a proxy's 502 (whose outcome is unknown) stays a server error.
   if (error.status === 502 && error.message === API_MESSAGES.providerUnavailable) {
     return 'errors.providerUnavailable'
+  }
+  // The stadium's owner cannot be paid yet: nothing was charged, and no card can fix it.
+  if (error.status === 502 && error.message === API_MESSAGES.ownerNotConnected) {
+    return 'errors.ownerNotConnected'
   }
   if (error.status >= 500) return 'errors.server'
   switch (error.status) {
@@ -218,12 +233,26 @@ export function errorMessageKey(error: unknown): ErrorMessageKey {
  * so it never looks like a declined card; everything else is a danger notice.
  */
 export function errorTone(key: ErrorMessageKey): 'warning' | 'danger' {
-  return key === 'errors.providerUnavailable' ? 'warning' : 'danger'
+  return key === 'errors.providerUnavailable' || key === 'errors.ownerNotConnected'
+    ? 'warning'
+    : 'danger'
 }
 
-/** The translated message for an error, in the current language. */
+/**
+ * A 403 this client has no text of its own for: the backend's own message, so the real
+ * reason ("…does not belong to you", "Access denied") is shown instead of a generic "no
+ * permission" that hides it. Undefined for every other error.
+ */
+export function backendDetail(error: unknown): string | undefined {
+  if (!isApiError(error) || error.status !== 403) return undefined
+  if (errorMessageKey(error) !== 'errors.forbidden') return undefined
+  const message = error.message.trim()
+  return message.length > 0 ? message : undefined
+}
+
+/** The message for an error, in the current language (or the backend's own, see backendDetail). */
 export function errorMessage(error: unknown): string {
-  return i18n.t(errorMessageKey(error))
+  return backendDetail(error) ?? i18n.t(errorMessageKey(error))
 }
 
 /**

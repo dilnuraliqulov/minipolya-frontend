@@ -96,7 +96,7 @@ function OpenPayRemainder({
         : state.kind === 'holdExpired'
           ? t('checkout.holdExpiredText')
           : state.kind === 'failed'
-            ? t(state.errorKey)
+            ? (state.message ?? t(state.errorKey))
             : null
 
   return (

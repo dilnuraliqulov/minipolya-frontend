@@ -14,6 +14,7 @@ import { errorMessageKey, errorTone, type ErrorMessageKey } from '../api/errors'
 import { BottomSheet, Button, cx, Input, Notice, useToast } from '../components'
 import { tashkentToday } from '../../shared/format'
 import { CardBrandTile } from './CardBrandTile'
+import { CardPreview } from './CardPreview'
 import {
   cardBrand,
   cardNumberProblem,
@@ -104,6 +105,8 @@ function OpenAddCard({ onClose, onSaved }: Omit<AddCardSheetProps, 'open'>) {
   const [problem, setProblem] = useState<Problem | null>(null)
   const mounted = useRef(true)
   const codeInput = useRef<HTMLInputElement>(null)
+  const numberInput = useRef<HTMLInputElement>(null)
+  const expiryInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     mounted.current = true
@@ -255,6 +258,17 @@ function OpenAddCard({ onClose, onSaved }: Omit<AddCardSheetProps, 'open'>) {
     </p>
   )
 
+  /** Typing or pasting the number; the 16th valid digit moves on to the expiry. */
+  const changeNumber = (value: string) => {
+    if (problem?.kind === 'number' || problem?.kind === 'expiry') setProblem(null)
+    const next = digitsOnly(value).slice(0, 16)
+    setNumber(next)
+    if (next.length === 16 && number.length < 16 && cardNumberProblem(next) === null) {
+      setTouched((x) => ({ ...x, number: true }))
+      expiryInput.current?.focus()
+    }
+  }
+
   if (!binding) {
     return (
       <BottomSheet
@@ -268,30 +282,45 @@ function OpenAddCard({ onClose, onSaved }: Omit<AddCardSheetProps, 'open'>) {
           </Button>
         }
       >
+        <CardPreview number={number} expiry={expiry} brand={brand} />
         {banner}
         <Input
+          ref={numberInput}
           label={t('cards.number')}
           value={groupCardNumber(number)}
-          onChange={(event) => {
-            if (problem?.kind === 'number' || problem?.kind === 'expiry') setProblem(null)
-            setNumber(digitsOnly(event.target.value).slice(0, 16))
-          }}
+          placeholder={t('cards.numberPlaceholder')}
+          onChange={(event) => changeNumber(event.target.value)}
           onBlur={() => setTouched((x) => ({ ...x, number: true }))}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && numberProblem === null) expiryInput.current?.focus()
+          }}
           inputMode="numeric"
           autoComplete="cc-number"
+          enterKeyHint="next"
+          // The sheet opens to type a card: the keyboard comes up at once.
+          autoFocus
+          hint={t('cards.supported')}
           error={numberError}
           trailing={brand && <CardBrandTile cardType={brand} />}
         />
         <Input
+          ref={expiryInput}
           label={t('cards.expiry')}
           value={expiry}
+          placeholder={t('cards.expiryPlaceholder')}
           onChange={(event) => {
             if (problem?.kind === 'number' || problem?.kind === 'expiry') setProblem(null)
             setExpiry(formatExpiry(event.target.value))
           }}
           onBlur={() => setTouched((x) => ({ ...x, expiry: true }))}
+          onKeyDown={(event) => {
+            // Backspace on an empty expiry goes back to fix the number.
+            if (event.key === 'Backspace' && expiry === '') numberInput.current?.focus()
+            if (event.key === 'Enter') void requestCode()
+          }}
           inputMode="numeric"
           autoComplete="cc-exp"
+          enterKeyHint="done"
           error={expiryError}
         />
         {privacy}

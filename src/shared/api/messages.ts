@@ -16,8 +16,10 @@ export const API_CODES = {
   accountBlocked: 'ACCOUNT_BLOCKED',
   /** 409 from `PATCH /api/users/me`: the phone belongs to another account. */
   phoneTaken: 'PHONE_TAKEN',
+  /** 403 from `POST /api/bookings`: the player owns this stadium (a manual booking instead). */
+  ownStadium: 'OWN_STADIUM',
   // Adding a card (POST /api/cards, /resend, /confirm): 400s from CardBindingException.
-  /** Not an Uzcard / Humo number. */
+  /** Not a card this platform takes (16 digits, 8600 / 5614 / 9860). */
   cardNotSupported: 'CARD_NOT_SUPPORTED',
   /** The number and expiry do not match a card. */
   cardExpiryInvalid: 'CARD_EXPIRY_INVALID',
@@ -35,11 +37,15 @@ export const API_CODES = {
   bindingNotFound: 'BINDING_NOT_FOUND',
   /** Any other refusal of the card. */
   cardBindingFailed: 'CARD_BINDING_FAILED',
+  /** 409 from `POST /api/cards`: the player already has this card. */
+  cardAlreadyAdded: 'CARD_ALREADY_ADDED',
   // R44: a refused card payment. The `code` of the 400 declines of the team-game calls
   // (POST /api/games, /join, /pay-remainder), and the `declineReason` of a booking or a
   // payment row. CARD_EXPIRED (above) is the third reason.
   /** Not enough money on the card. */
   insufficientFunds: 'INSUFFICIENT_FUNDS',
+  /** The confirmation code was wrong (ATMOS STPIMS-ERR-098); nothing was taken. */
+  wrongOtp: 'WRONG_OTP',
   /** Any other refusal. */
   cardDeclined: 'CARD_DECLINED',
   // R28: POST /api/bookings/{id}/pay, 409s.
@@ -70,6 +76,11 @@ export const API_MESSAGES = {
    * nothing was charged or bound, the player may try again. Not a decline.
    */
   providerUnavailable: "To'lov tizimi vaqtincha ishlamayapti. Birozdan so'ng qayta urinib ko'ring",
+  /**
+   * 502 from any card payment, production only: the stadium's owner has no signed ATMOS
+   * contract yet, so nobody could be paid. Nothing was charged; not the player's card.
+   */
+  ownerNotConnected: 'Maydon egasi toʻlov qabul qilishga hali ulanmagan',
   /** 403 on any endpoint, at any time, when an admin has blocked the user. */
   accountBlocked: 'Account is blocked',
   /** 400 from `PUT /api/admin/users/{id}` when an admin tries to block their own account. */
