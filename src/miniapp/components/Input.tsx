@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { cx } from './cx'
 
 interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className'> {
@@ -8,10 +8,12 @@ interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'classN
   error?: string
   trailing?: ReactNode
   className?: string
+  /** The field itself, e.g. to move the focus to it. */
+  ref?: Ref<HTMLInputElement>
 }
 
 /** The design's Input: label 13 medium, 48px field (radius 12), hint or error 12. */
-export function Input({ label, hint, error, trailing, className, id, ...rest }: InputProps) {
+export function Input({ label, hint, error, trailing, className, id, ref, ...rest }: InputProps) {
   const autoId = useId()
   const inputId = id ?? autoId
   const noteId = `${inputId}-note`
@@ -29,6 +31,7 @@ export function Input({ label, hint, error, trailing, className, id, ...rest }: 
         )}
       >
         <input
+          ref={ref}
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? noteId : undefined}

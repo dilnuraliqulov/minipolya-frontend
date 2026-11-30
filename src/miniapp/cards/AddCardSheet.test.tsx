@@ -54,6 +54,41 @@ async function toCodeStep() {
 }
 
 describe('AddCardSheet', () => {
+  it('moves on to the expiry once 16 valid digits are typed', () => {
+    stubApi({})
+    setup()
+    const number = screen.getByLabelText('Karta raqami')
+    const expiry = screen.getByLabelText('Amal qilish muddati (OO/YY)')
+    expect(number).toHaveFocus()
+    fireEvent.change(number, { target: { value: '8600 1234 5678 901' } })
+    expect(number).toHaveFocus()
+    fireEvent.change(number, { target: { value: NUMBER } })
+    expect(expiry).toHaveFocus()
+    // Backspace on the empty expiry goes back to the number.
+    fireEvent.keyDown(expiry, { key: 'Backspace' })
+    expect(number).toHaveFocus()
+  })
+
+  it('stays on the number when 16 digits are not a card it takes', () => {
+    stubApi({})
+    setup()
+    const number = screen.getByLabelText('Karta raqami')
+    fireEvent.change(number, { target: { value: '4111111111111111' } })
+    expect(number).toHaveFocus()
+  })
+
+  it('takes a 5614 Uzcard (the ATMOS sandbox card) and sends it as typed', async () => {
+    const api = stubApi({ 'POST /api/cards': BIND })
+    setup()
+    fillForm('5614 6887 1537 8807', '03/29')
+    expect(screen.getByText('UZCARD')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Davom etish' }))
+    await screen.findByLabelText('SMS kod')
+    expect(api.calls('POST /api/cards')).toEqual([
+      { cardNumber: '5614688715378807', expiry: '03/29' },
+    ])
+  })
+
   it('enables Davom etish only at 16 digits and a valid expiry', () => {
     stubApi({})
     setup()
@@ -82,9 +117,7 @@ describe('AddCardSheet', () => {
     const api = stubApi({})
     setup()
     fillForm('4111 1111 1111 1111', '10/20')
-    expect(
-      screen.getByText('Faqat Uzcard (8600…) va Humo (9860…) kartalari qabul qilinadi'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Bu turdagi karta qoʻllab-quvvatlanmaydi')).toBeInTheDocument()
     expect(screen.getByText('Kartaning amal qilish muddati tugagan')).toBeInTheDocument()
     expect(screen.getByLabelText('Karta raqami')).toHaveAttribute('aria-invalid', 'true')
     const next = screen.getByRole('button', { name: 'Davom etish' })
@@ -148,7 +181,7 @@ describe('AddCardSheet', () => {
   })
 
   it.each([
-    ['CARD_NOT_SUPPORTED', 'Karta raqami', 'Faqat Uzcard va Humo kartalari qabul qilinadi.'],
+    ['CARD_NOT_SUPPORTED', 'Karta raqami', 'Bu turdagi karta qoʻllab-quvvatlanmaydi.'],
     [
       'CARD_EXPIRY_INVALID',
       'Karta raqami',

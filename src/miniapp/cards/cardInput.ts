@@ -30,17 +30,20 @@ export function formatExpiry(value: string): string {
 
 export type CardBrand = 'uzcard' | 'humo'
 
-/** The two card systems the backend binds, by their first four digits. */
-const BRANDS: Record<string, CardBrand> = { '8600': 'uzcard', '9860': 'humo' }
+/**
+ * THE card rule, the same as the backend's `CardMask`: the first four digits of every
+ * card the platform takes. Uzcard is 8600 and 5614, Humo is 9860.
+ */
+const BRANDS: Record<string, CardBrand> = { '8600': 'uzcard', '5614': 'uzcard', '9860': 'humo' }
 
-/** `8600…` → uzcard, `9860…` → humo; anything else (or under 4 digits) → null. */
+/** `8600…` / `5614…` → uzcard, `9860…` → humo; anything else (or under 4 digits) → null. */
 export function cardBrand(digits: string): CardBrand | null {
   return BRANDS[digits.slice(0, 4)] ?? null
 }
 
 /**
  * What is wrong with a typed card number, if anything:
- * `brand` as soon as the first four digits are not 8600 / 9860,
+ * `brand` as soon as the first four digits are not 8600 / 5614 / 9860,
  * `length` while it is not 16 digits.
  */
 export function cardNumberProblem(digits: string): 'brand' | 'length' | null {
