@@ -71,6 +71,7 @@ describe('errorMessageKey — the one mapping from backend errors to our text', 
     [new ApiError('Account is blocked', 403), 'errors.blocked'],
     [new ApiError('x', 403, 'ACCOUNT_BLOCKED'), 'errors.blocked'],
     [new ApiError('Access denied', 403), 'errors.forbidden'],
+    [new ApiError('Bu sizning maydoningiz', 403, 'OWN_STADIUM'), 'errors.ownStadium'],
     [new ApiError('User not found', 404), 'errors.notFound'],
     [new ApiError('name: must be between 1 and 120 characters', 400), 'errors.invalid'],
     [new ApiError('Data conflict', 409), 'errors.conflict'],
@@ -105,6 +106,19 @@ describe('errorMessageKey — the one mapping from backend errors to our text', 
     [new ApiError('Juda koʻp', 429, 'TOO_MANY_ATTEMPTS'), 'errors.tooMany'],
   ] as const)('%s → %s', (error, key) => {
     expect(errorMessageKey(error)).toBe(key)
+  })
+
+  it('shows the backend own words for a 403 it has no text for, not a generic "no permission"', () => {
+    expect(errorMessage(new ApiError('This card does not belong to you', 403))).toBe(
+      'This card does not belong to you',
+    )
+    // A 403 with its own text keeps it: the owner's own pitch, a blocked account.
+    expect(errorMessage(new ApiError('Bu sizning maydoningiz', 403, 'OWN_STADIUM'))).toBe(
+      'Bu sizning maydoningiz. Uni band qilish uchun ega rejimida qoʻlda bron qoʻshing.',
+    )
+    expect(errorMessage(new ApiError('Account is blocked', 403))).toBe(i18n.t('errors.blocked'))
+    // A 403 with no message at all still says something.
+    expect(errorMessage(new ApiError('', 403))).toBe('Bu amalga ruxsatingiz yoʻq.')
   })
 
   it('shows "the payment system is down" as a warning, never like a declined card', () => {

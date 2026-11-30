@@ -4,7 +4,8 @@ import { isAccountBlocked } from './blocked'
 
 /**
  * THE mapping from a failed request to the text a player sees. Backend
- * messages are English prose and are never shown; branch on `code` first,
+ * messages are English prose and are not shown — except a 403 with no text of its
+ * own here (`backendDetail`), whose real reason beats "no permission"; branch on `code` first,
  * then the HTTP status, and only where a flow must tell two same-status
  * failures apart, on an exact string from shared/api/messages.ts — added
  * here, nowhere else.
@@ -15,6 +16,7 @@ export type ErrorMessageKey =
   | 'errors.session'
   | 'errors.blocked'
   | 'errors.forbidden'
+  | 'errors.ownStadium'
   | 'errors.notFound'
   | 'errors.invalid'
   | 'errors.conflict'
@@ -141,6 +143,7 @@ export function errorMessageKey(error: unknown): ErrorMessageKey {
   if (error.code === API_CODES.tokenRevoked) return 'errors.session'
   if (error.code === API_CODES.tooManyAttempts) return 'errors.tooMany'
   if (error.code === API_CODES.phoneTaken) return 'errors.phoneTaken'
+  if (error.code === API_CODES.ownStadium) return 'errors.ownStadium'
   // 202: paid, the rest still being settled by the backend.
   if (error.code === API_CODES.paymentPending) return 'errors.paymentPending'
   const cardKey = error.code === undefined ? undefined : CARD_CODES[error.code]
@@ -235,9 +238,21 @@ export function errorTone(key: ErrorMessageKey): 'warning' | 'danger' {
     : 'danger'
 }
 
-/** The translated message for an error, in the current language. */
+/**
+ * A 403 this client has no text of its own for: the backend's own message, so the real
+ * reason ("…does not belong to you", "Access denied") is shown instead of a generic "no
+ * permission" that hides it. Undefined for every other error.
+ */
+export function backendDetail(error: unknown): string | undefined {
+  if (!isApiError(error) || error.status !== 403) return undefined
+  if (errorMessageKey(error) !== 'errors.forbidden') return undefined
+  const message = error.message.trim()
+  return message.length > 0 ? message : undefined
+}
+
+/** The message for an error, in the current language (or the backend's own, see backendDetail). */
 export function errorMessage(error: unknown): string {
-  return i18n.t(errorMessageKey(error))
+  return backendDetail(error) ?? i18n.t(errorMessageKey(error))
 }
 
 /**

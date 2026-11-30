@@ -47,6 +47,7 @@ describe('cardInput', () => {
 describe('card checks before sending', () => {
   it('names the card system from the first four digits', () => {
     expect(cardBrand('8600')).toBe('uzcard')
+    expect(cardBrand('5614688715378807')).toBe('uzcard')
     expect(cardBrand('9860123412341234')).toBe('humo')
     expect(cardBrand('860')).toBeNull()
     expect(cardBrand('4111111111111111')).toBeNull()
@@ -58,6 +59,9 @@ describe('card checks before sending', () => {
     expect(cardNumberProblem('860')).toBe('length')
     expect(cardNumberProblem('860012341234123')).toBe('length')
     expect(cardNumberProblem('8600123412341234')).toBeNull()
+    expect(cardNumberProblem('5614688715378807')).toBeNull()
+    expect(cardNumberProblem('9860123412341234')).toBeNull()
+    expect(cardNumberProblem('4111111111111111')).toBe('brand')
     expect(cardNumberProblem('9860123412341234')).toBeNull()
   })
 
