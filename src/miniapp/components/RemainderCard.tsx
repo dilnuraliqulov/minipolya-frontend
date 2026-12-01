@@ -14,6 +14,8 @@ interface RemainderCardProps {
   status?: ReactNode
   /** `compact` is label + amount only, in phrasing markup: it goes inside a link. */
   variant?: 'full' | 'compact'
+  /** The pay button's words; "Ilovada toʻlash" by default. */
+  payLabel?: string
 }
 
 /**
@@ -21,7 +23,13 @@ interface RemainderCardProps {
  * with a slim warning edge, the amount as the main number, "Ilovada toʻlash",
  * and paying in cash at the pitch as the second way.
  */
-export function RemainderCard({ amount, onPay, status, variant = 'full' }: RemainderCardProps) {
+export function RemainderCard({
+  amount,
+  onPay,
+  status,
+  variant = 'full',
+  payLabel,
+}: RemainderCardProps) {
   const { t } = useTranslation()
   const labelId = useId()
   const money = formatMoney(amount)
@@ -54,7 +62,7 @@ export function RemainderCard({ amount, onPay, status, variant = 'full' }: Remai
       {status ??
         (onPay && (
           <Button haptic onClick={onPay}>
-            {t('booking.payRest')}
+            {payLabel ?? t('booking.payRest')}
           </Button>
         ))}
       <p className="text-center text-sm text-secondary">{t('booking.cashNote')}</p>

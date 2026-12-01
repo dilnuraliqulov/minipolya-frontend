@@ -1,16 +1,19 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { TriangleAlert } from 'lucide-react'
+import { Link } from 'react-router'
 import { useState } from 'react'
-import { API_MESSAGES, isApiError } from '../../../shared/api'
+import { isApiError } from '../../../shared/api'
 import { formatDateTime, formatSom, somInputToTiyin, tiyinToSomInput } from '../../../shared/format'
 import { getAuditLog, type AuditChange, type AuditEntry } from '../../api/audit'
 import { getProviderCheck, type ProviderCheck } from '../../api/payments'
 import {
   getSettings,
+  previewSettings,
   SETTINGS_ACTIONS,
   updateSettings,
   type PlatformSettings,
   type SettingsField,
+  type SettingsPreview,
   type SettingsUpdate,
 } from '../../api/settings'
 import { fieldLabel, formatAuditValue } from '../../audit/labels'
@@ -18,7 +21,7 @@ import { Avatar } from '../../components/Avatar'
 import { Button } from '../../components/Button'
 import { CARD } from '../../components/card'
 import { DataTable, type Column } from '../../components/DataTable'
-import { ConfirmModal } from '../../components/Modal'
+import { Modal } from '../../components/Modal'
 import { NumberField } from '../../components/NumberField'
 import { Pagination } from '../../components/Pagination'
 import { Skeleton } from '../../components/Skeleton'
@@ -79,18 +82,18 @@ function ProviderStatusLine() {
 const HISTORY_PAGE_SIZE = 10
 
 /**
- * The form keeps the values as typed, each with up to two decimals: the card
- * fee in percent ("1.5"), the fees and the rounding step in so'm ("123.45").
- * The API values are tiyin, so nothing is rounded either way.
+ * The form keeps the values as typed: the card fee in percent ("1.5"), the booking and team
+ * fees and the default minimum in whole soʻm, the casual-game fee in soʻm with up to two
+ * decimals. The API values are tiyin, so nothing is rounded either way.
  */
 type Draft = Record<SettingsField, string>
 
 function toDraft(settings: PlatformSettings): Draft {
   return {
+    bookingServiceFee: tiyinToSomInput(settings.bookingServiceFee),
     teamGamePlatformFee: tiyinToSomInput(settings.teamGamePlatformFee),
     casualGameServiceFee: tiyinToSomInput(settings.casualGameServiceFee),
     cardFeeBps: bpsToPercent(settings.cardFeeBps),
-    paymentRoundingStep: tiyinToSomInput(settings.paymentRoundingStep),
     defaultMinBookingAmount: tiyinToSomInput(settings.defaultMinBookingAmount),
   }
 }
@@ -99,56 +102,43 @@ function toDraft(settings: PlatformSettings): Draft {
 function fromDraft(draft: Draft): Record<SettingsField, number> {
   const tiyin = (text: string) => (text === '' ? 0 : somInputToTiyin(text))
   return {
+    bookingServiceFee: tiyin(draft.bookingServiceFee),
     teamGamePlatformFee: tiyin(draft.teamGamePlatformFee),
     casualGameServiceFee: tiyin(draft.casualGameServiceFee),
     cardFeeBps: percentToBps(draft.cardFeeBps),
-    paymentRoundingStep: tiyin(draft.paymentRoundingStep),
     defaultMinBookingAmount: tiyin(draft.defaultMinBookingAmount),
   }
 }
 
 const FIELDS: SettingsField[] = [
+  'bookingServiceFee',
   'teamGamePlatformFee',
   'casualGameServiceFee',
   'cardFeeBps',
-  'paymentRoundingStep',
   'defaultMinBookingAmount',
 ]
 
+/** The highest booking or team fee, soʻm (the backend's limit too). */
+const MAX_FEE_SOM = 100_000
+
 /**
  * The backend validates in the service and names the field first:
- * "teamGamePlatformFee must not be negative", "cardFeeBps must be between 0 and 1000",
- * "paymentRoundingStep must be between 1 and 1000000". Messages for other
- * fields stay page-level.
+ * "bookingServiceFee must be between 0 and 100 000 so'm", "… must be a whole number of
+ * so'm", "cardFeeBps must be between 0 and 1000". Messages for other fields stay page-level.
  */
 const FIELD_ERRORS: Record<SettingsField, string> = {
-  teamGamePlatformFee: 'Haq manfiy boʻlishi mumkin emas',
+  bookingServiceFee: `0 dan ${MAX_FEE_SOM.toLocaleString('ru-RU')} soʻmgacha, butun soʻmda boʻlishi kerak`,
+  teamGamePlatformFee: `0 dan ${MAX_FEE_SOM.toLocaleString('ru-RU')} soʻmgacha, butun soʻmda boʻlishi kerak`,
   casualGameServiceFee: 'Haq manfiy boʻlishi mumkin emas',
   cardFeeBps: 'Komissiya 0 dan 10% gacha boʻlishi kerak',
-  paymentRoundingStep: "Qadam 0,01 so'mdan 10 000 so'mgacha boʻlishi kerak",
-  defaultMinBookingAmount: 'Summa manfiy boʻlishi mumkin emas',
+  defaultMinBookingAmount: 'Summa 0 dan katta va butun soʻmda boʻlishi kerak',
 }
 
 function fieldOfError(message: string): SettingsField | undefined {
   return FIELDS.find((field) => message.startsWith(field))
 }
 
-/**
- * T2: the default minimum must stay above the team fee. The backend names the fee
- * (or the minimum) in force or sent; the form shows the values it holds, which are
- * the same ones.
- */
-function fieldErrorText(
-  field: SettingsField,
-  message: string,
-  values: Record<SettingsField, number>,
-): string {
-  if (message.startsWith(API_MESSAGES.defaultMinimumNotAboveFee)) {
-    return `Platforma haqidan (${formatSom(values.teamGamePlatformFee)}) koʻp boʻlishi kerak`
-  }
-  if (message.startsWith(API_MESSAGES.teamFeeNotBelowDefaultMinimum)) {
-    return `Standart minimal toʻlovdan (${formatSom(values.defaultMinBookingAmount)}) kam boʻlishi kerak`
-  }
+function fieldErrorText(field: SettingsField): string {
   return FIELD_ERRORS[field]
 }
 
@@ -302,7 +292,8 @@ function SettingsForm({ settings }: { settings: PlatformSettings }) {
   const saved = toDraft(settings)
   const [draft, setDraft] = useState<Draft>(saved)
   const [errors, setErrors] = useState<Partial<Record<SettingsField, string>>>({})
-  const [confirming, setConfirming] = useState(false)
+  // The backend's answer to "what would this change do?", shown before anything is saved.
+  const [preview, setPreview] = useState<SettingsPreview | null>(null)
 
   const values = fromDraft(draft)
   // Compared by value, so "123.4" and "123.40" are the same fee.
@@ -310,6 +301,20 @@ function SettingsForm({ settings }: { settings: PlatformSettings }) {
     draft[field] === '' ? saved[field] !== '' : values[field] !== settings[field],
   )
   const dirty = changed.length > 0
+
+  const update = (): SettingsUpdate =>
+    Object.fromEntries(changed.map((field) => [field, values[field]])) as SettingsUpdate
+
+  const ask = useMutation({
+    mutationFn: (next: SettingsUpdate) => previewSettings(next),
+    onSuccess: (answer) => setPreview(answer),
+    onError: (error) => {
+      const field =
+        isApiError(error) && error.status === 400 ? fieldOfError(error.message) : undefined
+      if (field) setErrors({ [field]: fieldErrorText(field) })
+      else toast.error('Oldindan koʻrib boʻlmadi. Qayta urinib koʻring')
+    },
+  })
 
   const save = useMutation({
     mutationFn: (update: SettingsUpdate) => updateSettings(update),
@@ -323,11 +328,10 @@ function SettingsForm({ settings }: { settings: PlatformSettings }) {
     onError: (error) => {
       const field =
         isApiError(error) && error.status === 400 ? fieldOfError(error.message) : undefined
-      if (field && isApiError(error))
-        setErrors({ [field]: fieldErrorText(field, error.message, values) })
+      if (field) setErrors({ [field]: fieldErrorText(field) })
       else toast.error('Saqlab boʻlmadi. Qayta urinib koʻring')
     },
-    onSettled: () => setConfirming(false),
+    onSettled: () => setPreview(null),
   })
 
   const set = (field: SettingsField) => (digits: string) => {
@@ -341,7 +345,7 @@ function SettingsForm({ settings }: { settings: PlatformSettings }) {
       setErrors(Object.fromEntries(missing.map((field) => [field, 'Qiymatni kiriting'])))
       return
     }
-    setConfirming(true)
+    ask.mutate(update())
   }
 
   const filled = (field: SettingsField) => draft[field] !== ''
@@ -350,8 +354,27 @@ function SettingsForm({ settings }: { settings: PlatformSettings }) {
     <>
       <div className={`${CARD} flex flex-col`}>
         <SettingRow
-          title="Jamoa vs jamoa oʻyinlari"
-          description="Har bir jamoadan olinadigan platforma haqi"
+          title="Xizmat haqi (oddiy bron)"
+          description="Har bir oddiy bronga maydon narxi ustiga qoʻshiladigan platforma haqi. Oʻyinchi maydon narxi + xizmat haqini toʻlaydi"
+          hint="Butun soʻmda, 0 dan 100 000 soʻmgacha. Faqat yangi bronlarga qoʻllaniladi."
+          preview={
+            filled('bookingServiceFee')
+              ? `Har bir bronga: ${formatSom(values.bookingServiceFee)}`
+              : null
+          }
+        >
+          <NumberField
+            label="Bron xizmat haqi"
+            suffix="so'm"
+            value={draft.bookingServiceFee}
+            onChange={set('bookingServiceFee')}
+            error={errors.bookingServiceFee}
+          />
+        </SettingRow>
+        <SettingRow
+          title="Jamoaviy oʻyin xizmat haqi (har bir jamoa)"
+          description="Jamoa vs jamoa oʻyinida har bir jamoa maydon ulushi ustiga toʻlaydigan platforma haqi"
+          hint="Butun soʻmda, 0 dan 100 000 soʻmgacha. Faqat yangi oʻyinlarga qoʻllaniladi."
           preview={
             filled('teamGamePlatformFee')
               ? `Har bir jamoadan: ${formatSom(values.teamGamePlatformFee)}`
@@ -359,9 +382,8 @@ function SettingsForm({ settings }: { settings: PlatformSettings }) {
           }
         >
           <NumberField
-            label="Platforma haqi"
+            label="Jamoa xizmat haqi"
             suffix="so'm"
-            decimals={2}
             value={draft.teamGamePlatformFee}
             onChange={set('teamGamePlatformFee')}
             error={errors.teamGamePlatformFee}
@@ -369,8 +391,8 @@ function SettingsForm({ settings }: { settings: PlatformSettings }) {
         </SettingRow>
         <SettingRow
           title="Standart minimal toʻlov"
-          description="Oʻz minimal toʻlovi belgilanmagan har bir maydon uchun bron va jamoa oʻyinida toʻlanadigan eng kam summa (egasining narxida)"
-          hint="Jamoa oʻyinlarining platforma haqidan koʻp boʻlishi kerak."
+          description="Oʻz minimal toʻlovi belgilanmagan har bir maydon uchun bron va jamoa oʻyinida hozir toʻlanadigan eng kam summa. Xizmat haqi shu summaning ichida"
+          hint="Xizmat haqlaridan koʻp boʻlishi kerak, aks holda minimal toʻlov yashiriladi va faqat toʻliq toʻlov qoladi."
           preview={
             filled('defaultMinBookingAmount')
               ? `Maydonning oʻz summasi boʻlmasa: ${formatSom(values.defaultMinBookingAmount)}`
@@ -380,7 +402,6 @@ function SettingsForm({ settings }: { settings: PlatformSettings }) {
           <NumberField
             label="Minimal toʻlov"
             suffix="so'm"
-            decimals={2}
             value={draft.defaultMinBookingAmount}
             onChange={set('defaultMinBookingAmount')}
             error={errors.defaultMinBookingAmount}
@@ -406,7 +427,7 @@ function SettingsForm({ settings }: { settings: PlatformSettings }) {
         </SettingRow>
         <SettingRow
           title="Karta komissiyasi"
-          description="ATMOS har bir karta toʻlovidan oladigan ulush. Oʻyinchilar uchun narx shuni qoplaydigan qilib hisoblanadi"
+          description="ATMOS har bir karta toʻlovi qismidan oladigan ulush. Narxga qoʻshilmaydi: egasining qismi ham, platformaning qismi ham oʻz komissiyasini koʻtaradi"
           preview={
             filled('cardFeeBps')
               ? `Har bir karta toʻlovidan: ${formatBps(values.cardFeeBps)}`
@@ -422,26 +443,6 @@ function SettingsForm({ settings }: { settings: PlatformSettings }) {
             onChange={set('cardFeeBps')}
             helper="0 dan 10 gacha, masalan 1,5"
             error={errors.cardFeeBps}
-          />
-        </SettingRow>
-        <SettingRow
-          title="Narxni yaxlitlash"
-          hint="Oʻyinchilar uchun narx shu qadamgacha yuqoriga yaxlitlanadi. Farq maydon egasiga tushadi."
-          description="Oʻyinchilar koʻradigan narxlar shu summaga karrali qilib yuqoriga yaxlitlanadi"
-          preview={
-            filled('paymentRoundingStep')
-              ? `Oʻyinchilar narxi ${formatSom(values.paymentRoundingStep)}ga yaxlitlanadi`
-              : null
-          }
-        >
-          <NumberField
-            label="Yaxlitlash qadami"
-            suffix="so'm"
-            decimals={2}
-            value={draft.paymentRoundingStep}
-            onChange={set('paymentRoundingStep')}
-            helper="0,01 dan 10 000 so'mgacha"
-            error={errors.paymentRoundingStep}
           />
         </SettingRow>
       </div>
@@ -467,25 +468,114 @@ function SettingsForm({ settings }: { settings: PlatformSettings }) {
             >
               Bekor qilish
             </Button>
-            <Button onClick={requestSave} disabled={save.isPending} className="flex-1 md:flex-none">
+            <Button
+              onClick={requestSave}
+              disabled={save.isPending || ask.isPending}
+              className="flex-1 md:flex-none"
+            >
               Saqlash
             </Button>
           </div>
         </div>
       )}
 
-      <ConfirmModal
-        open={confirming}
-        title="Oʻzgarishlarni saqlash"
-        message="Yangi qiymatlar faqat yangi toʻlovlarga qoʻllaniladi. Avvalgi toʻlovlar oʻzgarmaydi."
-        confirmLabel="Saqlash"
+      <SavePreviewModal
+        preview={preview}
         busy={save.isPending}
-        onClose={() => setConfirming(false)}
-        onConfirm={() =>
-          save.mutate(Object.fromEntries(changed.map((field) => [field, values[field]])))
-        }
+        onClose={() => setPreview(null)}
+        onConfirm={() => save.mutate(update())}
       />
     </>
+  )
+}
+
+/**
+ * The confirmation before a settings change is saved, with the backend's preview: the example
+ * prices under the new fees, and every stadium whose minimum would no longer be above a fee —
+ * its minimum option is hidden until the minimum is raised.
+ */
+function SavePreviewModal({
+  preview,
+  busy,
+  onClose,
+  onConfirm,
+}: {
+  preview: SettingsPreview | null
+  busy: boolean
+  onClose: () => void
+  onConfirm: () => void
+}) {
+  const p = preview
+  return (
+    <Modal
+      open={p !== null}
+      title="Oʻzgarishlarni saqlash"
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={busy}>
+            Bekor qilish
+          </Button>
+          <Button onClick={onConfirm} disabled={busy}>
+            Tasdiqlash va saqlash
+          </Button>
+        </>
+      }
+    >
+      {p && (
+        <div className="flex flex-col gap-4 text-base">
+          <div className="flex flex-col gap-1.5 rounded-md bg-surface px-3.5 py-3">
+            <p className="font-medium text-primary">
+              Misol (bron): {formatSom(p.examplePitchPrice)} + {formatSom(p.bookingServiceFee)} ={' '}
+              {formatSom(p.exampleBookingTotal)}
+            </p>
+            <p className="font-medium text-primary">
+              Misol (jamoa): {formatSom(p.exampleTeamShare)} + {formatSom(p.teamGamePlatformFee)} ={' '}
+              {formatSom(p.exampleTeamTotal)}
+            </p>
+          </div>
+          {(p.defaultMinimumHiddenForBookings || p.defaultMinimumHiddenForTeams) && (
+            <p className="flex gap-2 text-sm text-warning-text">
+              <TriangleAlert size={16} aria-hidden className="mt-0.5 shrink-0" />
+              Standart minimal toʻlov ({formatSom(p.defaultMinBookingAmount)}) yangi xizmat haqidan
+              katta emas: oʻz summasi boʻlmagan maydonlarda minimal toʻlov yashiriladi.
+            </p>
+          )}
+          {p.affectedStadiums.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-sm text-secondary">
+                Bu maydonlarning minimal toʻlovi yangi xizmat haqidan katta boʻlmay qoladi. Summa
+                oshirilmaguncha ularda minimal toʻlov yashiriladi:
+              </p>
+              <ul className="flex max-h-56 flex-col gap-1.5 overflow-y-auto text-sm">
+                {p.affectedStadiums.map((s) => (
+                  <li key={s.id} className="flex flex-wrap items-baseline justify-between gap-2">
+                    <Link to={`/maydonlar/${s.id}`} className="font-medium text-link">
+                      {s.name}
+                    </Link>
+                    <span className="text-secondary">
+                      {formatSom(s.minBookingAmount)}
+                      {s.usesDefault ? ' (standart)' : ''} ·{' '}
+                      {[s.bookingMinimumHidden && 'bron', s.teamMinimumHidden && 'jamoa']
+                        .filter(Boolean)
+                        .join(', ')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="text-sm text-secondary">
+              Hech bir maydonning minimal toʻlovi yashirilmaydi.
+            </p>
+          )}
+          <p className="text-sm text-secondary">
+            Yangi qiymatlar faqat yangi bron va oʻyinlarga qoʻllaniladi. Avvalgi bronlar, oʻyinlar
+            va qoldiqlar oʻzgarmaydi.
+          </p>
+        </div>
+      )}
+    </Modal>
   )
 }
 

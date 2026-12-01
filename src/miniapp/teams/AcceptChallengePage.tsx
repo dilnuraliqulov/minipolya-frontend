@@ -52,6 +52,7 @@ import { TeamAvatar } from './TeamAvatar'
 import { TeamLevelBadge } from './TeamLevelBadge'
 import { chosenAmount, chosenOption, quoteChoice } from './teamQuote'
 import { TeamPaymentChoice } from './TeamPaymentChoice'
+import { PayNowLine } from '../booking/PriceBreakdown'
 
 /**
  * Raqibni qabul qilish: the captain's team takes on a waiting team. The game
@@ -318,6 +319,7 @@ function AcceptForm({
   }
   const footer = (
     <BottomBar>
+      <PayNowLine amount={chosenAmount(options, option)} />
       <Button
         haptic
         disabled={!choice.card}

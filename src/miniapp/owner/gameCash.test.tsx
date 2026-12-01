@@ -330,7 +330,7 @@ describe('Ega rejimi — booking cash (R37)', () => {
 })
 
 describe('Ega rejimi — a team game’s booking', () => {
-  it('reads "Jamoa vs jamoa" and leaves the money to its teams', async () => {
+  it('reads "Jamoa vs jamoa", leaves each team its own money and shows what the owner receives', async () => {
     const gameBooking = {
       ...booking,
       clientName: undefined,
@@ -339,7 +339,8 @@ describe('Ega rejimi — a team game’s booking', () => {
       paidAmount: 18_500_000,
       remainingAmount: 7_500_000,
       paidInApp: 0,
-      ownerReceives: 0,
+      // The backend sums it from the teams' payments: owner parts after ATMOS.
+      ownerReceives: 12_312_500,
     }
     stub({
       'GET /api/owner/dashboard/stadiums/s1/schedule': [
@@ -360,6 +361,6 @@ describe('Ega rejimi — a team game’s booking', () => {
     const details = sheet.querySelector('dl')!
     expect(row(details, 'Oʻyinchi toʻlaydi')).toHaveTextContent('260 000 soʻm')
     expect(within(details).queryByText('Ilovada toʻlangan')).toBeNull()
-    expect(within(details).queryByText('Sizga tushadi')).toBeNull()
+    expect(row(details, 'Sizga tushadi')).toHaveTextContent('123 125 soʻm')
   })
 })

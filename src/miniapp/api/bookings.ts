@@ -57,8 +57,17 @@ export interface Booking {
   /** True when the hour falls after midnight, so it belongs to the evening before. */
   afterMidnight?: boolean
   durationHours: number
-  /** Tiyin: the one price the player pays. */
+  /** Tiyin: what the player pays altogether (the pitch price plus the service fee). */
   price: number
+  /**
+   * Tiyin: the owner's price exactly as set — with `serviceFee`, the breakdown of `price`.
+   * Only on bookings made under the service-fee model; absent on older ones.
+   */
+  pitchPrice?: number
+  /** Tiyin: the platform's service fee frozen on this booking. Sent with `pitchPrice`. */
+  serviceFee?: number
+  /** The fiscal receipt link of the latest card payment, when ATMOS returned one. */
+  ofdUrl?: string
   paidAmount: number
   remainingAmount: number
   paymentStatus: PaymentStatus

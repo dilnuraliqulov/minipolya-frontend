@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { tashkentToUtc, tashkentToday } from '../../shared/format'
 import type { TeamDetail } from '../api/teams'
@@ -24,12 +24,15 @@ const lions: TeamDetail = {
 }
 const atlas: TeamDetail = { ...lions, id: 't2', name: 'Sergeli Atlas', leaderId: 'other' }
 const QUOTE = `GET /api/stadiums/${SID}/team-game-quote`
-/** T7: the design's example — minimum 55 000 (75 000 later) or full 130 000. */
+/** The brief's example: minimum 50 000 (F inside; 75 000 later) or full 125 000 (100 000 + 25 000). */
 const quote = {
   options: [
-    { option: 'minimum', amount: 5_500_000, remainderAmount: 7_500_000 },
-    { option: 'full', amount: 13_000_000, remainderAmount: 0 },
+    { option: 'minimum', amount: 5_000_000, remainderAmount: 7_500_000 },
+    { option: 'full', amount: 12_500_000, remainderAmount: 0 },
   ],
+  pitchShare: 10_000_000,
+  serviceFee: 2_500_000,
+  totalAmount: 12_500_000,
   cancellationDeadline: '2099-11-05T15:00:00Z',
 }
 const START = /Raqib qidirishni boshlash/
@@ -108,25 +111,35 @@ describe('Raqib qidirish', () => {
     const { router } = renderApp(URL)
     expect(await screen.findByRole('radio', { name: /Chilonzor Lions/ })).toBeChecked()
     expect(screen.queryByRole('radio', { name: /Sergeli Atlas/ })).not.toBeInTheDocument()
-    // No pitch price, no "tez orada": the team's own options from the quote.
+    // The team's own breakdown from the quote: its half of the pitch, the fee, the total.
+    const breakdown = screen.getByRole('region', { name: 'Narx tafsiloti' })
+    expect(within(breakdown).getByText('Maydon ulushi (yarmi)').nextSibling).toHaveTextContent(
+      '100 000 soʻm',
+    )
+    expect(within(breakdown).getByText('Xizmat haqi').nextSibling).toHaveTextContent('25 000 soʻm')
+    expect(within(breakdown).getByText('Jami').nextSibling).toHaveTextContent('125 000 soʻm')
+    // The creating team is told plainly what a hold is.
+    expect(
+      screen.getByText(
+        'Raqib topilguncha pul kartangizda bloklanadi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi.',
+      ),
+    ).toBeInTheDocument()
     expect(screen.queryByText('Maydon narxi')).toBeNull()
     expect(screen.queryByText('155 000 soʻm')).toBeNull()
     expect(screen.queryByText(/tez orada/)).toBeNull()
     expect(api.queries(QUOTE)).toEqual([{ startsAt: tashkentToUtc(DATE, '20:00') }])
-    const minimum = screen.getByRole('radio', { name: 'Minimal toʻlov: 55\u00A0000 soʻm' })
+    const minimum = screen.getByRole('radio', { name: 'Minimal toʻlov 50\u00A0000 soʻm' })
     expect(minimum).toBeChecked()
     expect(minimum).toHaveAccessibleDescription(
-      'Qolgan 75\u00A0000 soʻmni keyin ilovada yoki maydonda naqd toʻlaysiz.',
+      'Hozir 50\u00A0000 soʻm, qolgani 75\u00A0000 soʻm oʻyin kuni (karta yoki naqd)',
     )
-    expect(
-      screen.getByRole('radio', { name: 'Toʻliq toʻlov: 130\u00A0000 soʻm' }),
-    ).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Toʻliq toʻlov 125\u00A0000 soʻm' })).not.toBeChecked()
     expect(
       screen.getByText(/gacha bekor qilsangiz, jamoangiz toʻlagani toʻliq qaytariladi/),
     ).toBeInTheDocument()
     await screen.findByRole('radio', { name: /•••• 1234/ })
     fireEvent.click(
-      screen.getByRole('button', { name: 'Raqib qidirishni boshlash · 55\u00A0000 soʻm' }),
+      screen.getByRole('button', { name: 'Raqib qidirishni boshlash · 50\u00A0000 soʻm' }),
     )
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/games/g7'))
     expect(api.calls('POST /api/games')).toEqual([
@@ -148,10 +161,10 @@ describe('Raqib qidirish', () => {
       'GET /api/games/g7': jsonResponse(404, null, 'x'),
     })
     renderApp(URL)
-    fireEvent.click(await screen.findByRole('radio', { name: 'Toʻliq toʻlov: 130\u00A0000 soʻm' }))
+    fireEvent.click(await screen.findByRole('radio', { name: 'Toʻliq toʻlov 125\u00A0000 soʻm' }))
     await screen.findByRole('radio', { name: /•••• 1234/ })
     fireEvent.click(
-      screen.getByRole('button', { name: 'Raqib qidirishni boshlash · 130\u00A0000 soʻm' }),
+      screen.getByRole('button', { name: 'Raqib qidirishni boshlash · 125\u00A0000 soʻm' }),
     )
     await vi.waitFor(() => expect(api.calls('POST /api/games')).toHaveLength(1))
     expect(api.calls('POST /api/games')[0]).toMatchObject({ paymentOption: 'FULL' })
@@ -164,12 +177,12 @@ describe('Raqib qidirish', () => {
       'GET /api/games/g7': jsonResponse(404, null, 'x'),
     })
     renderApp(URL)
-    expect(await screen.findByText('Toʻliq toʻlov: 130 000 soʻm')).toBeInTheDocument()
+    expect(await screen.findByText('Toʻliq toʻlov')).toBeInTheDocument()
     expect(screen.getByText('Bu vaqt uchun faqat toʻliq toʻlov mavjud.')).toBeInTheDocument()
     expect(screen.queryByText(/Minimal toʻlov/)).toBeNull()
     await screen.findByRole('radio', { name: /•••• 1234/ })
     fireEvent.click(
-      screen.getByRole('button', { name: 'Raqib qidirishni boshlash · 130\u00A0000 soʻm' }),
+      screen.getByRole('button', { name: 'Raqib qidirishni boshlash · 125\u00A0000 soʻm' }),
     )
     await vi.waitFor(() => expect(api.calls('POST /api/games')).toHaveLength(1))
     expect(api.calls('POST /api/games')[0]).toMatchObject({ paymentOption: 'FULL' })
@@ -190,7 +203,7 @@ describe('Raqib qidirish', () => {
     fail = false
     fireEvent.click(retry)
     expect(
-      await screen.findByRole('radio', { name: 'Minimal toʻlov: 55\u00A0000 soʻm' }),
+      await screen.findByRole('radio', { name: 'Minimal toʻlov 50\u00A0000 soʻm' }),
     ).toBeInTheDocument()
   })
 

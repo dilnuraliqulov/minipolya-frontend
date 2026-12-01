@@ -100,7 +100,7 @@ describe('Oʻyin — a team game', () => {
     expect(row(pay, 'Toʻlangan')).toHaveTextContent('88 000 soʻm')
     expect(row(pay, 'Qolgan summa')).toHaveTextContent('80 000 soʻm')
     const rest = screen.getByRole('region', { name: 'Qolgan summa: 80\u00A0000 soʻm' })
-    expect(within(rest).getByRole('button', { name: 'Ilovada toʻlash' })).toBeInTheDocument()
+    expect(within(rest).getByRole('button', { name: 'Qoldiqni toʻlash' })).toBeInTheDocument()
     expect(within(rest).getByText('yoki maydonda naqd toʻlang')).toBeInTheDocument()
     expect(within(pay).queryByText('Toʻliq toʻlangan')).toBeNull()
     expect(within(pay).queryByText('Raqib topilmasa, toʻliq qaytariladi.')).toBeNull()
@@ -117,7 +117,7 @@ describe('Oʻyin — a team game', () => {
       },
     })
     renderApp('/games/g1')
-    fireEvent.click(await screen.findByRole('button', { name: 'Ilovada toʻlash' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Qoldiqni toʻlash' }))
     const sheet = await screen.findByRole('dialog', { name: 'Qolganini toʻlash' })
     fireEvent.click(
       await within(sheet).findByRole('button', { name: 'Toʻlash · 80\u00A0000 soʻm' }),
@@ -135,7 +135,7 @@ describe('Oʻyin — a team game', () => {
       ),
     })
     renderApp('/games/g1')
-    fireEvent.click(await screen.findByRole('button', { name: 'Ilovada toʻlash' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Qoldiqni toʻlash' }))
     const sheet = await screen.findByRole('dialog', { name: 'Qolganini toʻlash' })
     fireEvent.click(await within(sheet).findByRole('button', { name: /Toʻlash · / }))
     expect(await within(sheet).findByRole('alert')).toHaveTextContent('Karta rad etildi')
@@ -151,7 +151,7 @@ describe('Oʻyin — a team game', () => {
       ),
     })
     renderApp('/games/g1')
-    fireEvent.click(await screen.findByRole('button', { name: 'Ilovada toʻlash' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Qoldiqni toʻlash' }))
     const sheet = await screen.findByRole('dialog', { name: 'Qolganini toʻlash' })
     fireEvent.click(await within(sheet).findByRole('button', { name: /Toʻlash · / }))
     expect(await within(sheet).findByRole('alert')).toHaveTextContent(
@@ -192,7 +192,7 @@ describe('Oʻyin — a team game', () => {
       ),
     })
     renderApp('/games/g1')
-    fireEvent.click(await screen.findByRole('button', { name: 'Ilovada toʻlash' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Qoldiqni toʻlash' }))
     const sheet = await screen.findByRole('dialog', { name: 'Qolganini toʻlash' })
     fireEvent.click(await within(sheet).findByRole('button', { name: /Toʻlash · / }))
     expect(await screen.findByText(/qayta toʻlamang/)).toBeInTheDocument()
@@ -243,7 +243,7 @@ describe('Oʻyin — a team game', () => {
     expect(within(pay).queryByText('Qolgan summa')).toBeNull()
     expect(within(pay).getByText('Toʻliq toʻlangan')).toBeInTheDocument()
     expect(screen.queryByText('yoki maydonda naqd toʻlang')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Ilovada toʻlash' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Qoldiqni toʻlash' })).not.toBeInTheDocument()
   })
 
   it('says "Naqd olindi" when the owner took the rest in cash', async () => {
@@ -281,7 +281,7 @@ describe('Oʻyin — a team game', () => {
     const pay = await screen.findByRole('region', { name: 'Jamoangiz toʻlovi' })
     expect(row(pay, 'Qolgan summa')).toHaveTextContent('Toʻlanmadi')
     expect(row(pay, 'Qolgan summa')).toHaveTextContent('80 000 soʻm')
-    expect(screen.getByRole('button', { name: 'Ilovada toʻlash' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Qoldiqni toʻlash' })).toBeInTheDocument()
   })
 
   it('shows what is paid while only held, and that it all comes back without an opponent', async () => {
@@ -305,7 +305,57 @@ describe('Oʻyin — a team game', () => {
     expect(row(pay, 'Qolgan summa')).toHaveTextContent('75 000 soʻm')
     expect(within(pay).queryByText('Kartangizda band qilingan')).toBeNull()
     // Nothing to pay before an opponent arrives.
-    expect(screen.queryByRole('button', { name: 'Ilovada toʻlash' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Qoldiqni toʻlash' })).toBeNull()
+  })
+
+  it('breaks the team payment down and shows both teams, paid now and left, with their options', async () => {
+    stub({
+      ...confirmed,
+      teams: [
+        {
+          ...teamA,
+          price: 5_000_000,
+          remainderAmount: 7_500_000,
+          paidAmount: 5_000_000,
+          remainingAmount: 7_500_000,
+          pitchShare: 10_000_000,
+          serviceFee: 2_500_000,
+          totalAmount: 12_500_000,
+          ofdUrl: 'https://ofd.example/r/2',
+        },
+        {
+          ...teamB,
+          paymentOption: 'full',
+          price: 12_500_000,
+          remainderAmount: 0,
+          paidAmount: 12_500_000,
+          remainingAmount: 0,
+          remainderStatus: 'paid',
+        },
+      ],
+    })
+    renderApp('/games/g1')
+    const pay = await screen.findByRole('region', { name: 'Jamoangiz toʻlovi' })
+    expect(row(pay, 'Maydon ulushi (yarmi)')).toHaveTextContent('100 000 soʻm')
+    expect(row(pay, 'Xizmat haqi')).toHaveTextContent('25 000 soʻm')
+    expect(row(pay, 'Jami')).toHaveTextContent('125 000 soʻm')
+    expect(row(pay, 'Toʻlangan')).toHaveTextContent('50 000 soʻm')
+    expect(row(pay, 'Qolgan summa')).toHaveTextContent('75 000 soʻm')
+    expect(within(pay).getByRole('link', { name: 'Chekni koʻrish' })).toHaveAttribute(
+      'href',
+      'https://ofd.example/r/2',
+    )
+    const both = screen.getByRole('region', { name: 'Jamoalar toʻlovi' })
+    const items = within(both).getAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('Chilonzor Lions')
+    expect(items[0]).toHaveTextContent('Minimal')
+    expect(items[0]).toHaveTextContent('Hozir toʻlangan50 000 soʻm')
+    expect(items[0]).toHaveTextContent('Qolgan summa75 000 soʻm')
+    expect(items[1]).toHaveTextContent('Yunusobod Tigers')
+    expect(items[1]).toHaveTextContent('Toʻliq')
+    expect(items[1]).toHaveTextContent('Qolgan summa0 soʻm')
+    // The leader pays their own rest.
+    expect(screen.getByRole('button', { name: 'Qoldiqni toʻlash' })).toBeInTheDocument()
   })
 
   it('reads a game from before T9 (no paidAmount or remainingAmount)', async () => {
@@ -353,7 +403,7 @@ describe('Oʻyin — a team game', () => {
       stub({ ...confirmed, joinPending: true })
       renderApp('/games/g1')
       await screen.findByText('Raqib jamoa toʻlovi tasdiqlanmoqda')
-      expect(screen.queryByRole('button', { name: 'Ilovada toʻlash' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Qoldiqni toʻlash' })).toBeNull()
     })
 
     it('re-reads the game until the backend settles it, then shows the confirmed game', async () => {
@@ -367,7 +417,7 @@ describe('Oʻyin — a team game', () => {
       await vi.advanceTimersByTimeAsync(10_500)
       expect(await screen.findByText('Tasdiqlangan')).toBeInTheDocument()
       expect(screen.queryByText('Raqib jamoa toʻlovi tasdiqlanmoqda')).toBeNull()
-      expect(screen.getByRole('button', { name: 'Ilovada toʻlash' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Qoldiqni toʻlash' })).toBeInTheDocument()
       // Settled: no more polling.
       await vi.advanceTimersByTimeAsync(30_000)
       expect(reads).toBe(2)

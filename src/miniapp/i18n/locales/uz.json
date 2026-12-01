@@ -352,7 +352,17 @@
     "chooseTime": "Vaqtni tanlash",
     "ownStadiumTitle": "Bu sizning maydoningiz",
     "ownStadiumText": "Oʻz maydoningizni oʻyinchi sifatida band qila olmaysiz. Ega rejimida «Jadval»dan qoʻlda bron qoʻshing.",
-    "toOwnerMode": "Ega rejimiga oʻtish"
+    "toOwnerMode": "Ega rejimiga oʻtish",
+    "fullTitle": "Toʻliq toʻlov",
+    "minimumTitle": "Minimal toʻlov",
+    "minimumNote": "Hozir {{now}}, qolgani {{rest}} oʻyin kuni (karta yoki naqd)",
+    "fullNote": "Hammasi hozir toʻlanadi, keyin hech narsa qolmaydi",
+    "fullOnlyBelowFee": "Bu maydonning minimal toʻlovi xizmat haqidan katta emas, shuning uchun faqat toʻliq toʻlov mavjud.",
+    "fullOnlyAboveFull": "Minimal toʻlov toʻliq narxdan kam emas, shuning uchun faqat toʻliq toʻlov mavjud.",
+    "breakdown": "Narx tafsiloti",
+    "pitchPrice": "Maydon narxi",
+    "serviceFee": "Xizmat haqi",
+    "payNow": "Hozir toʻlanadi"
   },
   "favorites": {
     "emptyTitle": "Sevimli maydonlaringiz yoʻq",
@@ -462,7 +472,9 @@
     "payRestButton": "Toʻlash · {{amount}}",
     "restPaid": "Toʻlov qabul qilindi",
     "notFoundTitle": "Bron topilmadi",
-    "notFoundText": "Bu bron mavjud emas yoki sizga tegishli emas."
+    "notFoundText": "Bu bron mavjud emas yoki sizga tegishli emas.",
+    "pitchRental": "Maydon ijarasi",
+    "receipt": "Chekni koʻrish"
   },
   "review": {
     "rate": "Oʻyinni baholang",
@@ -608,7 +620,9 @@
     "leaveText": "«{{name}}» jamoasidan chiqasiz. Qaytish uchun sardordan havola soʻrang.",
     "leaveConfirm": "Chiqish",
     "left": "Jamoadan chiqdingiz",
-    "emptyHow": "Jamoa tuzasiz, raqib qidirasiz va maydon haqini ikki jamoa boʻlib boʻlasiz."
+    "emptyHow": "Jamoa tuzasiz, raqib qidirasiz va maydon haqini ikki jamoa boʻlib boʻlasiz.",
+    "pitchShare": "Maydon ulushi (yarmi)",
+    "holdExplain": "Raqib topilguncha pul kartangizda bloklanadi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi."
   },
   "game": {
     "title": "Oʻyin",
@@ -645,7 +659,13 @@
     "payButton": "Toʻlash · {{amount}}",
     "unclearTitle": "Natijani tekshiring",
     "unclearText": "Javob kelmadi. Toʻlov oʻtgan boʻlishi mumkin — Oʻyinlarim boʻlimida tekshiring, qayta urinmang.",
-    "toGames": "Oʻyinlarimga oʻtish"
+    "toGames": "Oʻyinlarimga oʻtish",
+    "payRest": "Qoldiqni toʻlash",
+    "teamsPayment": "Jamoalar toʻlovi",
+    "paidNow": "Hozir toʻlangan",
+    "optionFull": "Toʻliq",
+    "optionMinimum": "Minimal",
+    "side": "{{side}} tomoni"
   },
   "accept": {
     "title": "Raqibni qabul qilish",
@@ -787,7 +807,8 @@
       "updated": "Narx qoidasi saqlandi",
       "editBase": "Asosiy narxni oʻzgartirish",
       "base": "Asosiy narx",
-      "baseText": "Narx qoidalari qamramagan barcha soatlar uchun. Oʻyinchilar narxi shundan hisoblanadi."
+      "baseText": "Narx qoidalari qamramagan barcha soatlar uchun. Oʻyinchilar narxi shundan hisoblanadi.",
+      "receives": "Karta orqali toʻlanganda sizga tushadi: {{amount}} (ATMOS komissiyasidan keyin)"
     },
     "closures": {
       "title": "Yopiq kunlar",
@@ -901,7 +922,7 @@
       "hoursNote": "Faqat butun soatlar, 24 soatlik format. Yarim tundan keyin yopilish ham mumkin (eng kechi 06:00).",
       "yourPrice": "Sizning narxingiz (1 soat)",
       "priceHint": "10 000 dan 5 000 000 soʻmgacha",
-      "playerPriceNote": "Oʻyinchilar karta toʻlovi hisobiga biroz yuqoriroq narxni koʻradi.",
+      "playerPriceNote": "Oʻyinchilar aynan shu narxni koʻradi. Platformaning xizmat haqi ustiga alohida qoʻshiladi va sizdan olinmaydi; karta toʻlovida ATMOS komissiyasi sizning qismingizdan olinadi.",
       "reviewHours": "Ish vaqti",
       "reviewPrice": "Sizning narxingiz",
       "perHour": "{{price}} / soat",
@@ -1014,7 +1035,7 @@
     },
     "terms": {
       "minimum": "Oldindan toʻlov",
-      "playerPays": "Oʻyinchilar uchun: {{amount}}",
+      "playerPays": "Oʻyinchi hozir toʻlaydi: {{amount}} (xizmat haqi ichida)",
       "title": "Bron shartlari",
       "agreed": "Platforma bilan kelishilgan",
       "cancel": "Bepul bekor qilish",

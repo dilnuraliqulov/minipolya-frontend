@@ -37,13 +37,18 @@ function currentHours(stadium: StadiumDetail): number {
   return stadium.cancellationHours ?? stadium.cancellationPolicy?.cancellationHours ?? DEFAULT_HOURS
 }
 
-function failureText(error: unknown, settings: PlatformSettings | undefined): string {
+/** " (25 000 so'm)" — the amount a backend message ends with, or nothing. */
+function feeIn(message: string): string {
+  const match = /(\s\([^)]*\))$/.exec(message)
+  return match?.[1] ?? ''
+}
+
+function failureText(error: unknown): string {
   if (!isApiError(error)) return 'Saqlab boʻlmadi. Qayta urinib koʻring'
   if (error.status === 404) return 'Maydon topilmadi'
   if (error.message.startsWith(API_MESSAGES.minimumNotAboveTeamFee))
-    return settings
-      ? `Minimal toʻlov jamoa oʻyini platforma haqidan (${formatSom(settings.teamGamePlatformFee)}) koʻp boʻlsin`
-      : 'Minimal toʻlov jamoa oʻyini platforma haqidan koʻp boʻlsin'
+    // The backend names the fee it compared against: "... (25 000 so'm)".
+    return `Minimal toʻlov xizmat haqlaridan${feeIn(error.message)} koʻp boʻlsin`
   if (error.message === API_MESSAGES.minimumTooLow) return 'Minimal toʻlov kamida 500 soʻm boʻlsin'
   if (error.message === API_MESSAGES.minimumAbovePrice)
     return 'Minimal toʻlov soatlik narxdan oshmasin'
@@ -159,7 +164,7 @@ function TermsModal({ stadium, onClose }: { stadium: StadiumDetail; onClose: () 
     },
     onError: (error) => {
       setConfirming(false)
-      toast.error(failureText(error, settings.data))
+      toast.error(failureText(error))
     },
   })
 
