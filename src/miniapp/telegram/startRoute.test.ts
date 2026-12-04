@@ -6,6 +6,11 @@ describe('startRoute', () => {
     expect(startRoute('team_Ab3-x_9')).toBe('/join/Ab3-x_9')
   })
 
+  it('opens the bot\'s "Stadion qoʻshish" button on the add-stadium wizard', () => {
+    expect(startRoute('add_stadium')).toBe('/owner/new')
+    expect(startRoute('add_stadium_x')).toBeNull()
+  })
+
   it('ignores anything else', () => {
     expect(startRoute(null)).toBeNull()
     expect(startRoute('')).toBeNull()
