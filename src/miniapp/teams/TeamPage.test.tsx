@@ -362,6 +362,7 @@ describe('Jamoa yaratish', () => {
       'POST /api/teams': created,
       'GET /api/teams/me': [{ id: 't7', name: 'Yangi Arslonlar', memberCount: 1 }],
       'GET /api/teams/t7': created,
+      'GET /api/teams/t7/invite': { code: 'abc123' },
       'GET /api/games/challenges': page([]),
     } as Parameters<typeof stubApi>[0])
     const { router } = renderApp('/team/new')
@@ -374,7 +375,9 @@ describe('Jamoa yaratish', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Oʻrta/ }))
     fireEvent.click(submit)
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/team'))
-    expect(router.state.location.search).toBe('?team=t7')
+    expect(router.state.location.search).toBe('?team=t7&invite=1')
+    // A new team's next step: its invite opens by itself.
+    expect(await screen.findByRole('dialog', { name: 'Taklif havolasi' })).toBeInTheDocument()
     expect(api.calls('POST /api/teams')).toEqual([{ name: 'Yangi Arslonlar', level: 'orta' }])
     expect(await screen.findByText('Jamoa yaratildi')).toBeInTheDocument()
   })

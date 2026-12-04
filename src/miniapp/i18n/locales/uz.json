@@ -710,7 +710,8 @@
       "step2": "Maydon va vaqtni tanlab raqib izlang yoki tayyor chaqiriqni qabul qiling",
       "step3": "Maydon narxini ikki jamoa boʻlishadi",
       "join": "Doʻstingiz jamoasiga qoʻshilmoqchimisiz? Sardordan taklif havolasini soʻrang."
-    }
+    },
+    "createNext": "Keyin doʻstlaringizni havola orqali chaqirasiz."
   },
   "game": {
     "title": "Oʻyin",

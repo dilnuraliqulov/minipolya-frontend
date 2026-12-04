@@ -29,9 +29,9 @@ import {
 import { formatMoney } from '../format'
 import { useGoBack } from '../lib/useGoBack'
 import { dayTitle, slotLabel, slotStartsAt } from '../stadiums/dates'
-import { formatLabel } from '../stadiums/labels'
 import { availabilityKey, useStadium } from '../stadiums/queries'
 import { useLedTeams } from './queries'
+import { MatchBanner, Matchup } from './MatchPoster'
 import { TeamAvatar } from './TeamAvatar'
 import { chosenAmount, chosenOption, quoteChoice } from './teamQuote'
 import { TeamPaymentChoice } from './TeamPaymentChoice'
@@ -208,56 +208,65 @@ function Opponent({ params }: { params: CheckoutParams }) {
   )
   return (
     <Screen header={header} footer={footer}>
-      <section className="flex flex-col gap-3" aria-labelledby="which-team">
-        <h3 id="which-team" className="text-lg font-semibold text-primary">
-          {t('opponent.whichTeam')}
-        </h3>
-        <div role="radiogroup" aria-labelledby="which-team" className="flex flex-col gap-3">
-          {led.teams.map((x) => {
-            const checked = x.id === team?.id
-            return (
-              <button
-                key={x.id}
-                type="button"
-                role="radio"
-                aria-checked={checked}
-                disabled={create.isPending}
-                onClick={() => setTeamId(x.id)}
-                className={cx(
-                  'flex min-h-16 w-full items-center gap-3 rounded-xl border bg-background px-4 py-3 text-left',
-                  checked ? 'border-accent' : 'border-border',
-                )}
-              >
-                <TeamAvatar name={x.name} size="sm" />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-md font-semibold text-primary">{x.name}</span>
-                  <span className="text-sm text-secondary">
-                    {t('team.memberCount', { count: x.members.length })}
-                  </span>
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      </section>
-
-      <Card className="flex flex-col gap-2 p-4">
-        <p className="text-lg font-semibold text-primary">{stadium.data.name}</p>
-        <dl className="flex flex-col gap-2 text-base">
-          {(
-            [
-              [t('checkout.date'), dayTitle(params.date)],
-              [t('checkout.time'), slotLabel(slot)],
-              [t('stadiums.format'), formatLabel(stadium.data.format)],
-            ] as const
-          ).map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-3">
-              <dt className="text-secondary">{label}</dt>
-              <dd className="text-right text-primary">{value}</dd>
-            </div>
-          ))}
-        </dl>
+      <Card className="overflow-hidden p-0">
+        <MatchBanner
+          photoUrl={[...stadium.data.photos].sort((x, y) => x.position - y.position)[0]?.url}
+          when={`${dayTitle(params.date)} · ${slotLabel(slot)}`}
+          format={stadium.data.format}
+          stadiumName={stadium.data.name}
+          district={stadium.data.district}
+        />
+        {team && (
+          <div className="p-4">
+            <Matchup left={{ name: team.name, id: team.id, level: team.level }} />
+          </div>
+        )}
       </Card>
+
+      {/* Which team plays: asked only of a captain of several. */}
+      {led.teams.length > 1 && (
+        <section className="flex flex-col gap-3" aria-labelledby="which-team">
+          <h3 id="which-team" className="text-lg font-semibold text-primary">
+            {t('opponent.whichTeam')}
+          </h3>
+          <div role="radiogroup" aria-labelledby="which-team" className="flex flex-col gap-2">
+            {led.teams.map((x) => {
+              const checked = x.id === team?.id
+              return (
+                <button
+                  key={x.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={checked}
+                  disabled={create.isPending}
+                  onClick={() => setTeamId(x.id)}
+                  className={cx(
+                    'flex min-h-14 w-full items-center gap-3 rounded-xl border bg-background px-4 py-2 text-left',
+                    checked ? 'border-accent' : 'border-border',
+                  )}
+                >
+                  <TeamAvatar name={x.name} id={x.id} size="sm" />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-md font-semibold text-primary">{x.name}</span>
+                    <span className="text-sm text-secondary">
+                      {t('team.memberCount', { count: x.members.length })}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden
+                    className={cx(
+                      'flex size-5 shrink-0 items-center justify-center rounded-full border-2',
+                      checked ? 'border-accent' : 'border-border',
+                    )}
+                  >
+                    {checked && <span className="size-2.5 rounded-full bg-accent" />}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      )}
 
       <TeamPaymentChoice
         quote={quote.data}

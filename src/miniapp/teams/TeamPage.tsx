@@ -174,7 +174,13 @@ function TeamContent({ team }: { team: TeamDetail }) {
   const { t } = useTranslation()
   const me = useLoginUser()
   const isLeader = team.leaderId === me.id
-  const [inviting, setInviting] = useState(false)
+  const [search, setSearch] = useSearchParams()
+  // A team just created arrives with ?invite=1: its captain starts by inviting players.
+  const [inviting, setInviting] = useState(() => isLeader && search.get('invite') === '1')
+  const closeInvite = () => {
+    setInviting(false)
+    if (search.has('invite')) setSearch({ team: team.id }, { replace: true })
+  }
   const [levelling, setLevelling] = useState(false)
   const [menu, setMenu] = useState(false)
   const [acting, setActing] = useState<TeamMember | null>(null)
@@ -271,12 +277,7 @@ function TeamContent({ team }: { team: TeamDetail }) {
       <ChallengeBoard acceptAs={isLeader ? team.id : undefined} myLevel={team.level} />
 
       {isLeader && (
-        <InviteSheet
-          teamId={team.id}
-          teamName={team.name}
-          open={inviting}
-          onClose={() => setInviting(false)}
-        />
+        <InviteSheet teamId={team.id} teamName={team.name} open={inviting} onClose={closeInvite} />
       )}
       {isLeader && levelling && (
         <TeamLevelSheet team={team} open onClose={() => setLevelling(false)} />

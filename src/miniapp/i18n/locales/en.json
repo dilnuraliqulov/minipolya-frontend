@@ -710,7 +710,8 @@
       "step2": "Pick a pitch and a time to find an opponent, or take a challenge that’s already open",
       "step3": "The two teams share the pitch price",
       "join": "Want to join a friend’s team? Ask the captain for the invite link."
-    }
+    },
+    "createNext": "Then you’ll invite your friends with a link."
   },
   "game": {
     "title": "Game",

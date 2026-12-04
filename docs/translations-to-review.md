@@ -1130,3 +1130,4 @@ and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not
 | `team.empty.step2` | Maydon va vaqtni tanlab raqib izlang yoki tayyor chaqiriqni qabul qiling | Выберите поле и время, чтобы найти соперника, или примите готовый вызов | Pick a pitch and a time to find an opponent, or take a challenge that’s already open |
 | `team.empty.step3` | Maydon narxini ikki jamoa boʻlishadi | Стоимость поля команды делят между собой | The two teams share the pitch price |
 | `team.empty.join` | Doʻstingiz jamoasiga qoʻshilmoqchimisiz? Sardordan taklif havolasini soʻrang. | Хотите вступить в команду друга? Попросите у капитана ссылку-приглашение. | Want to join a friend’s team? Ask the captain for the invite link. |
+| `team.createNext` | Keyin doʻstlaringizni havola orqali chaqirasiz. | Затем позовёте друзей по ссылке. | Then you’ll invite your friends with a link. |
