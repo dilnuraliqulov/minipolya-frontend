@@ -156,7 +156,7 @@ describe('/challenges — the full board outside Jamoam', () => {
     stub()
     renderApp('/challenges')
     expect(await screen.findByRole('heading', { level: 1, name: TITLE })).toBeInTheDocument()
-    const accept = await screen.findByRole('link', { name: 'Qabul qilish' })
+    const accept = await screen.findByRole('link', { name: /Qabul qilish/ })
     expect(accept).toHaveAttribute('href', '/challenges/g1?team=t1')
   })
 
@@ -164,6 +164,6 @@ describe('/challenges — the full board outside Jamoam', () => {
     stub({ 'GET /api/teams/t1': team(OTHER) })
     renderApp('/challenges')
     expect(await screen.findByText('Yunusobod United')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Qabul qilish' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Qabul qilish/ })).not.toBeInTheDocument()
   })
 })

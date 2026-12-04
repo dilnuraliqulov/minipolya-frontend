@@ -681,7 +681,7 @@
     "membersCount": "Members ({{count}})",
     "stats": {
       "played": "Games played",
-      "upcoming": "Upcoming"
+      "members": "Members"
     },
     "leave": "Leave the team",
     "leaveTitle": "Leave the team?",
@@ -689,7 +689,28 @@
     "leaveConfirm": "Leave",
     "left": "You left the team",
     "pitchShare": "Pitch share (half)",
-    "holdExplain": "Until an opponent is found, the money is blocked on your card. It is charged when an opponent joins and returned in full if none is found."
+    "holdExplain": "Until an opponent is found, the money is blocked on your card. It is charged when an opponent joins and returned in full if none is found.",
+    "menu": "Team settings",
+    "you": "you",
+    "find": {
+      "title": "Find an opponent",
+      "announce": "Announce a game",
+      "announceText": "Pick a pitch and a time — an opposing team will find you",
+      "accept": "Take a challenge",
+      "waiting": "Looking for an opponent: {{count}}",
+      "none": "No challenges yet",
+      "hint": "Pick a pitch and a time, then tap “Find an opposing team”"
+    },
+    "inviteRow": {
+      "solo": "For now it’s just you — invite your friends"
+    },
+    "empty": {
+      "how": "How does it work?",
+      "step1": "Create a team and invite your friends with a link",
+      "step2": "Pick a pitch and a time to find an opponent, or take a challenge that’s already open",
+      "step3": "The two teams share the pitch price",
+      "join": "Want to join a friend’s team? Ask the captain for the invite link."
+    }
   },
   "game": {
     "title": "Game",

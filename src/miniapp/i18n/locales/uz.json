@@ -681,7 +681,7 @@
     "membersCount": "Aʼzolar ({{count}})",
     "stats": {
       "played": "Oʻynalgan oʻyinlar",
-      "upcoming": "Kutilayotgan"
+      "members": "Aʼzolar"
     },
     "leave": "Jamoadan chiqish",
     "leaveTitle": "Jamoadan chiqasizmi?",
@@ -689,7 +689,28 @@
     "leaveConfirm": "Chiqish",
     "left": "Jamoadan chiqdingiz",
     "pitchShare": "Maydon ulushi (yarmi)",
-    "holdExplain": "Raqib topilguncha pul kartangizda bloklanadi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi."
+    "holdExplain": "Raqib topilguncha pul kartangizda bloklanadi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi.",
+    "menu": "Jamoa sozlamalari",
+    "you": "siz",
+    "find": {
+      "title": "Raqib topish",
+      "announce": "Oʻyin eʼlon qilish",
+      "announceText": "Maydon va vaqtni tanlang — raqib jamoa sizni topadi",
+      "accept": "Chaqiriqni qabul qilish",
+      "waiting": "Raqib izlayotganlar: {{count}}",
+      "none": "Hozircha chaqiriq yoʻq",
+      "hint": "Maydon va vaqtni tanlang, soʻng «Raqib jamoa qidiraman»ni bosing"
+    },
+    "inviteRow": {
+      "solo": "Hozircha jamoada faqat siz — doʻstlaringizni chaqiring"
+    },
+    "empty": {
+      "how": "Qanday ishlaydi?",
+      "step1": "Jamoa tuzing va doʻstlaringizni havola orqali taklif qiling",
+      "step2": "Maydon va vaqtni tanlab raqib izlang yoki tayyor chaqiriqni qabul qiling",
+      "step3": "Maydon narxini ikki jamoa boʻlishadi",
+      "join": "Doʻstingiz jamoasiga qoʻshilmoqchimisiz? Sardordan taklif havolasini soʻrang."
+    }
   },
   "game": {
     "title": "Oʻyin",

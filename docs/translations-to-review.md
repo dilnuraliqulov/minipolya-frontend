@@ -1114,3 +1114,19 @@ and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not
 | `home.challengePays` | Jamoangiz toʻlaydi | Ваша команда платит | Your team pays |
 | `home.challengeFrom` | {{amount}} dan | от {{amount}} | from {{amount}} |
 | `home.challengeView` | Koʻrish | Смотреть | View |
+| `team.menu` | Jamoa sozlamalari | Настройки команды | Team settings |
+| `team.you` | siz | вы | you |
+| `team.stats.members` | Aʼzolar | Участники | Members |
+| `team.find.title` | Raqib topish | Найти соперника | Find an opponent |
+| `team.find.announce` | Oʻyin eʼlon qilish | Объявить игру | Announce a game |
+| `team.find.announceText` | Maydon va vaqtni tanlang — raqib jamoa sizni topadi | Выберите поле и время — команда-соперник найдёт вас | Pick a pitch and a time — an opposing team will find you |
+| `team.find.accept` | Chaqiriqni qabul qilish | Принять вызов | Take a challenge |
+| `team.find.waiting` | Raqib izlayotganlar: {{count}} | Ищут соперника: {{count}} | Looking for an opponent: {{count}} |
+| `team.find.none` | Hozircha chaqiriq yoʻq | Пока вызовов нет | No challenges yet |
+| `team.find.hint` | Maydon va vaqtni tanlang, soʻng «Raqib jamoa qidiraman»ni bosing | Выберите поле и время, затем нажмите «Найду команду-соперника» | Pick a pitch and a time, then tap “Find an opposing team” |
+| `team.inviteRow.solo` | Hozircha jamoada faqat siz — doʻstlaringizni chaqiring | Пока в команде только вы — позовите друзей | For now it’s just you — invite your friends |
+| `team.empty.how` | Qanday ishlaydi? | Как это работает? | How does it work? |
+| `team.empty.step1` | Jamoa tuzing va doʻstlaringizni havola orqali taklif qiling | Создайте команду и пригласите друзей по ссылке | Create a team and invite your friends with a link |
+| `team.empty.step2` | Maydon va vaqtni tanlab raqib izlang yoki tayyor chaqiriqni qabul qiling | Выберите поле и время, чтобы найти соперника, или примите готовый вызов | Pick a pitch and a time to find an opponent, or take a challenge that’s already open |
+| `team.empty.step3` | Maydon narxini ikki jamoa boʻlishadi | Стоимость поля команды делят между собой | The two teams share the pitch price |
+| `team.empty.join` | Doʻstingiz jamoasiga qoʻshilmoqchimisiz? Sardordan taklif havolasini soʻrang. | Хотите вступить в команду друга? Попросите у капитана ссылку-приглашение. | Want to join a friend’s team? Ask the captain for the invite link. |
