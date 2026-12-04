@@ -97,7 +97,9 @@ function ChallengeCard({ challenge, acceptAs }: { challenge: Challenge; acceptAs
     <Card className="flex flex-col gap-3 p-4">
       <div className="flex items-center gap-3">
         <TeamAvatar name={name} id={challenge.waitingTeamId} size="sm" />
-        <p className="min-w-0 flex-1 truncate text-md font-semibold text-primary">{name}</p>
+        <p className="line-clamp-2 min-w-0 flex-1 text-md leading-tight font-semibold break-words text-primary">
+          {name}
+        </p>
         <TeamLevelBadge level={challenge.waitingTeamLevel} />
       </div>
       <p className="flex items-center gap-2 text-sm text-secondary">

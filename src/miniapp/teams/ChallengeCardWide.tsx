@@ -28,13 +28,16 @@ export function ChallengeCardWide({
       to={to}
       className="relative flex h-full flex-col gap-3 rounded-3xl border border-border bg-background p-4"
     >
-      <span className="flex items-center justify-between gap-2">
+      <span className="flex items-center gap-2">
         <span className="flex min-w-0 flex-1 items-center gap-2">
           <TeamAvatar name={team} id={challenge.waitingTeamId} size="sm" />
-          <span className="truncate text-md font-semibold text-primary">{team}</span>
+          {/* The whole name: a long one wraps to a second line rather than being cut. */}
+          <span className="line-clamp-2 min-w-0 text-md leading-tight font-semibold break-words text-primary">
+            {team}
+          </span>
         </span>
         <span className="shrink-0 text-xs font-bold text-secondary">{t('home.vs')}</span>
-        <span className="flex flex-1 justify-end">
+        <span className="flex shrink-0">
           <span
             data-testid="opponent-unknown"
             className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-secondary text-base font-bold text-secondary"
