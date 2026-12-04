@@ -37,8 +37,10 @@ function renderBooking(user: User, onProceed: () => void) {
 }
 
 describe('isProfileComplete', () => {
-  it('needs a first and a last name; the phone is a gate of its own', () => {
+  it('needs only a first name; the last name is optional and the phone a gate of its own', () => {
+    expect(isProfileComplete(makeUser({ firstName: 'A' }))).toBe(true)
     expect(isProfileComplete(makeUser({ firstName: 'A', lastName: 'B' }))).toBe(true)
+    expect(isProfileComplete(makeUser({ firstName: '  ' }))).toBe(false)
     expect(isProfileComplete(makeUser({ name: 'From Telegram', phone: '+998901234567' }))).toBe(
       false,
     )
@@ -46,36 +48,38 @@ describe('isProfileComplete', () => {
 })
 
 describe('useProfileGate — "Profilingizni toʻldiring" before the first booking', () => {
-  it('goes straight on when the profile is complete', async () => {
+  it('skips the step entirely when Telegram gave a first name (no last name needed)', async () => {
     const onProceed = vi.fn()
-    renderBooking(
-      makeUser({ firstName: 'Aziz', lastName: 'Karimov', phone: '+998901234567' }),
-      onProceed,
-    )
+    renderBooking(makeUser({ firstName: 'Aziz' }), onProceed)
     fireEvent.click(screen.getByRole('button', { name: 'Band qilish' }))
     await vi.waitFor(() => expect(onProceed).toHaveBeenCalledOnce())
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('asks first, with empty fields (never from Telegram), and goes on after saving', async () => {
+  it('without a first name asks for it alone ("Ismingiz") and goes on after saving', async () => {
     const onProceed = vi.fn()
     const user = makeUser({ name: 'Telegram Name' })
-    stubApi({ 'PATCH /api/users/me': (body) => ({ ...user, ...(body as object) }) })
+    const api = stubApi({ 'PATCH /api/users/me': (body) => ({ ...user, ...(body as object) }) })
     renderBooking(user, onProceed)
 
     fireEvent.click(screen.getByRole('button', { name: 'Band qilish' }))
     expect(
       await screen.findByRole('dialog', { name: 'Profilingizni toʻldiring' }),
     ).toBeInTheDocument()
-    expect(screen.getByLabelText('Ism')).toHaveValue('')
+    expect(screen.getByLabelText('Ismingiz')).toHaveValue('')
+    expect(screen.queryByLabelText(/Familiya/)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Telefon raqam')).not.toBeInTheDocument()
     expect(onProceed).not.toHaveBeenCalled()
 
-    fireEvent.change(screen.getByLabelText('Ism'), { target: { value: 'Aziz' } })
-    fireEvent.change(screen.getByLabelText('Familiya'), { target: { value: 'Karimov' } })
-    expect(screen.queryByLabelText('Telefon raqam')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Davom etish' }))
+    expect(await screen.findByText('Ismni kiriting')).toBeInTheDocument()
+    expect(api.calls('PATCH /api/users/me')).toEqual([])
+
+    fireEvent.change(screen.getByLabelText('Ismingiz'), { target: { value: ' Aziz ' } })
     fireEvent.click(screen.getByRole('button', { name: 'Davom etish' }))
 
     await vi.waitFor(() => expect(onProceed).toHaveBeenCalledOnce())
+    expect(api.calls('PATCH /api/users/me')).toEqual([{ firstName: 'Aziz' }])
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

@@ -1136,3 +1136,15 @@ The phone flow (`src/miniapp/phone/`): asked only before a booking, a team game 
 | `errors.phoneInUse` | Bu raqam boshqa hisobga ulangan. | Этот номер привязан к другому аккаунту. | This number is linked to another account. |
 | `errors.phoneRequired` | Davom etish uchun telefon raqamingizni ulashing. | Чтобы продолжить, поделитесь номером телефона. | Share your phone number to continue. |
 | `profile.notFromTelegram` | Ism va familiya Telegramʼdan avtomatik olinmaydi — faqat siz kiritganingiz saqlanadi. | Имя и фамилия не берутся из Telegram автоматически — сохраняется только то, что вы ввели. | Your name is never taken from Telegram automatically — only what you enter is saved. |
+
+## Name step: first name only (2026-12-05)
+
+The first name comes from Telegram's `first_name`; "Profilingizni toʻldiring" asks only for it
+when it is missing, and the last name is optional. Removed: `profile.notFromTelegram` (no
+longer true), `profile.lastNameRequired`.
+
+| Key | uz | ru (to review) | en (to review) |
+|---|---|---|---|
+| `profile.firstNameSheet` | Ismingiz | Ваше имя | Your first name |
+| `profile.lastNameOptional` | Familiya (ixtiyoriy) | Фамилия (необязательно) | Last name (optional) |
+| `profile.nameNote` | Ism Telegramʼdan olinadi — xohlasangiz, oʻzgartiring. Familiya ixtiyoriy: boʻsh qolsa, faqat ismingiz koʻrinadi. | Имя берётся из Telegram — при желании измените его. Фамилия необязательна: если её нет, видно только имя. | Your first name comes from Telegram — change it if you like. The last name is optional: without one, only your first name is shown. |

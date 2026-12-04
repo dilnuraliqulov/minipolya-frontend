@@ -8,15 +8,16 @@ afterEach(() => {
 })
 
 describe('Shaxsiy maʼlumotlar', () => {
-  it('never fills the name from Telegram: only what the user entered (firstName / lastName)', async () => {
-    stubApi({ 'GET /api/users/me': makeUser({ name: 'Telegram Name' }) })
+  it('starts from the saved first name (from Telegram) and the last name, if any', async () => {
+    stubApi({ 'GET /api/users/me': makeUser({ name: 'Aziz Karimov', firstName: 'Aziz' }) })
     renderApp('/profile/personal')
-    expect(await screen.findByLabelText('Ism')).toHaveValue('')
-    expect(screen.getByLabelText('Familiya')).toHaveValue('')
+    expect(await screen.findByLabelText('Ism')).toHaveValue('Aziz')
+    expect(screen.getByLabelText('Familiya (ixtiyoriy)')).toHaveValue('')
+    expect(screen.getByText(/Familiya ixtiyoriy/)).toBeInTheDocument()
   })
 
-  it('validates, then saves firstName and lastName — never a phone', async () => {
-    const user = makeUser({ phone: '+998901234567', maskedPhone: '+998 90 *** ** 67' })
+  it('needs only the first name; an empty last name is sent as "" so it is cleared', async () => {
+    const user = makeUser({ lastName: 'Karimov', phone: '+998901234567' })
     const api = stubApi({
       'GET /api/users/me': user,
       'PATCH /api/users/me': (body) => ({ ...user, ...(body as object) }),
@@ -30,9 +31,9 @@ describe('Shaxsiy maʼlumotlar', () => {
     expect(api.calls('PATCH /api/users/me')).toEqual([])
 
     fireEvent.change(screen.getByLabelText('Ism'), { target: { value: ' Aziz ' } })
-    fireEvent.change(screen.getByLabelText('Familiya'), { target: { value: 'Karimov' } })
+    fireEvent.change(screen.getByLabelText('Familiya (ixtiyoriy)'), { target: { value: ' ' } })
     fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
     expect(await screen.findByText('Saqlandi')).toBeInTheDocument()
-    expect(api.calls('PATCH /api/users/me')).toEqual([{ firstName: 'Aziz', lastName: 'Karimov' }])
+    expect(api.calls('PATCH /api/users/me')).toEqual([{ firstName: 'Aziz', lastName: '' }])
   })
 })

@@ -447,10 +447,10 @@ the defaults in `AppProperties.AdminLogin`.
 | `id` | UUID | |
 | `phone` | string? | the user's own, `+998XXXXXXXXX`; absent until they share it through Telegram |
 | `maskedPhone` | string? | `+998 91 *** ** 43` — show this one; absent without a phone |
-| `phoneVerified` | boolean | always present; `true` when Telegram confirmed the phone as the user's own (`users.phone_verified_at`, changeset 058 — phones saved before it count as verified). Booking, team games and owner registration need it |
+| `phoneVerified` | boolean | always present; `true` when Telegram confirmed the phone as the user's own (`users.phone_verified_at`; changeset 059 keeps it only for phones last shared through Telegram — typed ones are asked once). Booking, team games and owner registration need it |
 | `name` | string | Telegram's name until the user sets `firstName`/`lastName`, then `"<firstName> <lastName>"` |
-| `firstName` | string? | **only ever set by the user** (`PATCH /api/users/me`), never from Telegram; absent until then |
-| `lastName` | string? | same rule as `firstName` |
+| `firstName` | string? | filled from Telegram's `first_name` at sign-in when the user has none (never overwrites the user's own); the user can change it |
+| `lastName` | string? | **optional**, only ever set by the user; absent until then |
 | `telegramId` | number? | Telegram's own id, a `long`, **not** a UUID |
 | `language` | string | `uz` \| `ru` \| `en` |
 | `isOwner` | boolean | |
@@ -475,10 +475,11 @@ layer).
 | `name` | string? | `@Size(min=1, max=120)` — `"name must be between 1 and 120 characters"` |
 | `language` | string? | `@Pattern(uz\|ru\|en)` — `"language must be one of: uz, ru, en"` |
 | `firstName` | string? | trimmed, 1–60 — 400 `"firstName must be between 1 and 60 characters"` |
-| `lastName` | string? | trimmed, 1–60 — 400 `"lastName must be between 1 and 60 characters"` |
+| `lastName` | string? | **optional**: trimmed, up to 60 — 400 `"lastName must be between 1 and 60 characters"` over that; `""` clears it |
 | `phone` | string? | **not editable**: the phone already saved is accepted (no change), any other is 400 `code: "PHONE_NOT_EDITABLE"` — a typed number cannot be verified. Send no `phone` |
 
-Setting `firstName` or `lastName` rewrites `name` as `"<firstName> <lastName>"`.
+Setting `firstName` or `lastName` rewrites `name` as `"<firstName> <lastName>"`, or just
+`"<firstName>"` without a last name.
 Audited `PROFILE_UPDATED`.
 
 **Response** — the updated `UserResponse`.
@@ -499,8 +500,10 @@ whichever arrives first wins and the other changes nothing:
   (newer clients only):
 
 **Body** — `{ "contact": "contact=%7B…%7D&auth_date=…&hash=…" }` exactly as
-Telegram gave it. Verified with the bot token like `initData`, at most 10
+Telegram gave it. Verified with the bot token like `initData`, at most 5
 minutes old, `contact.user_id` must be the caller's Telegram id.
+Send `X-Telegram-Client: <platform> <version>` (also on `POST /api/auth/telegram`): it is
+only logged, with which path confirmed the phone ("signed callback" or "polling/bot").
 
 **Response** — the updated `UserResponse` (`phoneVerified: true`). A new
 contact replaces the old phone. Audited `PHONE_SHARED_IN_MINIAPP` (via the bot:

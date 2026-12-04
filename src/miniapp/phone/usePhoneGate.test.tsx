@@ -131,6 +131,9 @@ describe('usePhoneGate', () => {
     expect(api.calls('POST /api/users/me/phone')).toEqual([
       { contact: 'contact=%7B%7D&auth_date=1&hash=ab' },
     ])
+    // Which Telegram sent it, for the backend's log line (never the number).
+    const [, init] = api.mock.calls.find(([url]) => String(url).endsWith('/api/users/me/phone'))!
+    expect((init as RequestInit).headers).toMatchObject({ 'X-Telegram-Client': 'ios 8.0' })
     expect(onBook).toHaveBeenCalledOnce()
     expect(api.calls('GET /api/users/me')).toHaveLength(0)
   })

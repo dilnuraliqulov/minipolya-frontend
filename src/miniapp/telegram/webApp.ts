@@ -112,6 +112,16 @@ export function getTelegramWebApp(): TelegramWebApp | null {
   return webApp
 }
 
+/**
+ * `X-Telegram-Client: <platform> <version>` ("ios 8.0") for the sign-in and the shared
+ * contact: the backend logs which client confirmed a phone. Nothing outside Telegram.
+ */
+export function telegramClientHeaders(): Record<string, string> {
+  const webApp = getTelegramWebApp()
+  if (!webApp?.platform || !webApp.version) return {}
+  return { 'X-Telegram-Client': `${webApp.platform} ${webApp.version}` }
+}
+
 /** The raw, signed initData string for POST /api/auth/telegram, or null outside Telegram. */
 export function getInitData(): string | null {
   return getTelegramWebApp()?.initData || null

@@ -177,8 +177,6 @@
     "lastName": "Last name",
     "phone": "Phone number",
     "firstNameRequired": "Enter your first name",
-    "lastNameRequired": "Enter your last name",
-    "notFromTelegram": "Your name is never taken from Telegram automatically — only what you enter is saved.",
     "save": "Save",
     "saved": "Saved",
     "setupTitle": "Complete your profile",
@@ -194,7 +192,10 @@
       "noneText": "Add it to MiniPolya and take bookings online",
       "reviewText": "Under review. We will contact you soon.",
       "enter": "Switch to owner mode"
-    }
+    },
+    "firstNameSheet": "Your first name",
+    "lastNameOptional": "Last name (optional)",
+    "nameNote": "Your first name comes from Telegram — change it if you like. The last name is optional: without one, only your first name is shown."
   },
   "stadiums": {
     "search": "Pitch or address",

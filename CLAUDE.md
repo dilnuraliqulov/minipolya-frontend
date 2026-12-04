@@ -552,9 +552,12 @@ localStorage/sessionStorage, no query cache keys containing them). Secrets
 never go in `VITE_` variables; public values (bot username, Mini App name)
 are fine.
 
-**Profile setup.** "Profilingizni toʻldiring" (first and last name) is shown
-**before the first booking**, not on app start, and is never pre-filled from
-Telegram. Gate a flow with `useProfileGate()`.
+**Profile setup.** Only the **first name** is required. The backend fills it from
+Telegram's `first_name` at sign-in, so most users never see "Profilingizni
+toʻldiring"; it is shown **before the first booking** only when the first name is
+missing, with a single "Ismingiz" field (`useProfileGate()`). The **last name is
+optional everywhere** — Shaxsiy maʼlumotlar shows "Familiya (ixtiyoriy)", and an
+empty one is sent as `""` to clear it; `name` is then just the first name.
 
 **The phone** comes **only from the user's own Telegram contact — never typed**
 (a typed number cannot be verified; `PATCH /api/users/me` refuses it). One hook,
@@ -579,6 +582,9 @@ never sees it.
 - **409 `PHONE_REQUIRED`** from any gated endpoint is **not** "slot taken"
   (`isPhoneRequired` in `api/errors.ts`): call `gate.phoneRequired(retry)` — the
   flow restarts once, a second one only shows a toast, never a loop.
+- The sign-in and the signed contact send `X-Telegram-Client: <platform> <version>`
+  (`telegramClientHeaders()`), so the backend logs which client and which path
+  ("signed callback" or "polling/bot") confirmed a phone.
 - Show `maskedPhone`, never the raw `phone`. Manual test list:
   `../minipolyaBackend/docs/claude/phone-flow-test.md`.
 

@@ -177,8 +177,6 @@
     "lastName": "Familiya",
     "phone": "Telefon raqam",
     "firstNameRequired": "Ismni kiriting",
-    "lastNameRequired": "Familiyani kiriting",
-    "notFromTelegram": "Ism va familiya Telegramʼdan avtomatik olinmaydi — faqat siz kiritganingiz saqlanadi.",
     "save": "Saqlash",
     "saved": "Saqlandi",
     "setupTitle": "Profilingizni toʻldiring",
@@ -194,7 +192,10 @@
       "noneText": "Uni MiniPolyaʼga qoʻshing va bronlarni onlayn qabul qiling",
       "reviewText": "Koʻrib chiqilmoqda. Tez orada siz bilan bogʻlanamiz.",
       "enter": "Ega rejimiga oʻtish"
-    }
+    },
+    "firstNameSheet": "Ismingiz",
+    "lastNameOptional": "Familiya (ixtiyoriy)",
+    "nameNote": "Ism Telegramʼdan olinadi — xohlasangiz, oʻzgartiring. Familiya ixtiyoriy: boʻsh qolsa, faqat ismingiz koʻrinadi."
   },
   "stadiums": {
     "search": "Maydon yoki manzil",

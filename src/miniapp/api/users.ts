@@ -1,4 +1,5 @@
 import { api } from '../../shared/api'
+import { telegramClientHeaders } from '../telegram/webApp'
 
 /** `UserResponse` (api-reference §3). Fields omitted when null are optional. */
 export interface User {
@@ -21,9 +22,9 @@ export interface User {
   username?: string
   /** UTC */
   createdAt: string
-  /** Set only by the user (PATCH /api/users/me), never from Telegram; absent until then. */
+  /** From Telegram's first_name at sign-in when the user had none; the user may change it. */
   firstName?: string
-  /** Same rule as `firstName`. */
+  /** Optional, set only by the user; absent until then. */
   lastName?: string
 }
 
@@ -33,7 +34,11 @@ export interface AuthResponse {
 }
 
 export function loginWithTelegram(initData: string): Promise<AuthResponse> {
-  return api.post<AuthResponse>('/api/auth/telegram', { initData })
+  return api.post<AuthResponse>(
+    '/api/auth/telegram',
+    { initData },
+    { headers: telegramClientHeaders() },
+  )
 }
 
 export function getMe(): Promise<User> {
@@ -53,7 +58,8 @@ export function updateMe(body: UpdateUserRequest): Promise<User> {
 /** The profile fields of PATCH /api/users/me. 400 on a bad value. */
 export interface UpdateProfileRequest {
   firstName: string
-  lastName: string
+  /** Optional; `''` clears it. Left out, it stays as it is. */
+  lastName?: string
 }
 
 export function updateProfile(body: UpdateProfileRequest): Promise<User> {
@@ -66,5 +72,5 @@ export function updateProfile(body: UpdateProfileRequest): Promise<User> {
  * 409 `PHONE_IN_USE`; 400 `CONTACT_INVALID` / `CONTACT_NOT_OWN` / `PHONE_NOT_UZBEK`.
  */
 export function sharePhone(contact: string): Promise<User> {
-  return api.post<User>('/api/users/me/phone', { contact })
+  return api.post<User>('/api/users/me/phone', { contact }, { headers: telegramClientHeaders() })
 }
