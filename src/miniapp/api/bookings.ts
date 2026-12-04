@@ -33,6 +33,8 @@ export type BookingPaymentState = 'paid' | 'processing' | 'declined' | 'failed' 
  */
 export type RemainderMark = 'cash_received' | 'not_paid'
 
+export type RefundState = 'refunded' | 'in_progress' | 'failed'
+
 /** Request side only: uppercase. */
 export type PaymentOption = 'MINIMUM' | 'FULL'
 
@@ -90,6 +92,13 @@ export interface Booking {
   refundIfCancelledNow?: number
   /** Tiyin; only on a cancellation response. */
   refundAmount?: number
+  /**
+   * Where the money given back stands (backend `feature/start-banner`): `refunded`,
+   * `in_progress` or `failed` — the worst when several; absent when nothing was given back.
+   */
+  refundState?: RefundState | string
+  /** Tiyin: all card money given back or being given back; sent with `refundState`. */
+  refundTotal?: number
   /** R44: the latest card payment (in full, deposit or remainder) was refused, and why. */
   declineReason?: DeclineReason | string
   /** Absent only from a backend older than `ccfa4d5`. */

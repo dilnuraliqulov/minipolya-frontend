@@ -836,6 +836,8 @@ relative, an `<img>` on another origin needs the API base URL in front of it
 | `remainderMarkedAt` | timestamp (UTC)? | **owner and admin views**: when the mark was set |
 | `remainderMarkUndoableUntil` | timestamp (UTC)? | **owner view only**: the end of the Tashkent day the mark was set; the owner may undo before it |
 | `paymentState` | string | since `ccfa4d5`, **always present**, lowercase: where that latest card payment stands — `paid` (its money arrived, even if given back since), `processing` (no answer yet), `declined` (refused; **exactly when `declineReason` is present**), `failed` (failed without a refusal, e.g. never acknowledged), `none` (no card payment: cash, manual and game bookings). Every view |
+| `refundState` | string? | backend `feature/start-banner` (not merged yet), every view, lowercase: where the card money given back for this booking stands — `refunded` (a `refunded` refund row), `in_progress` (the original still `return_pending`), `failed` (the original `refund_failed`, an admin has to act); the worst of them when several; absent when nothing was given back or asked for |
+| `refundTotal` | integer (tiyin)? | with `refundState`: all card money given back or being given back |
 | `createdAt` | timestamp (UTC) | |
 
 ### `POST /api/bookings` — user

@@ -509,7 +509,6 @@
     "cancelKeep": "Yoʻq, qoldirish",
     "cancelled": "Bron bekor qilindi",
     "cancelledRefund": "Bron bekor qilindi · {{amount}} qaytarildi",
-    "cancelledAt": "Bekor qilingan: {{date}}, {{time}}",
     "cancelReason": "Sabab: {{reason}}",
     "payRestTitle": "Qolganini toʻlash",
     "payPendingTitle": "Bronni toʻlash",
@@ -518,7 +517,29 @@
     "notFoundTitle": "Bron topilmadi",
     "notFoundText": "Bu bron mavjud emas yoki sizga tegishli emas.",
     "pitchRental": "Maydon ijarasi",
-    "receipt": "Chekni koʻrish"
+    "receipt": "Chekni koʻrish",
+    "ended": {
+      "byUser": "Bron bekor qilindi",
+      "byOwner": "Maydon egasi bronni bekor qildi",
+      "opponentLeft": "Raqib jamoa chiqib ketdi, bron bekor qilindi",
+      "expired": "Toʻlov vaqtida kelmadi, bron muddati oʻtdi",
+      "at": "{{date}}, {{time}}",
+      "bookAgain": "Yangi bron qilish",
+      "otherPitch": "Boshqa maydon topish",
+      "support": "Savolingiz bormi? Yordam xizmatiga yozing"
+    },
+    "refund": {
+      "title": "Pulni qaytarish",
+      "refunded": "Qaytarildi",
+      "refundedText": "Toʻlov qilingan kartangizga qaytarildi.",
+      "inProgress": "Jarayonda",
+      "inProgressText": "Toʻlov qilingan kartangizga avtomatik qaytariladi.",
+      "failed": "Kechikmoqda",
+      "failedText": "Qaytarishda muammo chiqdi. Biz uni hal qilamiz — savolingiz boʻlsa, yordam xizmatiga yozing.",
+      "method": "Qaytarish usuli",
+      "card": "Bank kartasi",
+      "none": "Bu bron uchun toʻlov qaytarilmadi."
+    }
   },
   "review": {
     "rate": "Oʻyinni baholang",

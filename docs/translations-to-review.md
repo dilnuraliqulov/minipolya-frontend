@@ -1093,3 +1093,21 @@ and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not
 | `owner.prices.receives` | Karta orqali toʻlanganda sizga tushadi: {{amount}} (ATMOS komissiyasidan keyin) | При оплате картой вы получите: {{amount}} (после комиссии ATMOS) | Paid by card, you receive: {{amount}} (after the ATMOS fee) |
 | `owner.wizard.playerPriceNote` | Oʻyinchilar aynan shu narxni koʻradi. Platformaning xizmat haqi ustiga alohida qoʻshiladi va sizdan olinmaydi; karta toʻlovida ATMOS komissiyasi sizning qismingizdan olinadi. | Игроки видят именно эту цену. Сервисный сбор платформы добавляется сверху отдельно и с вас не берётся; при оплате картой комиссия ATMOS удерживается из вашей части. | Players see exactly this price. The platform’s service fee is added on top separately and is not taken from you; on card payments ATMOS takes its fee from your part. |
 | `owner.terms.playerPays` | Oʻyinchi hozir toʻlaydi: {{amount}} (xizmat haqi ichida) | Игрок платит сейчас: {{amount}} (сервисный сбор внутри) | The player pays now: {{amount}} (service fee included) |
+| `booking.ended.byUser` | Bron bekor qilindi | Бронь отменена | Booking cancelled |
+| `booking.ended.byOwner` | Maydon egasi bronni bekor qildi | Владелец поля отменил бронь | The pitch owner cancelled the booking |
+| `booking.ended.opponentLeft` | Raqib jamoa chiqib ketdi, bron bekor qilindi | Команда соперника вышла, бронь отменена | The other team left, so the booking was cancelled |
+| `booking.ended.expired` | Toʻlov vaqtida kelmadi, bron muddati oʻtdi | Оплата не поступила вовремя, бронь истекла | Payment did not arrive in time, so the booking expired |
+| `booking.ended.at` | {{date}}, {{time}} | {{date}}, {{time}} | {{date}}, {{time}} |
+| `booking.ended.bookAgain` | Yangi bron qilish | Забронировать снова | Book again |
+| `booking.ended.otherPitch` | Boshqa maydon topish | Найти другое поле | Find another pitch |
+| `booking.ended.support` | Savolingiz bormi? Yordam xizmatiga yozing | Есть вопросы? Напишите в поддержку | Any questions? Write to support |
+| `booking.refund.title` | Pulni qaytarish | Возврат денег | Refund |
+| `booking.refund.refunded` | Qaytarildi | Возвращено | Refunded |
+| `booking.refund.refundedText` | Toʻlov qilingan kartangizga qaytarildi. | Деньги возвращены на карту, с которой вы платили. | The money has gone back to the card you paid with. |
+| `booking.refund.inProgress` | Jarayonda | В процессе | In progress |
+| `booking.refund.inProgressText` | Toʻlov qilingan kartangizga avtomatik qaytariladi. | Деньги автоматически вернутся на карту, с которой вы платили. | The money will go back to the card you paid with automatically. |
+| `booking.refund.failed` | Kechikmoqda | Задерживается | Delayed |
+| `booking.refund.failedText` | Qaytarishda muammo chiqdi. Biz uni hal qilamiz — savolingiz boʻlsa, yordam xizmatiga yozing. | При возврате возникла проблема. Мы её решим — если есть вопросы, напишите в поддержку. | Something went wrong with the refund. We will sort it out — if you have questions, write to support. |
+| `booking.refund.method` | Qaytarish usuli | Способ возврата | Refund method |
+| `booking.refund.card` | Bank kartasi | Банковская карта | Bank card |
+| `booking.refund.none` | Bu bron uchun toʻlov qaytarilmadi. | По этой брони деньги не возвращались. | Nothing was refunded for this booking. |

@@ -509,7 +509,6 @@
     "cancelKeep": "No, keep it",
     "cancelled": "Booking cancelled",
     "cancelledRefund": "Booking cancelled · {{amount}} refunded",
-    "cancelledAt": "Cancelled: {{date}}, {{time}}",
     "cancelReason": "Reason: {{reason}}",
     "payRestTitle": "Pay the rest",
     "payPendingTitle": "Pay for the booking",
@@ -518,7 +517,29 @@
     "notFoundTitle": "Booking not found",
     "notFoundText": "This booking does not exist or is not yours.",
     "pitchRental": "Pitch rental",
-    "receipt": "View receipt"
+    "receipt": "View receipt",
+    "ended": {
+      "byUser": "Booking cancelled",
+      "byOwner": "The pitch owner cancelled the booking",
+      "opponentLeft": "The other team left, so the booking was cancelled",
+      "expired": "Payment did not arrive in time, so the booking expired",
+      "at": "{{date}}, {{time}}",
+      "bookAgain": "Book again",
+      "otherPitch": "Find another pitch",
+      "support": "Any questions? Write to support"
+    },
+    "refund": {
+      "title": "Refund",
+      "refunded": "Refunded",
+      "refundedText": "The money has gone back to the card you paid with.",
+      "inProgress": "In progress",
+      "inProgressText": "The money will go back to the card you paid with automatically.",
+      "failed": "Delayed",
+      "failedText": "Something went wrong with the refund. We will sort it out — if you have questions, write to support.",
+      "method": "Refund method",
+      "card": "Bank card",
+      "none": "Nothing was refunded for this booking."
+    }
   },
   "review": {
     "rate": "Rate the game",
