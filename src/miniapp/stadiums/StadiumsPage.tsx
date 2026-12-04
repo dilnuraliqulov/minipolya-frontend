@@ -151,8 +151,12 @@ export function StadiumsPage() {
                 key={stadium.id}
                 stadium={stadium}
                 day={dayLabel(today, date)}
+                date={date}
                 dayLoading={list.isPlaceholderData}
                 onOpen={() => navigate(`/stadiums/${stadium.id}?date=${date}`)}
+                onOpenAt={(start) =>
+                  navigate(`/stadiums/${stadium.id}?date=${date}&start=${start}`)
+                }
                 favorite={
                   stadium.isFavorited === undefined
                     ? undefined

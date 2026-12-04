@@ -5,7 +5,16 @@ import type { Photo } from '../api/stadiums'
 import { cx, LogoMark } from '../components'
 
 /** The design's Gallery: swipeable photos (240px), a "1/5" counter and dots. */
-export function Gallery({ photos, name }: { photos: Photo[]; name: string }) {
+export function Gallery({
+  photos,
+  name,
+  scrollerId,
+}: {
+  photos: Photo[]
+  name: string
+  /** The swipe strip's id, so the page's "Rasmlar" thumbnails can scroll it to a photo. */
+  scrollerId?: string
+}) {
   const { t } = useTranslation()
   const [index, setIndex] = useState(0)
   const [failed, setFailed] = useState<ReadonlySet<string>>(new Set())
@@ -13,9 +22,10 @@ export function Gallery({ photos, name }: { photos: Photo[]; name: string }) {
   if (sorted.length === 0) return null
 
   return (
-    <div className="relative h-60 shrink-0 bg-surface">
+    <div className="relative h-64 shrink-0 bg-surface">
       <div
-        className="flex size-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
+        id={scrollerId}
+        className="flex size-full snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none]"
         onScroll={(event) => {
           const el = event.currentTarget
           setIndex(Math.round(el.scrollLeft / Math.max(el.clientWidth, 1)))

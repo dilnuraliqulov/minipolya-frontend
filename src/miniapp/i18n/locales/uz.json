@@ -224,7 +224,12 @@
     "resetFilters": "Filtrlarni tozalash",
     "freeSlots": "{{day}} {{count}} ta boʻsh vaqt",
     "noFreeSlots": "Bu kunga boʻsh vaqt yoʻq",
-    "dayMonth": "{{day}}-{{month}}"
+    "dayMonth": "{{day}}-{{month}}",
+    "freeCount": "{{count}} ta boʻsh vaqt",
+    "noFreeShort": "Boʻsh vaqt yoʻq",
+    "freeTimesOn": "{{day}} boʻsh vaqtlar",
+    "moreTimes": "+{{count}} ta",
+    "bookAt": "{{time}} ga band qilish"
   },
   "stadium": {
     "title": "Maydon",
@@ -271,7 +276,15 @@
     "openGoogle": "Google Mapsʼda ochish",
     "mapTapHint": "Surish uchun xaritaga bosing",
     "showMap": "Xaritani koʻrsatish",
-    "location": "Joylashuv"
+    "location": "Joylashuv",
+    "about": "Maydon haqida",
+    "surfaceRow": "Qoplama",
+    "formatRow": "Format",
+    "coveredRow": "Yopiq / Ochiq",
+    "coveredYes": "Yopiq maydon",
+    "coveredNo": "Ochiq maydon",
+    "amenitiesMissing": "Mavjud emas",
+    "photos": "Rasmlar"
   },
   "weekdays": {
     "short": {
@@ -310,7 +323,18 @@
     "choose": "Vaqtni tanlang",
     "book": "Band qilish · {{time}} · {{price}}",
     "night": "tun",
-    "nightHint": "Yarim tundan keyingi soatlar shu kunning kechasiga tegishli."
+    "nightHint": "Yarim tundan keyingi soatlar shu kunning kechasiga tegishli.",
+    "dateTime": "Sana va vaqt",
+    "dayPart": "Kun qismi",
+    "part": {
+      "morning": "Ertalab",
+      "day": "Kunduz",
+      "evening": "Kechqurun",
+      "night": "Tun"
+    },
+    "partFree": "{{count}} boʻsh",
+    "bookAt": "Band qilish · {{time}}",
+    "chosen": "{{day}}, {{time}} tanlandi"
   },
   "checkout": {
     "title": "Bron qilish",

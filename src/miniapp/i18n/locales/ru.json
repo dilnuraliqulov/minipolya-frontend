@@ -224,7 +224,12 @@
     "resetFilters": "Сбросить фильтры",
     "freeSlots": "{{day}}: свободно часов — {{count}}",
     "noFreeSlots": "На этот день свободного времени нет",
-    "dayMonth": "{{day}} {{month}}"
+    "dayMonth": "{{day}} {{month}}",
+    "freeCount": "Свободно: {{count}}",
+    "noFreeShort": "Нет свободных",
+    "freeTimesOn": "{{day}}: свободное время",
+    "moreTimes": "+{{count}}",
+    "bookAt": "Забронировать на {{time}}"
   },
   "stadium": {
     "title": "Поле",
@@ -271,7 +276,15 @@
     "openGoogle": "Открыть в Google Картах",
     "mapTapHint": "Нажмите, чтобы двигать карту",
     "showMap": "Показать карту",
-    "location": "Местоположение"
+    "location": "Местоположение",
+    "about": "О поле",
+    "surfaceRow": "Покрытие",
+    "formatRow": "Формат",
+    "coveredRow": "Крытое / открытое",
+    "coveredYes": "Крытое поле",
+    "coveredNo": "Открытое поле",
+    "amenitiesMissing": "Нет на поле",
+    "photos": "Фото"
   },
   "weekdays": {
     "short": {
@@ -310,7 +323,18 @@
     "choose": "Выберите время",
     "book": "Забронировать · {{time}} · {{price}}",
     "night": "ночь",
-    "nightHint": "Часы после полуночи относятся к ночи этого дня."
+    "nightHint": "Часы после полуночи относятся к ночи этого дня.",
+    "dateTime": "Дата и время",
+    "dayPart": "Время суток",
+    "part": {
+      "morning": "Утро",
+      "day": "День",
+      "evening": "Вечер",
+      "night": "Ночь"
+    },
+    "partFree": "Свободно: {{count}}",
+    "bookAt": "Забронировать · {{time}}",
+    "chosen": "{{day}}, {{time}} — выбрано"
   },
   "checkout": {
     "title": "Бронирование",

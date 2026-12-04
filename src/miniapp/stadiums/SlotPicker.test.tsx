@@ -70,7 +70,7 @@ describe('Choosing a slot', () => {
     expect(days[2]).toHaveAccessibleName(/Sesh/)
     // (the page also probes yesterday, to learn whether its working day is still running)
     await vi.waitFor(() => expect(api.queries(AVAILABILITY)).toContainEqual({ date: '2026-11-01' }))
-    expect(screen.getByRole('heading', { name: 'Yakshanba, 1-noyabr' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Yakshanba, 1-noyabr' })).toBeInTheDocument()
   })
 
   it('loads another day when it is tapped', async () => {
@@ -91,10 +91,45 @@ describe('Choosing a slot', () => {
     expect(slot('19:00')).toHaveAccessibleName('19:00–20:00, Band')
     expect(slot('18:00')).toBeDisabled()
     expect(slot('18:00')).toHaveAccessibleName('18:00–19:00, Yopiq')
-    expect(within(slot('21:00')).getByText('170 000')).toBeInTheDocument()
+    expect(slot('21:00')).toHaveAccessibleName(/^21:00–22:00, 135\s000 soʻm, -20%$/)
     expect(within(slot('21:00')).getByText('-20%')).toBeInTheDocument()
-    expect(within(slot('22:00')).getByText('Raqib qidirilmoqda')).toBeInTheDocument()
     expect(screen.getByText(/oʻsha oʻyin bekor qilinadi/)).toBeInTheDocument()
+    // 22:00 is in "Tun", one tap away.
+    expect(screen.queryByRole('radio', { name: /^22:00/ })).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: /Tun/ }))
+    expect(slot('22:00')).toHaveAccessibleName(/Raqib qidirilmoqda$/)
+  })
+
+  it('groups the hours into parts of the day, each with its free count, starting on the first free one', async () => {
+    stub({
+      [AVAILABILITY]: {
+        stadiumId: ID,
+        stadiumName: 'x',
+        date: 'x',
+        slots: [
+          unavailable('10:00', 'booked'),
+          makeSlot('14:00'),
+          makeSlot('15:00'),
+          makeSlot('19:00'),
+        ],
+      },
+    })
+    renderApp(`/stadiums/${ID}`)
+    const tabs = await screen.findByRole('tablist', { name: 'Kun qismi' })
+    expect(
+      within(tabs)
+        .getAllByRole('tab')
+        .map((tab) => tab.textContent),
+    ).toEqual(['Ertalab0 boʻsh', 'Kunduz2 boʻsh', 'Kechqurun1 boʻsh'])
+    expect(within(tabs).getByRole('tab', { name: /Kunduz/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(slot('14:00')).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /^10:00/ })).toBeNull()
+
+    fireEvent.click(within(tabs).getByRole('tab', { name: /Ertalab/ }))
+    expect(slot('10:00')).toBeDisabled()
   })
 
   it('selects exactly one slot; another tap moves the selection', async () => {
@@ -105,14 +140,34 @@ describe('Choosing a slot', () => {
 
     fireEvent.click(await screen.findByRole('radio', { name: /^20:00/ }))
     expect(slot('20:00')).toHaveAttribute('aria-checked', 'true')
-    expect(bar()).toHaveTextContent('Band qilish · 20:00–21:00 · 155 000 soʻm')
+    expect(bar()).toHaveTextContent('Band qilish · 20:00')
+    expect(bar()).toHaveAccessibleName(/^Band qilish · 20:00–21:00 · 155\s000 soʻm$/)
+    expect(screen.getByText('Bugun, 20:00–21:00 tanlandi')).toBeInTheDocument()
 
     fireEvent.click(slot('21:00'))
     expect(slot('20:00')).toHaveAttribute('aria-checked', 'false')
     expect(slot('21:00')).toHaveAttribute('aria-checked', 'true')
-    // The slot's own price — never a sum.
-    expect(bar()).toHaveTextContent('Band qilish · 21:00–22:00 · 135 000 soʻm')
+    // The slot's own price — never a sum — with the price before the promotion struck through.
+    expect(bar()).toHaveAccessibleName(/^Band qilish · 21:00–22:00 · 135\s000 soʻm$/)
+    expect(screen.getByText('135 000')).toBeInTheDocument()
+    expect(screen.getByText('170 000')).toHaveClass('line-through')
     expect(screen.getAllByRole('radio', { checked: true })).toHaveLength(2) // the day and the slot
+  })
+
+  it("chooses the hour a card's chip asked for (?start=), when it is free", async () => {
+    stub()
+    renderApp(`/stadiums/${ID}?date=2026-11-01&start=21:00`)
+    await vi.waitFor(() => expect(slot('21:00')).toHaveAttribute('aria-checked', 'true'))
+    expect(screen.getByRole('button', { name: /Band qilish ·/ })).toHaveTextContent(
+      'Band qilish · 21:00',
+    )
+  })
+
+  it('ignores a ?start= hour that is not free', async () => {
+    stub()
+    renderApp(`/stadiums/${ID}?date=2026-11-01&start=19:00`)
+    await screen.findByRole('radio', { name: /^20:00/ })
+    expect(screen.getByRole('button', { name: 'Vaqtni tanlang' })).toBeDisabled()
   })
 
   it('labels an hour that has already started today', async () => {
@@ -258,7 +313,7 @@ describe('a working day that is still running after midnight', () => {
     renderApp(`/stadiums/${ID}`)
 
     const strip = await screen.findByRole('radiogroup', { name: 'Sana' })
-    await screen.findByRole('heading', { name: /2-noyabr/ })
+    await screen.findByRole('region', { name: /2-noyabr/ })
     expect(within(strip).getAllByRole('radio')[0]).toHaveAccessibleName(/Bugun/)
   })
 
@@ -273,7 +328,7 @@ describe('a working day that is still running after midnight', () => {
     renderApp(`/stadiums/${ID}`)
 
     const strip = await screen.findByRole('radiogroup', { name: 'Sana' })
-    await screen.findByRole('heading', { name: /2-noyabr/ })
+    await screen.findByRole('region', { name: /2-noyabr/ })
     expect(within(strip).getAllByRole('radio')[0]).toHaveAccessibleName(/Bugun/)
   })
 })
@@ -286,10 +341,17 @@ describe('a working day that runs past midnight', () => {
     renderApp(`/stadiums/${ID}`)
 
     const midnight = await screen.findByRole('radio', { name: /^00:00/ })
-    expect(midnight).toHaveTextContent('tun')
-    expect(screen.getByRole('radio', { name: /^01:00/ })).toHaveTextContent('tun')
-    // The evening hours of the same working day carry no label.
-    expect(screen.getByRole('radio', { name: /^22:00/ })).not.toHaveTextContent('tun')
+    expect(midnight).toHaveAccessibleName(/^00:00–01:00, tun, /)
+    expect(screen.getByRole('radio', { name: /^01:00/ })).toHaveAccessibleName(/, tun, /)
+    // The late evening hours of the same working day carry no label, and come first.
+    expect(screen.getByRole('radio', { name: /^22:00/ })).not.toHaveAccessibleName(/tun/)
+    const hours = within(screen.getByRole('radiogroup', { name: 'Vaqt' })).getAllByRole('radio')
+    expect(hours.map((hour) => hour.textContent)).toEqual([
+      '22:00–23:00',
+      '23:00–24:00', // (the fixture's end time)
+      '00:00–01:00',
+      '01:00–02:00',
+    ])
   })
 
   it('says the night belongs to this day', async () => {

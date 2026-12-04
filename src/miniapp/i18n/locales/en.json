@@ -224,7 +224,12 @@
     "resetFilters": "Reset filters",
     "freeSlots": "{{day}}: free hours — {{count}}",
     "noFreeSlots": "No free time on this day",
-    "dayMonth": "{{month}} {{day}}"
+    "dayMonth": "{{month}} {{day}}",
+    "freeCount": "Free hours: {{count}}",
+    "noFreeShort": "No free hours",
+    "freeTimesOn": "{{day}}: free hours",
+    "moreTimes": "+{{count}}",
+    "bookAt": "Book at {{time}}"
   },
   "stadium": {
     "title": "Pitch",
@@ -271,7 +276,15 @@
     "openGoogle": "Open in Google Maps",
     "mapTapHint": "Tap to move the map",
     "showMap": "Show map",
-    "location": "Location"
+    "location": "Location",
+    "about": "About the pitch",
+    "surfaceRow": "Surface",
+    "formatRow": "Format",
+    "coveredRow": "Covered / open",
+    "coveredYes": "Covered pitch",
+    "coveredNo": "Open pitch",
+    "amenitiesMissing": "Not available",
+    "photos": "Photos"
   },
   "weekdays": {
     "short": {
@@ -310,7 +323,18 @@
     "choose": "Choose a time",
     "book": "Book · {{time}} · {{price}}",
     "night": "night",
-    "nightHint": "Hours after midnight belong to this day’s night."
+    "nightHint": "Hours after midnight belong to this day’s night.",
+    "dateTime": "Date and time",
+    "dayPart": "Part of the day",
+    "part": {
+      "morning": "Morning",
+      "day": "Afternoon",
+      "evening": "Evening",
+      "night": "Night"
+    },
+    "partFree": "{{count}} free",
+    "bookAt": "Book · {{time}}",
+    "chosen": "{{day}}, {{time}} chosen"
   },
   "checkout": {
     "title": "Booking",

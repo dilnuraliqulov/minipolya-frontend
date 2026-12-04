@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse, stubApi } from '../test/api'
 import { renderApp } from '../test/renderApp'
-import { makeStadium, page } from '../test/stadiums'
+import { makeSlot, makeStadium, page } from '../test/stadiums'
 import { dayTitle, nextDate } from './dates'
 import { tashkentToday } from '../../shared/format'
 
@@ -23,13 +23,32 @@ describe('Bosh sahifa — free hours for the chosen date (E)', () => {
     const api = stubApi({ [LIST]: page([makeStadium({ freeSlotsCount: 5 })]) })
     renderApp('/')
     const card = await screen.findByRole('article', { name: 'Bunyodkor Arena' })
-    expect(within(card).getByText('Bugun 5 ta boʻsh vaqt')).toBeInTheDocument()
+    expect(within(card).getByText('5 ta boʻsh vaqt')).toBeInTheDocument()
+    expect(within(card).getByText('Bugun boʻsh vaqtlar')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('radio', { name: /Ertaga/ }))
     await vi.waitFor(() =>
       expect(api.queries(LIST).map((q) => q.date)).toContain(nextDate(tashkentToday())),
     )
-    expect(await screen.findByText('Ertaga 5 ta boʻsh vaqt')).toBeInTheDocument()
+    expect(await screen.findByText('Ertaga boʻsh vaqtlar')).toBeInTheDocument()
+  })
+
+  it('a free hour on the card opens the stadium with that hour asked for', async () => {
+    const today = tashkentToday()
+    stubApi({
+      [LIST]: page([makeStadium({ freeSlotsCount: 2 })]),
+      [`GET /api/stadiums/${makeStadium().id}/availability`]: {
+        stadiumId: makeStadium().id,
+        stadiumName: 'Bunyodkor Arena',
+        date: today,
+        slots: [makeSlot('20:00'), makeSlot('21:00')],
+      },
+    })
+    const { router } = renderApp('/')
+    const card = await screen.findByRole('article', { name: 'Bunyodkor Arena' })
+    fireEvent.click(await within(card).findByRole('button', { name: '21:00 ga band qilish' }))
+    expect(router.state.location.pathname).toBe('/stadiums/' + makeStadium().id)
+    expect(router.state.location.search).toBe(`?date=${today}&start=21:00`)
   })
 
   it('says so when the day is full, and the card still opens', async () => {
@@ -62,9 +81,10 @@ describe('Bosh sahifa — the stadium list', () => {
     expect(screen.getByRole('status', { name: 'Yuklanmoqda' })).toBeInTheDocument()
     const card = await screen.findByRole('article', { name: 'Bunyodkor Arena' })
     expect(within(card).getByText('4.8')).toBeInTheDocument()
-    expect(within(card).getByText('Chilonzor · 7×7 · Sunʼiy gazon')).toBeInTheDocument()
-    expect(within(card).getByText('155 000 soʻm')).toBeInTheDocument()
-    expect(within(card).getByText('/soat')).toBeInTheDocument()
+    expect(within(card).getByText('Chilonzor')).toBeInTheDocument()
+    expect(within(card).getByText('7×7 · Sunʼiy gazon')).toBeInTheDocument()
+    expect(within(card).getByText('155 000')).toBeInTheDocument()
+    expect(within(card).getByText('soʻm/soat')).toBeInTheDocument()
     // One price, nothing else that looks like money.
     expect(within(card).getAllByText(/\d{3} \d{3}/)).toHaveLength(1)
     expect(within(card).queryByText(/komissiya|karta toʻlovi|xizmat haqi/i)).not.toBeInTheDocument()
