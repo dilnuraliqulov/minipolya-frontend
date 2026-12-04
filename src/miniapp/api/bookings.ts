@@ -112,14 +112,13 @@ export interface Booking {
   remainderMarkedAt?: string
   /** E8, owner view only: the owner may undo the mark until then (UTC); later only an admin. */
   remainderMarkUndoableUntil?: string
-  /** R31: not shipped; the client does not read these. */
+  /** R31 (backend `feature/start-banner`): the stadium's cover photo, relative (`mediaUrl`). */
   stadiumCoverPhotoUrl?: string
+  /** R31: the stadium's district; absent on older stadiums. */
   stadiumDistrict?: string
+  /** R31: `5x5` … `11x11`. */
   stadiumFormat?: string
 }
-
-/** R31: `stadiumCoverPhotoUrl`, `stadiumDistrict`, `stadiumFormat` on `BookingResponse`. */
-export const BOOKING_STADIUM_FIELDS = 'BookingResponse.stadiumCoverPhotoUrl'
 
 export const BOOKINGS_KEY = ['bookings'] as const
 export const bookingKey = (id: string) => ['booking', id] as const
