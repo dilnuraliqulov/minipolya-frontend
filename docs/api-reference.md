@@ -9,7 +9,7 @@ when the backend changes.
 | Backend repository | `../minipolyaBackend` |
 | Branch | `fix/home-header` — **not on `main` yet** (`main` is `c855af6`, the merge of `feature/admin-login-impl`, the same tree as `00d3bb7`) |
 | Commit | `bca6de8` (_docs: the team level, the richer team detail and the chat's new fields_, 2026-11-19; was `2b0b58a`) |
-| Generated | 2026-10-27; updated 2026-10-28 for `bba7504..12e3a91` (error codes, admin password login, token revocation) and `12e3a91..ed5dec6` (structured audit log, own-password endpoint removed, 404/405 for unknown paths); updated 2026-10-31 for `ed5dec6..00d3bb7` (card fee and card prices, ATMOS provider and reconciliation, new payment statuses, admin bookings/games/payments, failed refunds, stadium review detail + district + `rejected` status + notes, owner legal details, user filters and teams, overview stats, CORS); updated 2026-10-31 for `00d3bb7..d2c55a2` (one player price: owner's own price + playerPrice, breakdown fields removed from player views, booking commission removed, admin atmosFee/ownerReceives); updated 2026-11-01 for `d2c55a2..4d5faf0` (a booking is exactly one hour; R18 owner/admin booking amounts; R19 dev-only sign-in; R20 profile first/last name and phone; R21 blocked-account reason; R22 new users in Uzbek; R23 district filter, cover photo and `isFavorited` on the list, rating on the detail, slot `status`); updated 2026-11-01 for `4d5faf0..ed403c7` (Telegram bot steps 1–6: **no `/api` endpoint or DTO changed**, but the audit API now returns the new action code `PHONE_SHARED_VIA_BOT`; bot notes in §2, §3 and Webhooks); updated 2026-11-02 for `ed403c7..253f585` (R26: the dev-profile sign-in requires `X-Dev-Login-Key` = `DEV_LOGIN_KEY`, missing or wrong → 404 `"Not found"`, and the `dev` profile refuses to start without a 16+ character key; no other endpoint, DTO or audit code changed); updated 2026-11-05 for `253f585..5cc6ef6` (R42 `POST`/`GET /api/owner/stadiums` open to any signed-in user; R35 `GET /api/owner/stadiums/{id}`; R36 stadium photo upload/delete/reorder and public `GET /api/uploads/**`; R37 `POST /api/owner/bookings/{id}/cash`; R39 `GET /api/owner/legal-details`; R41 `clearMinBookingAmount`; R43 owner revenue `?days=7|30`, every day; R32 team invite links, changeset 043 `teams.invite_code`; R38 owner bookings `?unpaid=true` and nine paid-in-app/cash/outstanding stats fields; new global 409/413/415 answers); updated 2026-11-05 for `5cc6ef6..9e9acb5` (the fake payment provider answers like ATMOS; card binding errors with a `code` and `POST /api/cards/resend`; the card mask `8600 •••• •••• 1234` and `maskedPhone` `+998 ** *** ** 58`; 502 when the payment provider is unreachable; team join: leader only, the server picks the side, each step committed, 202 `PAYMENT_PENDING`; dev-only `GET /api/dev/fake-payments`); updated 2026-11-06 for `9e9acb5..08687d6` (R44 `declineReason` on bookings and payments and decline `code`s on the team-game 400s; `BookingResponse.paymentState`; R28 `POST /api/bookings/{id}/pay`; R29 `?when=upcoming|past`; R45 challenge board without games being joined and `GameDetailResponse.joinPending`); updated 2026-11-06 for `08687d6..ba6db84` (`GameTeamResponse.heldAmount`; no endpoint changed); updated 2026-11-06 for `ba6db84..d0ad9d7` (add-stadium rework, backend `docs/frontend-field-changes-2026-11-06.md`: create/update rules in `StadiumRules` — name 3–150, address 5–300, district/phone/location required on create, Uzbekistan box, price 10 000–5 000 000 so'm, whole hours, no closing after midnight, description ≤ 500; `landmark` and four amenities (changeset 048); booking terms and photo URLs leave the owner's requests; new `PUT /api/admin/stadiums/{id}/booking-terms` and audit `STADIUM_BOOKING_TERMS_CHANGED`; photos ≤ 5 MB re-encoded to JPEG without EXIF and open to any signed-in user for their own stadium; approval needs ≥ 3 photos); updated 2026-11-06 for `d0ad9d7..f4527f1` (deposit/remainder, backend `docs/frontend-field-changes-2026-11-06-payments.md`: rounding step 500 000 tiyin by default (changeset 049); `TimeSlot.depositAmount` / `remainderAmount` (R27 superseded); `BookingResponse.paidInCash` (R30), `remainderMark`, owner/admin `remainderMarkedAt`, owner `remainderMarkUndoableUntil` (changeset 050); `/cash` 400s now 409 and it sets the mark; new `POST /api/owner/bookings/{id}/not-paid`, `DELETE /api/owner/bookings/{id}/remainder-mark`, `DELETE /api/admin/bookings/{id}/remainder-mark`; payment status `cancelled` for a voided cash row; audit `REMAINDER_NOT_PAID`, `REMAINDER_MARK_UNDONE`; `GameChallengeResponse.stadiumPhotoUrl` / `stadiumDistrict`); updated 2026-11-07 for `f4527f1..cc3bcb6` (team vs team minimum / full payment, backend `docs/frontend-field-changes-2026-11-06-team-payments.md`: platform setting `defaultMinBookingAmount` (changeset 051) — every stadium has a minimum, `minBookingAmount: null` in booking terms = the platform default, `MINIMUM` bookings never refused; quotes `GET /api/stadiums/{id}/team-game-quote` and `GET /api/games/{id}/join-quote` (R33); `paymentOption` on `POST /api/games` and join; `GameChallengeResponse.fullAmount`, `amountToPayNow` = the minimum; `GameTeamResponse.paymentOption` / `paidAmount` / `remainingAmount` / `remainderMark` / `remainderMarkedAt`, owner `remainderMarkUndoableUntil`, admin `ownerPart` (changeset 052); team marks `POST /api/games/{id}/not-paid`, `DELETE /api/games/{id}/remainder-mark`, `DELETE /api/admin/games/{id}/remainder-mark`, `/cash` sets the mark and its 400 "Already paid" is now 409; new 400s for a minimum not above the team fee); updated 2026-11-09 for `cc3bcb6..b17ad47` (`GET /api/stadiums?date=` and `freeSlotsCount`; walk-ins: `price`, `paymentStatus`, `clientPhone` must be `+998XXXXXXXXX`, `paymentMethod` removed, `GET /api/owner/stadiums/{id}/bookings/suggested-price`; bot `/start` in two messages); updated 2026-11-10 for `cf654ad..817a2b8` (`location` — `StadiumLocationResponse`: id, name, address, district, landmark, latitude, longitude, coverPhotoUrl, format — on every `GameDetailResponse` and each `GameChallengeResponse`); updated 2026-11-18 for `817a2b8..2b0b58a` (opening hours past midnight, per day of the week: `hours` (`DayHours[]`) on the owner's create/update and on every stadium detail next to the legacy `openTime` / `closeTime`; new `PUT /api/admin/stadiums/{id}/hours` and audit `STADIUM_HOURS_CHANGED`; `TimeSlot.startsAt` / `afterMidnight`; `BookingResponse.workingDate` / `afterMidnight`; the three old open/close booking messages replaced by `"The stadium is not open at that hour"`; changeset 053 `stadium_hours`); updated 2026-11-19 for `2b0b58a..bca6de8` (team level, team page and chat, backend `docs/frontend-field-changes-2026-11-19.md`: `teams.level` `havaskor` / `orta` / `professional` (changeset 054) — required on `POST /api/teams`, changed only by the leader with the new `PATCH /api/teams/{id}`, audited as `TEAM_LEVEL_CHANGED`, nullable so older teams have none; `level` on `TeamResponse` and `TeamDetailResponse`, `teamLevel` on `GameTeamResponse` and each chat message, `waitingTeamLevel` on `GameChallengeResponse`; `GET /api/games/challenges?level=`; `TeamDetailResponse.gamesPlayed` and `upcomingGame`; `DELETE /api/teams/{id}/members/{userId}` also accepts the member themselves; chat system lines `kind` / `event` / `eventTeamName` and the sender's `side` / `teamId` / `teamName` / `teamLevel` (changeset 055), `GET /api/games/{id}/messages?before=`, `GameDetailResponse.chatMessageMaxLength`); updated 2026-11-26 by hand for backend branch `feature/atmos-sandbox` (backend `docs/frontend-field-changes-2026-11-26.md`, second round: Payme/Click checkout removed — `POST /api/payments/initiate`, `/webhooks/payme`, `/webhooks/click`, `PaymentInitResponse.checkoutUrl`, `POST /api/games/{id}/pay` without `cardId`; `declineReason` `WRONG_OTP`; 409 `CARD_ALREADY_ADDED`; 502 owner-not-connected; payment status `needs_review` and `POST /api/admin/payments/{id}/resolve-review`; admin `status` list filter; `AdminPaymentResponse.holdExpiresAt` / `gameTeamId` / `teamSide`; audit `PAYMENT_NEEDS_REVIEW`, `PAYMENT_REVIEW_RESOLVED`) |
+| Generated | 2026-10-27; updated 2026-10-28 for `bba7504..12e3a91` (error codes, admin password login, token revocation) and `12e3a91..ed5dec6` (structured audit log, own-password endpoint removed, 404/405 for unknown paths); updated 2026-10-31 for `ed5dec6..00d3bb7` (card fee and card prices, ATMOS provider and reconciliation, new payment statuses, admin bookings/games/payments, failed refunds, stadium review detail + district + `rejected` status + notes, owner legal details, user filters and teams, overview stats, CORS); updated 2026-10-31 for `00d3bb7..d2c55a2` (one player price: owner's own price + playerPrice, breakdown fields removed from player views, booking commission removed, admin atmosFee/ownerReceives); updated 2026-11-01 for `d2c55a2..4d5faf0` (a booking is exactly one hour; R18 owner/admin booking amounts; R19 dev-only sign-in; R20 profile first/last name and phone; R21 blocked-account reason; R22 new users in Uzbek; R23 district filter, cover photo and `isFavorited` on the list, rating on the detail, slot `status`); updated 2026-11-01 for `4d5faf0..ed403c7` (Telegram bot steps 1–6: **no `/api` endpoint or DTO changed**, but the audit API now returns the new action code `PHONE_SHARED_VIA_BOT`; bot notes in §2, §3 and Webhooks); updated 2026-11-02 for `ed403c7..253f585` (R26: the dev-profile sign-in requires `X-Dev-Login-Key` = `DEV_LOGIN_KEY`, missing or wrong → 404 `"Not found"`, and the `dev` profile refuses to start without a 16+ character key; no other endpoint, DTO or audit code changed); updated 2026-11-05 for `253f585..5cc6ef6` (R42 `POST`/`GET /api/owner/stadiums` open to any signed-in user; R35 `GET /api/owner/stadiums/{id}`; R36 stadium photo upload/delete/reorder and public `GET /api/uploads/**`; R37 `POST /api/owner/bookings/{id}/cash`; R39 `GET /api/owner/legal-details`; R41 `clearMinBookingAmount`; R43 owner revenue `?days=7|30`, every day; R32 team invite links, changeset 043 `teams.invite_code`; R38 owner bookings `?unpaid=true` and nine paid-in-app/cash/outstanding stats fields; new global 409/413/415 answers); updated 2026-11-05 for `5cc6ef6..9e9acb5` (the fake payment provider answers like ATMOS; card binding errors with a `code` and `POST /api/cards/resend`; the card mask `8600 •••• •••• 1234` and `maskedPhone` `+998 ** *** ** 58`; 502 when the payment provider is unreachable; team join: leader only, the server picks the side, each step committed, 202 `PAYMENT_PENDING`; dev-only `GET /api/dev/fake-payments`); updated 2026-11-06 for `9e9acb5..08687d6` (R44 `declineReason` on bookings and payments and decline `code`s on the team-game 400s; `BookingResponse.paymentState`; R28 `POST /api/bookings/{id}/pay`; R29 `?when=upcoming|past`; R45 challenge board without games being joined and `GameDetailResponse.joinPending`); updated 2026-11-06 for `08687d6..ba6db84` (`GameTeamResponse.heldAmount`; no endpoint changed); updated 2026-11-06 for `ba6db84..d0ad9d7` (add-stadium rework, backend `docs/frontend-field-changes-2026-11-06.md`: create/update rules in `StadiumRules` — name 3–150, address 5–300, district/phone/location required on create, Uzbekistan box, price 10 000–5 000 000 so'm, whole hours, no closing after midnight, description ≤ 500; `landmark` and four amenities (changeset 048); booking terms and photo URLs leave the owner's requests; new `PUT /api/admin/stadiums/{id}/booking-terms` and audit `STADIUM_BOOKING_TERMS_CHANGED`; photos ≤ 5 MB re-encoded to JPEG without EXIF and open to any signed-in user for their own stadium; approval needs ≥ 3 photos); updated 2026-11-06 for `d0ad9d7..f4527f1` (deposit/remainder, backend `docs/frontend-field-changes-2026-11-06-payments.md`: rounding step 500 000 tiyin by default (changeset 049); `TimeSlot.depositAmount` / `remainderAmount` (R27 superseded); `BookingResponse.paidInCash` (R30), `remainderMark`, owner/admin `remainderMarkedAt`, owner `remainderMarkUndoableUntil` (changeset 050); `/cash` 400s now 409 and it sets the mark; new `POST /api/owner/bookings/{id}/not-paid`, `DELETE /api/owner/bookings/{id}/remainder-mark`, `DELETE /api/admin/bookings/{id}/remainder-mark`; payment status `cancelled` for a voided cash row; audit `REMAINDER_NOT_PAID`, `REMAINDER_MARK_UNDONE`; `GameChallengeResponse.stadiumPhotoUrl` / `stadiumDistrict`); updated 2026-11-07 for `f4527f1..cc3bcb6` (team vs team minimum / full payment, backend `docs/frontend-field-changes-2026-11-06-team-payments.md`: platform setting `defaultMinBookingAmount` (changeset 051) — every stadium has a minimum, `minBookingAmount: null` in booking terms = the platform default, `MINIMUM` bookings never refused; quotes `GET /api/stadiums/{id}/team-game-quote` and `GET /api/games/{id}/join-quote` (R33); `paymentOption` on `POST /api/games` and join; `GameChallengeResponse.fullAmount`, `amountToPayNow` = the minimum; `GameTeamResponse.paymentOption` / `paidAmount` / `remainingAmount` / `remainderMark` / `remainderMarkedAt`, owner `remainderMarkUndoableUntil`, admin `ownerPart` (changeset 052); team marks `POST /api/games/{id}/not-paid`, `DELETE /api/games/{id}/remainder-mark`, `DELETE /api/admin/games/{id}/remainder-mark`, `/cash` sets the mark and its 400 "Already paid" is now 409; new 400s for a minimum not above the team fee); updated 2026-11-09 for `cc3bcb6..b17ad47` (`GET /api/stadiums?date=` and `freeSlotsCount`; walk-ins: `price`, `paymentStatus`, `clientPhone` must be `+998XXXXXXXXX`, `paymentMethod` removed, `GET /api/owner/stadiums/{id}/bookings/suggested-price`; bot `/start` in two messages); updated 2026-11-10 for `cf654ad..817a2b8` (`location` — `StadiumLocationResponse`: id, name, address, district, landmark, latitude, longitude, coverPhotoUrl, format — on every `GameDetailResponse` and each `GameChallengeResponse`); updated 2026-11-18 for `817a2b8..2b0b58a` (opening hours past midnight, per day of the week: `hours` (`DayHours[]`) on the owner's create/update and on every stadium detail next to the legacy `openTime` / `closeTime`; new `PUT /api/admin/stadiums/{id}/hours` and audit `STADIUM_HOURS_CHANGED`; `TimeSlot.startsAt` / `afterMidnight`; `BookingResponse.workingDate` / `afterMidnight`; the three old open/close booking messages replaced by `"The stadium is not open at that hour"`; changeset 053 `stadium_hours`); updated 2026-11-19 for `2b0b58a..bca6de8` (team level, team page and chat, backend `docs/frontend-field-changes-2026-11-19.md`: `teams.level` `havaskor` / `orta` / `professional` (changeset 054) — required on `POST /api/teams`, changed only by the leader with the new `PATCH /api/teams/{id}`, audited as `TEAM_LEVEL_CHANGED`, nullable so older teams have none; `level` on `TeamResponse` and `TeamDetailResponse`, `teamLevel` on `GameTeamResponse` and each chat message, `waitingTeamLevel` on `GameChallengeResponse`; `GET /api/games/challenges?level=`; `TeamDetailResponse.gamesPlayed` and `upcomingGame`; `DELETE /api/teams/{id}/members/{userId}` also accepts the member themselves; chat system lines `kind` / `event` / `eventTeamName` and the sender's `side` / `teamId` / `teamName` / `teamLevel` (changeset 055), `GET /api/games/{id}/messages?before=`, `GameDetailResponse.chatMessageMaxLength`); updated 2026-11-26 by hand for backend branch `feature/atmos-sandbox` (backend `docs/frontend-field-changes-2026-11-26.md`, second round: Payme/Click checkout removed — `POST /api/payments/initiate`, `/webhooks/payme`, `/webhooks/click`, `PaymentInitResponse.checkoutUrl`, `POST /api/games/{id}/pay` without `cardId`; `declineReason` `WRONG_OTP`; 409 `CARD_ALREADY_ADDED`; 502 owner-not-connected; payment status `needs_review` and `POST /api/admin/payments/{id}/resolve-review`; admin `status` list filter; `AdminPaymentResponse.holdExpiresAt` / `gameTeamId` / `teamSide`; audit `PAYMENT_NEEDS_REVIEW`, `PAYMENT_REVIEW_RESOLVED`); updated 2026-11-30 by hand for backend branch `fix/payment-strategy` (the service-fee model, backend `docs/frontend-field-changes-2026-11-30-service-fee.md`: prices shown as set, no gross-up or rounding; slot `serviceFee` / `totalAmount` / `minimumUnavailableReason`, `depositAmount` = M; booking `pitchPrice` / `serviceFee` / `ofdUrl`; team quote `pitchShare` / `serviceFee` / `totalAmount` / `minimumUnavailableReason`; `GameTeamResponse.pitchShare` / `serviceFee` / `totalAmount` / `ofdUrl`; owner `ownerReceives`; admin payment `ownerAtmosFee` / `platformAtmosFee` / `teamPaymentOption`; settings `bookingServiceFee`, `paymentRoundingStep` removed, `POST /api/admin/settings/preview`; changeset 057) |
 | Endpoints documented | **130** callable by the frontend, plus 3 webhooks and 3 dev-profile-only endpoints (§2, §7.1) |
 
 ---
@@ -273,46 +273,42 @@ was deliberately not renamed because casual games share the column.
 | `needs_review` | a team game's **hold** whose capture or give-back had no clear answer from ATMOS — the money may or may not have been taken. Never settled automatically; an admin resolves it (`POST /api/admin/payments/{id}/resolve-review`, §10.9). `failureReason` says why |
 | `pending`, `completed` | rows left by the **removed** Payme/Click hosted checkout; nothing writes them any more |
 
-### 1.10 The player price (one price)
+### 1.10 Prices and the service fees (the service-fee model)
 
-Since `00d3bb7..d2c55a2` (backend `CLAUDE.md`, "Payments → The player price"):
-**the owner enters their own price; players see ONE price.** The owner's price
-**N** (`pricePerHour`, pricing rules, `minBookingAmount`) is stored and edited
-as typed. Players see and pay **D = playerAmount(N)** — N grossed up by the
-ATMOS fee (`cardFeeBps`, default 150 = 1.5%) and rounded up to
-`paymentRoundingStep` (§10.9 settings). Players never see the words or fields
-"card fee", "commission", "net" or any breakdown. The backend computes every
-figure; the client only displays them.
+Since backend changeset 057 (`docs/frontend-field-changes-2026-11-30-service-fee.md`,
+backend `docs/claude/pricing.md`): **the owner's price is shown exactly as set** — no
+gross-up and no rounding anywhere — and the platform's money is a **separate fee on top**:
+**S** per ordinary booking (`bookingServiceFee`, default 5 000 so'm) and **F** per team on a
+team game (`teamGamePlatformFee`, default 25 000 so'm). The stadium's minimum **M** includes
+the fee. ATMOS takes its rate (`cardFeeBps`) from each part; **players never see it**. Every
+fee is frozen on the booking / team it was charged on. The backend computes every figure; the
+client only displays them.
 
-- **The platform takes nothing from ordinary bookings.** Every booking card
-  payment — full, deposit or remainder — is all the owner's; ATMOS takes its
-  fee from it. Example (step 5 000 so'm): owner price 150 000 → the player
-  pays **155 000** → the owner receives **152 675**.
-- **Booking:** `FULL` charges D (the slot's player price — a booking is
-  exactly one hour); `MINIMUM` charges the deposit
-  **d = min(playerAmount(minBookingAmount), D)**. The rest **r = D − d** is the
-  **same amount** whether paid in the app or taken by the owner in cash.
-  A manual (walk-in) booking is the owner's own price, not converted.
-- **Team game, per team** (since `f9ac033`, T4): each team chooses `minimum`
-  (net M, the stadium's effective minimum) or `full` (net P/2 + fee) and pays
-  `playerAmount(net)` on joining; the platform's split nets exactly the fee (its
-  only money in a team game), the rest is the owner's. A team's remainder is the
-  full option's player amount less what it paid — never rounded on its own, the
-  same in the app or in cash, all the owner's. Games from before keep their stored
-  amounts (`paymentOption` absent).
-- **Friends game, per player:** `playerAmount(pitch share + service fee)`; all
-  the owner's unless `casualGameServiceFee > 0`, which is split like the team fee.
-- Cash goes to the owner in full. A full refund returns everything paid by card.
-- **Old bookings keep `pricing_model = net`** (changeset 040; also every game
-  booking): their stored amounts and the old net accounting stay. The field is
-  not in any response, and need not be: every booking view converts their
-  `paidAmount` / `remainingAmount` to player terms (R18), so `paidAmount +
-  remainingAmount = price` for every booking.
+| | Charged now | Platform · owner | Left (all the owner's) | Offered when |
+|---|---|---|---|---|
+| Booking `FULL` | **P + S** (slot `totalAmount`) | S · P | 0 | always |
+| Booking `MINIMUM` | **M** (slot `depositAmount`) | S · M − S | `P − (M − S)` (slot `remainderAmount`) | S < M < P + S |
+| Team `full` | **P/2 + F** | F · P/2 | 0 | always |
+| Team `minimum` | **M** | F · M − F | `P/2 − (M − F)` | F < M < P/2 + F |
+
+Example (P 200 000, M 50 000, S 5 000, F 25 000): booking 205 000 or 50 000 + 155 000; team
+125 000 or 50 000 + 75 000. When only full is offered the slot / quote says why:
+`minimumUnavailableReason` = `minimum_not_above_fee` | `minimum_not_below_full`.
+
+- A refund returns everything paid by card in that transaction, the service fee included.
+- Cash goes to the owner in full; manual (walk-in) bookings are the owner's price, no fee.
+- **Old rows keep their stored amounts** (grossed up and rounded before 057); `pitchPrice` /
+  `serviceFee` exist only on bookings and teams priced under the new model.
 
 **Fields per role** (all tiyin, optional):
 
 | Role | Fields |
 |---|---|
+| **Player** | `pricePerHour` (stadium, slot, pricing rule) and `minBookingAmount` as set. Free slot: `serviceFee`, `totalAmount`, `depositAmount` + `remainderAmount` or `minimumUnavailableReason`. Booking: `price` (= P + S), `pitchPrice`, `serviceFee`, `paidAmount`, `remainingAmount`, `ofdUrl`. Team quote: `options[]`, `pitchShare`, `serviceFee`, `totalAmount`, `minimumUnavailableReason`. Team in a game: `pitchShare`, `serviceFee`, `totalAmount`, `price`, `remainderAmount`, `paidAmount`, `remainingAmount`, `ofdUrl`. **No ATMOS / card-fee / net / split field.** |
+| **Owner** | `pricePerHour` / `minBookingAmount` as set, `playerPrice` (the same) and `ownerReceives` (an hour paid by card after ATMOS's fee on the owner's part). A booking: `price`, `ownerPrice`, `paidInApp`, `paidInCash`, `remainingAmount`, `ownerReceives`, the marks. Never the platform's net. |
+| **Admin** | the owner's view plus `atmosFee`; a payment: `ownerAmount`, `platformAmount`, `ownerNet`, `platformNet`, `atmosFee`, `ownerAtmosFee`, `platformAtmosFee`, `providerCommission`, `teamSide`, `teamPaymentOption`. |
+
+---|---|
 | **Player** — public stadium list/detail, availability slots, public pricing rules, the player's own bookings, games and payments | `pricePerHour` (a slot's `originalPrice` too) and a stadium's `minBookingAmount` are **player prices**. A booking's `price` is D, `paidAmount` what was paid of it, `remainingAmount` what is left. `refundIfCancelledNow` is everything paid by card. Games: `totalPrice` is what all players pay together, a friends game's `price` one share, a team's `price` its joining payment and `remainderAmount` its remainder; the challenge board's `amountToPayNow` / `remainderAmount` likewise. **No breakdown field exists** in these views. |
 | **Owner** | `pricePerHour` / `minBookingAmount` are the **owner's own** (what they edit), with `playerPrice` / `playerMinBookingAmount` alongside. A booking shows `price` (what the player pays), `ownerPrice`, `paidInApp`, `remainingAmount` (the remainder to collect in cash) and `ownerReceives` (card splits after ATMOS, plus cash). |
 | **Admin** | the owner's view, plus `ownerReceives` and `atmosFee` on stadiums, pricing rules and bookings; a team adds `platformFee`, `ownerAdvance`, `ownerRemainder`, `ownerReceives`, `atmosFee`; a payment shows `ownerAmount`, `platformAmount`, `atmosFee`, `ownerNet`, `platformNet` and `providerCommission`. |
@@ -593,8 +589,11 @@ free hour costs, and whether a team is waiting on it.
 | `status` | string | `free`; `booked` (a pending or confirmed booking holds it); `closed` (a stadium closure); `past` (today, the hour has started). When several apply: `past`, then `booked`, then `closed` |
 | `pricePerHour` | number? **(tiyin)** | the one price the player pays for this hour (§1.10); absent when not available |
 | `originalPrice` | number? **(tiyin)** | the player price before the promotion; absent when there is none |
-| `depositAmount` | number? **(tiyin)** | since `6a838e7` (E3): on a `free` slot whose deposit is below `pricePerHour` — exactly what `POST /api/bookings` with `MINIMUM` charges. Since `ef59a78` (T1) every stadium has a minimum (its own or the platform default), so it is absent only when the deposit would be the whole price ⇒ full payment only |
-| `remainderAmount` | number? **(tiyin)** | with `depositAmount`: `pricePerHour − depositAmount`, the same in the app or in cash |
+| `serviceFee` | number? **(tiyin)** | changeset 057: S in force now, on a `free` slot |
+| `totalAmount` | number? **(tiyin)** | `pricePerHour + serviceFee` — what `FULL` charges |
+| `depositAmount` | number? **(tiyin)** | M — exactly what `POST /api/bookings` with `MINIMUM` charges (S inside it); present only when `S < M < totalAmount` |
+| `remainderAmount` | number? **(tiyin)** | with `depositAmount`: `totalAmount − depositAmount` = `P − (M − S)`, all the owner's, the same in the app or in cash |
+| `minimumUnavailableReason` | string? | when only full is offered: `minimum_not_above_fee` / `minimum_not_below_full` |
 | `discountPercent` | number? | absent when there is no promotion |
 | `promotionName` | string? | |
 | `hasWaitingGame` | boolean | **`team_vs_team` only** — a team looking for an opponent. Casual games are private and never marked |
@@ -2386,39 +2385,45 @@ qualifies: 400 `"Only a failed refund can be retried"` /
 |---|---|
 | `GET /api/admin/settings` | `PlatformSettingsResponse` |
 | `PUT /api/admin/settings` | all five fields optional, only non-null values applied; `message: "Settings updated"` |
+| `POST /api/admin/settings/preview` | the same body; **writes nothing** — `SettingsPreviewResponse` (below) |
+
+Admins only: any other caller gets **403**.
 
 `PlatformSettingsResponse` (all present):
 
 | Field | Type | Default | Notes |
 |---|---|---|---|
 | `id` | UUID | | |
-| `teamGamePlatformFee` | number **(tiyin)** | 2 500 000 | per team on a team game — the platform's only money in one |
+| `bookingServiceFee` | number **(tiyin)** | 500 000 | **S**, "Xizmat haqi (oddiy bron)": added to every ordinary booking (changeset 057) |
+| `teamGamePlatformFee` | number **(tiyin)** | 2 500 000 | **F**, "Jamoaviy oʻyin xizmat haqi (har bir jamoa)": per team on a team game |
 | `casualGameServiceFee` | number **(tiyin)** | 0 | per player on a casual game |
-| `cardFeeBps` | number | 150 | the ATMOS fee in **basis points** (150 = 1.5%); player prices are grossed up by it (§1.10) |
-| `paymentRoundingStep` | number **(tiyin)** | 500 000 | player prices are rounded **up** to a multiple of it (500 000 = 5 000 so'm; changeset 049, an admin-set value is kept) |
-| `defaultMinBookingAmount` | number **(tiyin)** | 5 000 000 | since `ef59a78` (T1, changeset 051), owner's terms: the minimum booking amount of every stadium without its own (a stadium value not above the team fee is ignored at runtime) |
+| `cardFeeBps` | number | 150 | what ATMOS takes of **each part** of a card payment, in basis points; added to no price (§1.10) |
+| `defaultMinBookingAmount` | number **(tiyin)** | 5 000 000 | M of every stadium without its own; includes the fee |
 | `updatedAt` | timestamp (UTC) | | |
 
-There is **no booking commission**: the platform takes nothing from ordinary
-bookings. `bookingCommissionPercent` is gone from the response and the body
-(changeset 040 dropped the column); a body that still sends it is silently
-ignored (Jackson's default). Old `SETTINGS_CHANGED` audit entries can still
-carry a `bookingCommissionPercent` change.
+`paymentRoundingStep` is gone (there is no rounding); a body that still sends it is ignored.
+Old `SETTINGS_CHANGED` entries can still name it and `bookingCommissionPercent`.
 
-**Body** — the same five value fields, validated in the service (not bean
-validation), all before the first write, so a rejected value writes
+**Body** — validated in the service, all before the first write, so a rejected value writes
 **nothing**:
 
 | Field | Range | Message |
 |---|---|---|
-| `teamGamePlatformFee` | ≥ 0 | `"teamGamePlatformFee must not be negative"` |
+| `bookingServiceFee`, `teamGamePlatformFee` | whole so'm, 0–10 000 000 tiyin (100 000 so'm) | `"<field> must be between 0 and 100 000 so'm"`, `"<field> must be a whole number of so'm"` |
 | `casualGameServiceFee` | ≥ 0 | `"casualGameServiceFee must not be negative"` |
 | `cardFeeBps` | 0–1000 | `"cardFeeBps must be between 0 and 1000"` |
-| `paymentRoundingStep` | 1–1 000 000 | `"paymentRoundingStep must be between 1 and 1000000"` |
-| `defaultMinBookingAmount` | ≥ 0, and more than the team fee (in force, or sent with it) | `"defaultMinBookingAmount must not be negative"`, `"defaultMinBookingAmount must be more than the team game platform fee (25 000 so'm)"` |
-| `teamGamePlatformFee` | less than the default minimum (in force, or sent with it) | `"teamGamePlatformFee must be less than the default minimum booking amount (50 000 so'm)"` |
+| `defaultMinBookingAmount` | whole so'm, > 0 | `"defaultMinBookingAmount must be more than 0"`, `"defaultMinBookingAmount must be a whole number of so'm"` |
 
-The amount in the T2 messages is the value in force, so match them by their prefix.
+A fee at or above a minimum is **allowed** (the old T2 refusals are gone): that minimum's
+option is then hidden until it is raised — the preview lists it first.
+
+`SettingsPreviewResponse`: `bookingServiceFee`, `teamGamePlatformFee`,
+`defaultMinBookingAmount` (the values after the change), `examplePitchPrice` (20 000 000),
+`exampleBookingTotal` (`examplePitchPrice + bookingServiceFee`), `exampleTeamShare`,
+`exampleTeamTotal` (`exampleTeamShare + teamGamePlatformFee`),
+`defaultMinimumHiddenForBookings`, `defaultMinimumHiddenForTeams`, and `affectedStadiums[]` —
+`{ id, name, status, minBookingAmount, usesDefault, bookingMinimumHidden, teamMinimumHidden }`,
+each stadium whose minimum is above a fee now and would not be above the new one.
 
 An update that changes nothing writes no audit entry; otherwise one
 `SETTINGS_CHANGED` lists each changed field.

@@ -462,6 +462,11 @@ export function PaymentPanel({
               {p.teamSide && (
                 <PanelRow label="Jamoa tomoni">{p.teamSide.toUpperCase()} jamoa</PanelRow>
               )}
+              {p.teamPaymentOption && (
+                <PanelRow label="Toʻlov turi">
+                  {p.teamPaymentOption === 'minimum' ? 'Minimal' : 'Toʻliq'}
+                </PanelRow>
+              )}
               {p.holdExpiresAt && (
                 <PanelRow label="Ushlab turish muddati">{formatDateTime(p.holdExpiresAt)}</PanelRow>
               )}
@@ -482,6 +487,47 @@ export function PaymentPanel({
               </PanelRow>
               <PanelRow label="ATMOS">{money(roundToWholeSom(p.atmosFee))}</PanelRow>
             </dl>
+            {p.method !== 'cash' &&
+              p.ownerAtmosFee !== undefined &&
+              p.platformAtmosFee !== undefined && (
+                <table className="mt-3 w-full text-sm">
+                  <caption className="sr-only">Har bir qism boʻyicha taqsimot</caption>
+                  <thead>
+                    <tr className="text-left text-xs text-secondary">
+                      <th scope="col" className="py-1 font-medium">
+                        Qism
+                      </th>
+                      <th scope="col" className="py-1 text-right font-medium">
+                        Ulush
+                      </th>
+                      <th scope="col" className="py-1 text-right font-medium">
+                        ATMOS
+                      </th>
+                      <th scope="col" className="py-1 text-right font-medium">
+                        Sof
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="tabular-nums">
+                    <tr className="border-t border-border">
+                      <th scope="row" className="py-1.5 text-left font-medium text-primary">
+                        Egaga
+                      </th>
+                      <td className="py-1.5 text-right">{money(p.ownerAmount)}</td>
+                      <td className="py-1.5 text-right">{money(p.ownerAtmosFee)}</td>
+                      <td className="py-1.5 text-right">{money(p.ownerNet)}</td>
+                    </tr>
+                    <tr className="border-t border-border">
+                      <th scope="row" className="py-1.5 text-left font-medium text-primary">
+                        Platformaga
+                      </th>
+                      <td className="py-1.5 text-right">{money(p.platformAmount)}</td>
+                      <td className="py-1.5 text-right">{money(p.platformAtmosFee)}</td>
+                      <td className="py-1.5 text-right">{money(p.platformNet)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              )}
           </PanelSection>
 
           <PanelSection title="Aniq qiymatlar">

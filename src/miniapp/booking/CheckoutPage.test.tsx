@@ -35,10 +35,13 @@ const availability = {
   date: DATE,
   slots: [
     makeSlot('19:00'),
+    // The brief's example: P = 200 000 as the owner set it, S = 5 000, M = 50 000.
     makeSlot('20:00', {
-      pricePerHour: 15_500_000,
-      depositAmount: 5_500_000,
-      remainderAmount: 10_000_000,
+      pricePerHour: 20_000_000,
+      serviceFee: 500_000,
+      totalAmount: 20_500_000,
+      depositAmount: 5_000_000,
+      remainderAmount: 15_500_000,
     }),
   ],
 }
@@ -75,62 +78,81 @@ describe('Checkout', () => {
     expect(await screen.findByText('Bunyodkor Arena')).toBeInTheDocument()
     expect(screen.getByText('20:00–21:00')).toBeInTheDocument()
     expect(screen.getByText('1 soat')).toBeInTheDocument()
-    expect(screen.getByText('155 000 soʻm')).toBeInTheDocument()
-    const deposit = screen.getByRole('radio', { name: 'Oldindan toʻlov: 55\u00A0000 soʻm' })
-    const full = screen.getByRole('radio', { name: 'Toʻliq toʻlov: 155\u00A0000 soʻm' })
-    expect(deposit).toBeChecked()
+    // The breakdown: the owner's price as set, the service fee, the total.
+    const breakdown = screen.getByRole('region', { name: 'Narx tafsiloti' })
+    expect(within(breakdown).getByText('Maydon narxi').nextSibling).toHaveTextContent(
+      '200 000 soʻm',
+    )
+    expect(within(breakdown).getByText('Xizmat haqi').nextSibling).toHaveTextContent('5 000 soʻm')
+    expect(within(breakdown).getByText('Jami').nextSibling).toHaveTextContent('205 000 soʻm')
+    const minimum = screen.getByRole('radio', { name: 'Minimal toʻlov 50 000 soʻm' })
+    const full = screen.getByRole('radio', { name: 'Toʻliq toʻlov 205 000 soʻm' })
+    expect(minimum).toBeChecked()
     expect(full).not.toBeChecked()
-    expect(
-      screen.getByText('Qolgan 100 000 soʻmni keyin ilovada yoki maydonda naqd toʻlaysiz.'),
-    ).toBeInTheDocument()
-    expect(deposit).toHaveAccessibleDescription(/Qolgan 100\u00A0000 soʻmni/)
+    expect(minimum).toHaveAccessibleDescription(
+      'Hozir 50 000 soʻm, qolgani 155 000 soʻm oʻyin kuni (karta yoki naqd)',
+    )
     expect(screen.getByText(/24 soat oldingacha bekor qilsangiz/)).toBeInTheDocument()
-    expect(await payButton()).toHaveTextContent('Toʻlash · 55 000 soʻm')
+    expect(screen.getByText('Hozir toʻlanadi').nextSibling).toHaveTextContent('50 000 soʻm')
+    expect(await payButton()).toHaveTextContent('Toʻlash · 50 000 soʻm')
 
     fireEvent.click(full)
     expect(full).toBeChecked()
-    expect(await payButton()).toHaveTextContent('Toʻlash · 155 000 soʻm')
+    expect(screen.getByText('Hozir toʻlanadi').nextSibling).toHaveTextContent('205 000 soʻm')
+    expect(await payButton()).toHaveTextContent('Toʻlash · 205 000 soʻm')
   })
 
-  it('offers only full payment, with no choice, when the slot has no deposit', async () => {
-    // The stadium's own minimum is not read: only the slot's depositAmount counts (E12).
-    // Since T1 every stadium has a minimum, so this is the slot whose deposit would be
-    // its whole price (T3) — the backend then sends no depositAmount.
+  it('offers only full payment, with the reason, when the slot has no minimum', async () => {
+    // The stadium's own minimum is not read: only the slot's depositAmount counts. The
+    // backend sends no depositAmount and says why only full is offered.
     const api = stub({
-      [AVAILABILITY]: { ...availability, slots: [makeSlot('20:00', { pricePerHour: 15_500_000 })] },
+      [AVAILABILITY]: {
+        ...availability,
+        slots: [
+          makeSlot('20:00', {
+            pricePerHour: 20_000_000,
+            serviceFee: 500_000,
+            totalAmount: 20_500_000,
+            minimumUnavailableReason: 'minimum_not_above_fee',
+          }),
+        ],
+      },
       [BOOK]: makeBooking({ paymentStatus: 'paid' }),
     })
     renderApp(URL)
-    expect(await screen.findByText('Toʻliq toʻlov: 155 000 soʻm')).toBeInTheDocument()
+    expect(await screen.findByText('Toʻliq toʻlov')).toBeInTheDocument()
     expect(screen.queryByRole('radiogroup', { name: 'Toʻlov turi' })).not.toBeInTheDocument()
-    expect(screen.queryByText(/Oldindan toʻlov/)).not.toBeInTheDocument()
-    expect(screen.getByText('Bu vaqt uchun faqat toʻliq toʻlov mavjud.')).toBeInTheDocument()
-    expect(screen.getByText(/24 soat oldingacha bekor qilsangiz/)).toBeInTheDocument()
+    expect(screen.queryByText(/Minimal toʻlov/)).not.toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Bu maydonning minimal toʻlovi xizmat haqidan katta emas, shuning uchun faqat toʻliq toʻlov mavjud.',
+      ),
+    ).toBeInTheDocument()
     fireEvent.click(await payButton())
-    expect(await payButton()).toHaveTextContent('Toʻlash · 155 000 soʻm')
+    expect(await payButton()).toHaveTextContent('Toʻlash · 205 000 soʻm')
     await vi.waitFor(() =>
       expect(api.calls(BOOK)).toEqual([expect.objectContaining({ paymentOption: 'FULL' })]),
     )
   })
 
-  it('takes the deposit from the slot, not from the stadium minimum', async () => {
+  it('reads an older backend that sends no service fee: the price is the whole of it', async () => {
     stub({
-      [DETAIL]: makeDetail({ id: ID, minBookingAmount: 3_000_000 }),
       [AVAILABILITY]: {
         ...availability,
-        slots: [
-          makeSlot('20:00', {
-            pricePerHour: 15_500_000,
-            depositAmount: 5_500_000,
-            remainderAmount: 10_000_000,
-          }),
-        ],
+        slots: [makeSlot('20:00', { pricePerHour: 15_500_000 })],
       },
     })
     renderApp(URL)
-    expect(
-      await screen.findByRole('radio', { name: 'Oldindan toʻlov: 55\u00A0000 soʻm' }),
-    ).toBeChecked()
+    expect(await screen.findByText('Toʻliq toʻlov')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Narx tafsiloti' })).not.toBeInTheDocument()
+    expect(screen.getByText('Bu vaqt uchun faqat toʻliq toʻlov mavjud.')).toBeInTheDocument()
+    expect(await payButton()).toHaveTextContent('Toʻlash · 155 000 soʻm')
+  })
+
+  it('takes the minimum from the slot, not from the stadium minimum', async () => {
+    stub({ [DETAIL]: makeDetail({ id: ID, minBookingAmount: 3_000_000 }) })
+    renderApp(URL)
+    expect(await screen.findByRole('radio', { name: 'Minimal toʻlov 50 000 soʻm' })).toBeChecked()
     expect(screen.queryByText(/30 000 soʻm/)).not.toBeInTheDocument()
   })
 

@@ -701,7 +701,7 @@ describe('Maydonlar — detail', () => {
     backend({
       'PUT /api/admin/stadiums/s1/booking-terms': [
         400,
-        "minBookingAmount must be more than the team game platform fee (25 000 so'm)",
+        "minBookingAmount must be more than the service fees (25 000 so'm)",
       ],
     })
     signIn()
@@ -716,9 +716,7 @@ describe('Maydonlar — detail', () => {
     const confirm = screen.getByRole('dialog', { name: 'Bron shartlarini oʻzgartirish' })
     fireEvent.click(within(confirm).getByRole('button', { name: 'Saqlash' }))
     expect(
-      await screen.findByText(
-        "Minimal toʻlov jamoa oʻyini platforma haqidan (25 000 so'm) koʻp boʻlsin",
-      ),
+      await screen.findByText("Minimal toʻlov xizmat haqlaridan (25 000 so'm) koʻp boʻlsin"),
     ).toBeInTheDocument()
   })
 

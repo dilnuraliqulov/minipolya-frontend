@@ -17,6 +17,7 @@ import {
   listPayments,
   PAYMENTS_LIST,
   PAYMENTS_SUMMARY,
+  teamPaymentLabel,
   type AdminPayment,
   type PaymentFilters,
   type PaymentTab,
@@ -127,12 +128,15 @@ const COLUMNS: Column<AdminPayment>[] = [
           —
         </span>
       ) : (
-        <span className="flex flex-wrap gap-x-1 text-xs [&>span]:whitespace-nowrap">
-          <span>Egaga: {wholeSom(p.ownerNet)}</span>
-          <span aria-hidden>·</span>
-          <span>Platformaga: {wholeSom(p.platformNet)}</span>
-          <span aria-hidden>·</span>
-          <span>ATMOS: {wholeSom(p.atmosFee)}</span>
+        <span className="flex flex-col gap-0.5 text-xs">
+          <span className="flex flex-wrap gap-x-1 [&>span]:whitespace-nowrap">
+            <span>Egaga: {wholeSom(p.ownerNet)}</span>
+            <span aria-hidden>·</span>
+            <span>Platformaga: {wholeSom(p.platformNet)}</span>
+            <span aria-hidden>·</span>
+            <span>ATMOS: {wholeSom(p.atmosFee)}</span>
+          </span>
+          {teamPaymentLabel(p) && <span className="text-secondary">{teamPaymentLabel(p)}</span>}
         </span>
       ),
   },

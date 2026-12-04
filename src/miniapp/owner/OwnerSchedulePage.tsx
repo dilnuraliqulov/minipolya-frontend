@@ -349,15 +349,21 @@ function OwnerBookingSheet({
   // Every amount under its own label, in one fixed order; a row is hidden only when the
   // API leaves its field out. The cash row is what the owner collects, player-side.
   const cashReceived = remainderState(booking) === 'cashReceived'
-  // A team game's money sits on its teams, not on the booking (the booking's own
-  // paidInApp / paidInCash / ownerReceives stay 0): only the prices are shown here,
-  // and each team's paid, owed and mark come live from the game below.
+  // A team game's money sits on its teams: each team's paid, owed and mark come live from
+  // the game below. What the owner receives is still the booking's `ownerReceives` — the
+  // backend sums it from the teams' payments (their owner parts after ATMOS, plus cash).
   const isGame = Boolean(booking.gameId)
   const rows: Array<{ key: string; label: string; value: number | undefined }> = [
     { key: 'ownerPrice', label: t('owner.booking.price'), value: booking.ownerPrice },
     { key: 'price', label: t('owner.booking.playerPays'), value: booking.price },
     ...(isGame
-      ? []
+      ? [
+          {
+            key: 'ownerReceives',
+            label: t('owner.booking.receives'),
+            value: booking.ownerReceives,
+          },
+        ]
       : [
           { key: 'paidInApp', label: t('owner.booking.paidInApp'), value: booking.paidInApp },
           cashReceived

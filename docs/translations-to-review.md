@@ -1060,3 +1060,36 @@ Placeholders such as `{{count}}` must stay as they are.
 | `checkout.ownStadiumTitle` | Bu sizning maydoningiz | Это ваша площадка | This is your pitch |
 | `checkout.ownStadiumText` | Oʻz maydoningizni oʻyinchi sifatida band qila olmaysiz. Ega rejimida «Jadval»dan qoʻlda bron qoʻshing. | Свою площадку нельзя забронировать как игрок. Добавьте бронь вручную в режиме владельца, в «Расписании». | You cannot book your own pitch as a player. Add a manual booking in owner mode, under the schedule. |
 | `checkout.toOwnerMode` | Ega rejimiga oʻtish | Перейти в режим владельца | Switch to owner mode |
+
+## Service fees and payment options (2026-11-30)
+
+New keys for the service-fee model (checkout breakdown, option cards, team hold, game page,
+receipt link) and three owner strings whose meaning changed (no gross-up any more:
+`owner.prices.receives` replaces the use of `owner.prices.player`, `owner.wizard.playerPriceNote`
+and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not from the design.
+
+| Key | uz | ru (to review) | en (to review) |
+|---|---|---|---|
+| `checkout.fullTitle` | Toʻliq toʻlov | Полная оплата | Full payment |
+| `checkout.minimumTitle` | Minimal toʻlov | Минимальная оплата | Minimum payment |
+| `checkout.minimumNote` | Hozir {{now}}, qolgani {{rest}} oʻyin kuni (karta yoki naqd) | Сейчас {{now}}, остальные {{rest}} в день игры (картой или наличными) | {{now}} now, the remaining {{rest}} on game day (card or cash) |
+| `checkout.fullNote` | Hammasi hozir toʻlanadi, keyin hech narsa qolmaydi | Всё сразу, потом платить ничего не нужно | All of it now, nothing left to pay later |
+| `checkout.fullOnlyBelowFee` | Bu maydonning minimal toʻlovi xizmat haqidan katta emas, shuning uchun faqat toʻliq toʻlov mavjud. | Минимальная оплата этого поля не больше сервисного сбора, поэтому доступна только полная оплата. | This pitch’s minimum is not above the service fee, so only full payment is available. |
+| `checkout.fullOnlyAboveFull` | Minimal toʻlov toʻliq narxdan kam emas, shuning uchun faqat toʻliq toʻlov mavjud. | Минимальная оплата не меньше полной цены, поэтому доступна только полная оплата. | The minimum is not below the full price, so only full payment is available. |
+| `checkout.breakdown` | Narx tafsiloti | Из чего складывается цена | Price breakdown |
+| `checkout.pitchPrice` | Maydon narxi | Стоимость поля | Pitch price |
+| `checkout.serviceFee` | Xizmat haqi | Сервисный сбор | Service fee |
+| `checkout.payNow` | Hozir toʻlanadi | К оплате сейчас | Due now |
+| `team.pitchShare` | Maydon ulushi (yarmi) | Доля поля (половина) | Pitch share (half) |
+| `team.holdExplain` | Raqib topilguncha pul kartangizda bloklanadi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi. | Пока соперник не найден, деньги заблокированы на вашей карте. Если соперник присоединится — они спишутся, если нет — вернутся полностью. | Until an opponent is found, the money is blocked on your card. It is charged when an opponent joins and returned in full if none is found. |
+| `game.payRest` | Qoldiqni toʻlash | Оплатить остаток | Pay the rest |
+| `game.teamsPayment` | Jamoalar toʻlovi | Оплата команд | Teams’ payments |
+| `game.paidNow` | Hozir toʻlangan | Оплачено сейчас | Paid now |
+| `game.optionFull` | Toʻliq | Полная | Full |
+| `game.optionMinimum` | Minimal | Минимальная | Minimum |
+| `game.side` | {{side}} tomoni | Сторона {{side}} | Side {{side}} |
+| `booking.pitchRental` | Maydon ijarasi | Аренда поля | Pitch rental |
+| `booking.receipt` | Chekni koʻrish | Посмотреть чек | View receipt |
+| `owner.prices.receives` | Karta orqali toʻlanganda sizga tushadi: {{amount}} (ATMOS komissiyasidan keyin) | При оплате картой вы получите: {{amount}} (после комиссии ATMOS) | Paid by card, you receive: {{amount}} (after the ATMOS fee) |
+| `owner.wizard.playerPriceNote` | Oʻyinchilar aynan shu narxni koʻradi. Platformaning xizmat haqi ustiga alohida qoʻshiladi va sizdan olinmaydi; karta toʻlovida ATMOS komissiyasi sizning qismingizdan olinadi. | Игроки видят именно эту цену. Сервисный сбор платформы добавляется сверху отдельно и с вас не берётся; при оплате картой комиссия ATMOS удерживается из вашей части. | Players see exactly this price. The platform’s service fee is added on top separately and is not taken from you; on card payments ATMOS takes its fee from your part. |
+| `owner.terms.playerPays` | Oʻyinchi hozir toʻlaydi: {{amount}} (xizmat haqi ichida) | Игрок платит сейчас: {{amount}} (сервисный сбор внутри) | The player pays now: {{amount}} (service fee included) |

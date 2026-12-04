@@ -1,4 +1,4 @@
-import { Banknote, CircleCheck, CreditCard } from 'lucide-react'
+import { Banknote, CircleCheck, CreditCard, ReceiptText } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { remainderState } from '../../shared/payments/remainder'
@@ -7,9 +7,10 @@ import { Badge, Card } from '../components'
 import { formatMoney } from '../format'
 
 /**
- * The design's "Toʻlov" card: Narx, Toʻlangan, Qolgan summa — straight from the
- * booking — and how it was settled (E10): "Toʻliq toʻlangan", or "Maydonda naqd
- * toʻlangan" when cash arrived at the pitch.
+ * The design's "Toʻlov" card, straight from the booking: Maydon ijarasi · Xizmat haqi
+ * (on bookings made under the service-fee model) · Jami · Toʻlandi · Qolgan — and how it was
+ * settled (E10): "Toʻliq toʻlangan", or "Maydonda naqd toʻlangan" when cash arrived at the
+ * pitch. The fiscal receipt ("Chek") is linked when ATMOS issued one.
  *
  * While a card payment of it is still being checked (`paymentState === 'processing'`) the
  * outstanding amount is badged "Toʻlov tekshirilmoqda" rather than "Toʻlanmagan": nothing is
@@ -38,9 +39,35 @@ export function PaymentSummary({ booking, children }: { booking: Booking; childr
         {t('booking.payment')}
       </h3>
       <dl className="flex flex-col gap-2 text-base">
+        {booking.pitchPrice !== undefined && booking.serviceFee !== undefined && (
+          <>
+            <div className="flex justify-between gap-3">
+              <dt className="text-secondary">{t('booking.pitchRental')}</dt>
+              <dd className="text-primary tabular-nums">{formatMoney(booking.pitchPrice)}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-secondary">{t('checkout.serviceFee')}</dt>
+              <dd className="text-primary tabular-nums">{formatMoney(booking.serviceFee)}</dd>
+            </div>
+          </>
+        )}
         <div className="flex justify-between gap-3">
-          <dt className="text-secondary">{t('booking.price')}</dt>
-          <dd className="text-primary">{formatMoney(booking.price)}</dd>
+          <dt
+            className={
+              booking.serviceFee !== undefined ? 'font-semibold text-primary' : 'text-secondary'
+            }
+          >
+            {booking.serviceFee !== undefined ? t('checkout.total') : t('booking.price')}
+          </dt>
+          <dd
+            className={
+              booking.serviceFee !== undefined
+                ? 'font-semibold text-primary tabular-nums'
+                : 'text-primary tabular-nums'
+            }
+          >
+            {formatMoney(booking.price)}
+          </dd>
         </div>
         <div className="flex justify-between gap-3">
           <dt className="text-secondary">{t('booking.paid')}</dt>
@@ -83,6 +110,17 @@ export function PaymentSummary({ booking, children }: { booking: Booking; childr
           )}
           <p className="text-sm text-secondary">{t('booking.cashNoRefund')}</p>
         </div>
+      )}
+      {booking.ofdUrl && (
+        <a
+          href={booking.ofdUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-11 items-center gap-2 text-md font-semibold text-link"
+        >
+          <ReceiptText size={18} aria-hidden />
+          {t('booking.receipt')}
+        </a>
       )}
       {children}
     </Card>

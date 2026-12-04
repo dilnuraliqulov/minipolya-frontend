@@ -13,8 +13,10 @@ export interface OwnerStadium {
   coverPhotoUrl?: string
   /** Tiyin: the owner's own hourly price. */
   pricePerHour?: number
-  /** Tiyin: what players pay for that hour. */
+  /** Tiyin: what players are shown for that hour — the owner's price, exactly as set. */
   playerPrice?: number
+  /** Tiyin: what the owner receives of that hour paid by card, after ATMOS's fee on their part. */
+  ownerReceives?: number
   /** `pending` | `approved` | `rejected` | `blocked` */
   status: string
   /** Why a stadium is rejected or blocked. */
@@ -37,6 +39,8 @@ export interface PricingRule {
   /** Tiyin, the owner's own price. */
   pricePerHour: number
   playerPrice?: number
+  /** Tiyin: what the owner receives of that hour paid by card, after ATMOS's fee on their part. */
+  ownerReceives?: number
   isActive: boolean
 }
 

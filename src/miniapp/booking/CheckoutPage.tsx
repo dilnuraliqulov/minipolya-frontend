@@ -40,6 +40,7 @@ import { formatLabel } from '../stadiums/labels'
 import { availabilityKey, useStadium } from '../stadiums/queries'
 import { parseCheckoutParams, type CheckoutParams } from './checkoutParams'
 import { PaymentOptions } from './PaymentOptions'
+import { PayNowLine, PriceBreakdown } from './PriceBreakdown'
 
 /** Bron qilish: the chosen hour, deposit or full, a saved card, and paying. */
 export function CheckoutPage() {
@@ -200,7 +201,10 @@ function CheckoutForm({
   const [cardId, setCardId] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
   const card = cards.find((c) => c.id === cardId) ?? cards[0]
-  const amount = option === 'MINIMUM' && deposit !== undefined ? deposit : price
+  // The full payment is the price plus the service fee, both from the slot; an older
+  // backend without the fee sends neither, and then the price is the whole of it.
+  const total = slot.totalAmount ?? price
+  const amount = option === 'MINIMUM' && deposit !== undefined ? deposit : total
   const paying = state.kind === 'paying'
   // R28: once a payment is declined the booking exists, pending, with its hold;
   // every further attempt pays that booking (same amount, server-side) instead of
@@ -359,16 +363,28 @@ function CheckoutForm({
       ) : paying ? (
         <Button loading>{t('checkout.paying')}</Button>
       ) : (
-        <Button haptic disabled={!card} onClick={pay}>
-          {t('checkout.pay', { amount: formatMoney(amount) })}
-        </Button>
+        <>
+          <PayNowLine amount={amount} />
+          <Button haptic disabled={!card} onClick={pay}>
+            {t('checkout.pay', { amount: formatMoney(amount) })}
+          </Button>
+        </>
       )}
     </BottomBar>
   )
 
   return (
     <Screen header={header} footer={footer}>
-      <Summary stadium={stadium} date={params.date} slot={slot} price={price} />
+      <Summary stadium={stadium} date={params.date} slot={slot} />
+
+      {slot.serviceFee !== undefined && (
+        <PriceBreakdown
+          pitchLabel={t('checkout.pitchPrice')}
+          pitch={price}
+          serviceFee={slot.serviceFee}
+          total={total}
+        />
+      )}
 
       <section className="flex flex-col gap-3" aria-labelledby="pay-type">
         <h2 id="pay-type" className="text-title font-bold text-primary">
@@ -377,9 +393,10 @@ function CheckoutForm({
         <PaymentOptions
           value={option}
           onChange={setOption}
-          price={price}
+          total={total}
           deposit={deposit}
           remainder={slot.remainderAmount}
+          reason={slot.minimumUnavailableReason}
           disabled={paying || held !== null}
         />
       </section>
@@ -453,12 +470,10 @@ function Summary({
   stadium,
   date,
   slot,
-  price,
 }: {
   stadium: StadiumDetail
   date: string
   slot: TimeSlot
-  price: number
 }) {
   const { t } = useTranslation()
   const photo = [...stadium.photos].sort((a, b) => a.position - b.position)[0]
@@ -509,10 +524,6 @@ function Summary({
             <dd className="text-right text-primary">{value}</dd>
           </div>
         ))}
-        <div className="flex justify-between gap-3 border-t border-border pt-3">
-          <dt className="text-md font-semibold text-primary">{t('checkout.total')}</dt>
-          <dd className="text-md font-bold text-primary">{formatMoney(price)}</dd>
-        </div>
       </dl>
     </Card>
   )

@@ -195,10 +195,12 @@ export const FIELD_LABELS: Record<string, FieldLabel> = {
   lockedUntil: { label: 'Qulflangan', kind: 'datetime' },
   lastLoginAt: { label: 'Oxirgi kirish', kind: 'datetime' },
   bookingCommissionPercent: { label: 'Oddiy bronlar komissiyasi', kind: 'percent' },
-  teamGamePlatformFee: { label: 'Jamoa vs jamoa: platforma haqi', kind: 'money' },
+  bookingServiceFee: { label: 'Xizmat haqi (oddiy bron)', kind: 'money' },
+  teamGamePlatformFee: { label: 'Jamoaviy oʻyin xizmat haqi (har bir jamoa)', kind: 'money' },
   casualGameServiceFee: { label: 'Doʻstlar bilan oʻyin: xizmat haqi', kind: 'money' },
   cardFeeBps: { label: 'Karta komissiyasi', kind: 'bps' },
-  paymentRoundingStep: { label: 'Narxni yaxlitlash', kind: 'money' },
+  // No longer a setting (the service-fee model has no rounding); kept for old entries.
+  paymentRoundingStep: { label: 'Narxni yaxlitlash (eski)', kind: 'money' },
   defaultMinBookingAmount: { label: 'Standart minimal toʻlov', kind: 'money' },
   // A team of a team game (T10), logged as `teamA.<field>` / `teamB.<field>`.
   remainderStatus: {

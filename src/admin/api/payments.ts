@@ -29,8 +29,12 @@ export interface AdminPayment {
   platformAmount: number
   /** What the owner keeps after ATMOS; `ownerNet + platformNet + atmosFee = amount`. */
   ownerNet: number
-  /** What the platform keeps after ATMOS: exactly the fee on a team payment. */
+  /** What the platform keeps after ATMOS: its fee part less ATMOS's rate on it. */
   platformNet: number
+  /** What ATMOS takes of the owner's part (`ownerAmount − ownerNet`); 0 for cash. */
+  ownerAtmosFee?: number
+  /** What ATMOS takes of the platform's part (`platformAmount − platformNet`); 0 for cash. */
+  platformAtmosFee?: number
   /** What ATMOS was expected to take (on old rows: what the card fee and rounding added). */
   atmosFee: number
   /** What ATMOS reports having taken; absent until it does. */
@@ -65,6 +69,19 @@ export interface AdminPayment {
   gameTeamId?: string
   /** A team-game payment: its team's side. */
   teamSide?: 'a' | 'b'
+  /** A team-game payment: the option its team chose; absent on older teams. */
+  teamPaymentOption?: 'minimum' | 'full'
+}
+
+/** "A jamoa · minimal" — a team payment's side and option, as the panel and the list show it. */
+export function teamPaymentLabel(
+  p: Pick<AdminPayment, 'teamSide' | 'teamPaymentOption'>,
+): string | null {
+  if (!p.teamSide) return null
+  const side = `${p.teamSide.toUpperCase()} jamoa`
+  if (p.teamPaymentOption === 'minimum') return `${side} · minimal`
+  if (p.teamPaymentOption === 'full') return `${side} · toʻliq`
+  return side
 }
 
 /** A payment linked to another: a refund's original, or an original's refunds. */

@@ -91,9 +91,9 @@ function Prices({ stadium }: { stadium: OwnerStadium }) {
               <Pencil size={18} aria-hidden />
             </button>
           </div>
-          {stadium.playerPrice !== undefined && (
+          {stadium.ownerReceives !== undefined && (
             <p className="text-sm text-secondary">
-              {t('owner.prices.player', { price: formatMoney(stadium.playerPrice) })}
+              {t('owner.prices.receives', { amount: formatMoney(stadium.ownerReceives) })}
             </p>
           )}
         </Card>
@@ -152,9 +152,9 @@ function RuleRow({
     <li className="flex min-h-14 items-center gap-3 px-4 py-2">
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-base text-primary">{label}</span>
-        {rule.playerPrice !== undefined && (
+        {rule.ownerReceives !== undefined && (
           <span className="text-xs text-secondary">
-            {t('owner.prices.player', { price: formatMoney(rule.playerPrice) })}
+            {t('owner.prices.receives', { amount: formatMoney(rule.ownerReceives) })}
           </span>
         )}
       </div>

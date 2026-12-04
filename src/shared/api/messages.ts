@@ -142,10 +142,7 @@ export const API_MESSAGES = {
    * when a minimum is not above the team-game fee, and from the settings when a new fee
    * would reach the default minimum. Match with `startsWith`.
    */
-  minimumNotAboveTeamFee: 'minBookingAmount must be more than the team game platform fee',
-  defaultMinimumNotAboveFee: 'defaultMinBookingAmount must be more than the team game platform fee',
-  teamFeeNotBelowDefaultMinimum:
-    'teamGamePlatformFee must be less than the default minimum booking amount',
+  minimumNotAboveTeamFee: 'minBookingAmount must be more than the service fees',
   /** 400 from `PUT /api/admin/stadiums/{id}/booking-terms` when `minBookingAmount` is under the 50 000-tiyin floor. */
   minimumTooLow: "minBookingAmount must be at least 50000 tiyin (500 so'm)",
   /** 400 from `POST /api/games/{id}/join` past the 3-hour point — the one Uzbek message (api-reference Q7). */

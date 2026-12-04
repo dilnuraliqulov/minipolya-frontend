@@ -397,6 +397,43 @@ describe('Toʻlovlar', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('splits a team payment per part — Egaga, Platformaga, ATMOS — with its side and option', async () => {
+    // The brief's minimum: 50 000 = owner 25 000 + platform 25 000, each bearing its own 1.5 %.
+    const minimum: AdminPayment = {
+      ...held,
+      id: 'p9',
+      amount: 5_000_000,
+      ownerAmount: 2_500_000,
+      platformAmount: 2_500_000,
+      ownerNet: 2_462_500,
+      platformNet: 2_462_500,
+      atmosFee: 75_000,
+      ownerAtmosFee: 37_500,
+      platformAtmosFee: 37_500,
+      teamSide: 'b',
+      teamPaymentOption: 'minimum',
+    }
+    backend({
+      '/api/admin/payments': [200, page([minimum])],
+      '/api/admin/payments/p9': [200, { ...minimum, linkedPayments: [] }],
+    })
+    signIn()
+    renderAt('/tolovlar?tolov=p9')
+    const table = await screen.findByRole('grid')
+    expect(await within(table).findByText('B jamoa · minimal')).toBeInTheDocument()
+
+    const view = await screen.findByRole('dialog', { name: /Jamoa oʻyini ·/ })
+    expect(await within(view).findByText('Minimal')).toBeInTheDocument()
+    const parts = within(view).getByRole('table', { name: 'Har bir qism boʻyicha taqsimot' })
+    const owner = within(parts).getByRole('row', { name: /Egaga/ })
+    expect(owner).toHaveTextContent("25 000 so'm")
+    expect(owner).toHaveTextContent("375 so'm")
+    expect(owner).toHaveTextContent("24 625 so'm")
+    const platform = within(parts).getByRole('row', { name: /Platformaga/ })
+    expect(platform).toHaveTextContent("375 so'm")
+    expect(platform).toHaveTextContent("24 625 so'm")
+  })
+
   it('shows a hold that needs review with its side and expiry, and resolves it with a reason', async () => {
     const { requests } = backend({
       'POST /api/admin/payments/p5/resolve-review': [
