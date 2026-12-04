@@ -337,7 +337,7 @@
     "chosen": "{{day}}, {{time}} — выбрано"
   },
   "checkout": {
-    "title": "Бронирование",
+    "title": "Подтверждение брони",
     "date": "Дата",
     "time": "Время",
     "duration": "Длительность",
@@ -386,7 +386,22 @@
     "breakdown": "Из чего складывается цена",
     "pitchPrice": "Стоимость поля",
     "serviceFee": "Сервисный сбор",
-    "payNow": "К оплате сейчас"
+    "payNow": "К оплате сейчас",
+    "gameTime": "Время игры",
+    "breakdownTitle": "Детали оплаты",
+    "pitchRent": "Аренда поля",
+    "totalSum": "Итого",
+    "chooseMethod": "Выберите способ оплаты",
+    "cardTitle": "Карта для оплаты",
+    "cardKinds": "Uzcard или Humo",
+    "addNewCard": "Добавить новую карту",
+    "recommended": "Рекомендуем",
+    "payNowShort": "Платите сейчас",
+    "laterRow": "Оплатите в день игры",
+    "selected": "Выбрано",
+    "fullNoteDetailed": "Оплатите всё сейчас. В день игры доплачивать не нужно.",
+    "payAndBook": "Оплатить {{amount}} и забронировать",
+    "secure": "Безопасная онлайн-оплата"
   },
   "favorites": {
     "emptyTitle": "У вас нет избранных полей",
@@ -452,11 +467,15 @@
   },
   "booked": {
     "headerTitle": "Бронь",
-    "title": "Забронировано!",
+    "title": "Бронь подтверждена!",
     "paid": "Оплачено: {{amount}}",
     "deadline": "Отменить можно до {{date}}, {{time}}",
-    "toGames": "Перейти в «Мои игры»",
-    "home": "На главную"
+    "toGames": "Мои брони",
+    "home": "На главную",
+    "waiting": "{{stadium}} ждёт вас. Хорошей игры!",
+    "paidRow": "Оплачено",
+    "remainingRow": "Осталось оплатить",
+    "timeRow": "Время игры"
   },
   "booking": {
     "title": "Бронь",

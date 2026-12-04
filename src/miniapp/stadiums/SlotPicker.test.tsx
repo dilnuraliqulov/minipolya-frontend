@@ -232,7 +232,7 @@ describe('Choosing a slot', () => {
     fireEvent.click(await screen.findByRole('radio', { name: /^20:00/ }))
     fireEvent.click(screen.getByRole('button', { name: /Band qilish ·/ }))
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Bron qilish' }),
+      await screen.findByRole('heading', { level: 1, name: 'Bronni tasdiqlash' }),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/checkout')
     expect(Object.fromEntries(new URLSearchParams(router.state.location.search))).toEqual({

@@ -337,7 +337,7 @@
     "chosen": "{{day}}, {{time}} chosen"
   },
   "checkout": {
-    "title": "Booking",
+    "title": "Confirm booking",
     "date": "Date",
     "time": "Time",
     "duration": "Duration",
@@ -386,7 +386,22 @@
     "breakdown": "Price breakdown",
     "pitchPrice": "Pitch price",
     "serviceFee": "Service fee",
-    "payNow": "Due now"
+    "payNow": "Due now",
+    "gameTime": "Game time",
+    "breakdownTitle": "Payment details",
+    "pitchRent": "Pitch rental",
+    "totalSum": "Total",
+    "chooseMethod": "Choose how to pay",
+    "cardTitle": "Payment card",
+    "cardKinds": "Uzcard or Humo",
+    "addNewCard": "Add a new card",
+    "recommended": "Recommended",
+    "payNowShort": "You pay now",
+    "laterRow": "You pay on game day",
+    "selected": "Selected",
+    "fullNoteDetailed": "Pay it all now. Nothing left to pay on game day.",
+    "payAndBook": "Pay {{amount}} and book",
+    "secure": "Secure online payment"
   },
   "favorites": {
     "emptyTitle": "No favourite pitches yet",
@@ -452,11 +467,15 @@
   },
   "booked": {
     "headerTitle": "Booking",
-    "title": "Booked!",
+    "title": "Your booking is confirmed!",
     "paid": "Paid: {{amount}}",
     "deadline": "Free cancellation until {{date}}, {{time}}",
-    "toGames": "Go to My games",
-    "home": "Home"
+    "toGames": "View my bookings",
+    "home": "Home",
+    "waiting": "{{stadium}} is waiting for you. Have a great game!",
+    "paidRow": "Paid",
+    "remainingRow": "Left to pay",
+    "timeRow": "Game time"
   },
   "booking": {
     "title": "Booking",

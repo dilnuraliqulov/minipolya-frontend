@@ -337,7 +337,7 @@
     "chosen": "{{day}}, {{time}} tanlandi"
   },
   "checkout": {
-    "title": "Bron qilish",
+    "title": "Bronni tasdiqlash",
     "date": "Sana",
     "time": "Vaqt",
     "duration": "Davomiyligi",
@@ -386,7 +386,22 @@
     "breakdown": "Narx tafsiloti",
     "pitchPrice": "Maydon narxi",
     "serviceFee": "Xizmat haqi",
-    "payNow": "Hozir toʻlanadi"
+    "payNow": "Hozir toʻlanadi",
+    "gameTime": "Oʻyin vaqti",
+    "breakdownTitle": "Toʻlov tafsilotlari",
+    "pitchRent": "Maydon ijarasi",
+    "totalSum": "Jami summa",
+    "chooseMethod": "Toʻlov usulini tanlang",
+    "cardTitle": "Toʻlov kartasi",
+    "cardKinds": "Uzcard yoki Humo",
+    "addNewCard": "Yangi karta qoʻshish",
+    "recommended": "Tavsiya etiladi",
+    "payNowShort": "Hozir toʻlaysiz",
+    "laterRow": "Oʻyin kuni toʻlaysiz",
+    "selected": "Tanlangan",
+    "fullNoteDetailed": "Hammasini hozir toʻlang. Oʻyin kuni qoʻshimcha toʻlov qolmaydi.",
+    "payAndBook": "{{amount}} toʻlab, bron qilish",
+    "secure": "Xavfsiz onlayn toʻlov"
   },
   "favorites": {
     "emptyTitle": "Sevimli maydonlaringiz yoʻq",
@@ -452,11 +467,15 @@
   },
   "booked": {
     "headerTitle": "Bron",
-    "title": "Band qilindi!",
+    "title": "Broningiz tasdiqlandi!",
     "paid": "Toʻlandi: {{amount}}",
     "deadline": "Bekor qilish muddati: {{date}}, {{time}} gacha",
-    "toGames": "Oʻyinlarimga oʻtish",
-    "home": "Bosh sahifa"
+    "toGames": "Bronlarimni koʻrish",
+    "home": "Bosh sahifa",
+    "waiting": "{{stadium}} sizni kutmoqda. Yaxshi oʻyin tilaymiz!",
+    "paidRow": "Toʻlangan",
+    "remainingRow": "Qolgan toʻlov",
+    "timeRow": "Oʻyin vaqti"
   },
   "booking": {
     "title": "Bron",
