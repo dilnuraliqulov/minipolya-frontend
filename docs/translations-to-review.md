@@ -1111,3 +1111,6 @@ and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not
 | `booking.refund.method` | Qaytarish usuli | Способ возврата | Refund method |
 | `booking.refund.card` | Bank kartasi | Банковская карта | Bank card |
 | `booking.refund.none` | Bu bron uchun toʻlov qaytarilmadi. | По этой брони деньги не возвращались. | Nothing was refunded for this booking. |
+| `home.challengePays` | Jamoangiz toʻlaydi | Ваша команда платит | Your team pays |
+| `home.challengeFrom` | {{amount}} dan | от {{amount}} | from {{amount}} |
+| `home.challengeView` | Koʻrish | Смотреть | View |

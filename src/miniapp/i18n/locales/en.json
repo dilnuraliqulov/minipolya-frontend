@@ -32,7 +32,10 @@
     "otherDate": "Other date",
     "pickDateTitle": "Choose a date",
     "vs": "vs",
-    "opponentWanted": "Waiting for an opponent"
+    "opponentWanted": "Waiting for an opponent",
+    "challengePays": "Your team pays",
+    "challengeFrom": "from {{amount}}",
+    "challengeView": "View"
   },
   "common": {
     "retry": "Try again",

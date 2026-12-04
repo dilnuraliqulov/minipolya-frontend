@@ -32,7 +32,10 @@
     "otherDate": "Другая дата",
     "pickDateTitle": "Выберите дату",
     "vs": "vs",
-    "opponentWanted": "Ждём соперника"
+    "opponentWanted": "Ждём соперника",
+    "challengePays": "Ваша команда платит",
+    "challengeFrom": "от {{amount}}",
+    "challengeView": "Смотреть"
   },
   "common": {
     "retry": "Повторить",

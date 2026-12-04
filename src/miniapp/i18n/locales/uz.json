@@ -32,7 +32,10 @@
     "otherDate": "Boshqa sana",
     "pickDateTitle": "Sanani tanlang",
     "vs": "vs",
-    "opponentWanted": "Raqib kutilmoqda"
+    "opponentWanted": "Raqib kutilmoqda",
+    "challengePays": "Jamoangiz toʻlaydi",
+    "challengeFrom": "{{amount}} dan",
+    "challengeView": "Koʻrish"
   },
   "common": {
     "retry": "Qayta urinish",
