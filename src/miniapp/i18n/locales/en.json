@@ -100,7 +100,6 @@
     "notFound": "Not found.",
     "invalid": "Some details are not valid. Check them and try again.",
     "conflict": "The data has changed. Refresh and try again.",
-    "phoneTaken": "This number is already linked to another account. Enter a different number.",
     "tooMany": "Too many attempts. Please try again later.",
     "unknown": "Something went wrong. Please try again.",
     "alreadyReviewed": "You have already rated this pitch.",
@@ -151,7 +150,9 @@
     "descriptionLength": "More details can be at most 500 characters.",
     "landmarkLength": "The landmark can be at most 150 characters.",
     "locationRequired": "Mark the pitch on the map.",
-    "ownStadium": "This is your pitch. To take it, add a manual booking in owner mode."
+    "ownStadium": "This is your pitch. To take it, add a manual booking in owner mode.",
+    "phoneInUse": "This number is linked to another account.",
+    "phoneRequired": "Share your phone number to continue."
   },
   "languages": {
     "uz": "Oʻzbekcha",
@@ -175,12 +176,9 @@
     "firstName": "First name",
     "lastName": "Last name",
     "phone": "Phone number",
-    "phoneHint": "Format: +998 XX XXX XX XX",
     "firstNameRequired": "Enter your first name",
     "lastNameRequired": "Enter your last name",
-    "phoneRequired": "Enter your phone number",
-    "phoneInvalid": "The number must look like +998 XX XXX XX XX",
-    "notFromTelegram": "Your name and phone are never taken from Telegram automatically — only what you enter is saved.",
+    "notFromTelegram": "Your name is never taken from Telegram automatically — only what you enter is saved.",
     "save": "Save",
     "saved": "Saved",
     "setupTitle": "Complete your profile",
@@ -1164,15 +1162,6 @@
       "other": "New message"
     }
   },
-  "phonePage": {
-    "current": "Current number: {{phone}}",
-    "shareTitle": "Share via Telegram",
-    "shareText": "Your number is taken from your Telegram account — no typing needed.",
-    "share": "Share my number",
-    "or": "or type it in",
-    "shared": "Number saved",
-    "notReceived": "The number has not arrived yet. Type it in or try again in a moment."
-  },
   "help": {
     "title": "Help",
     "supportTitle": "Have a question?",
@@ -1249,9 +1238,39 @@
       }
     }
   },
-  "phoneBanner": {
-    "title": "Share your phone number",
-    "send": "Send via Telegram",
-    "type": "Type it in"
+  "phone": {
+    "introTitle": "We need your phone number",
+    "introText": "Bookings need your number. The pitch owner will contact you.",
+    "private": "Other players never see your number.",
+    "shareAndContinue": "Share number and continue",
+    "later": "Later",
+    "verifyingTitle": "Confirming your number…",
+    "verifyingText": "This takes a few seconds.",
+    "cancelledTitle": "You can't book without a number",
+    "cancelledText": "The pitch owner needs it to reach you about the game. Other players never see your number.",
+    "retry": "Try again",
+    "shareInBot": "Share in the bot",
+    "waitingTitle": "Your number hasn't arrived yet",
+    "stepBot": "Go to the bot",
+    "stepShare": "Tap «Share my number»",
+    "stepReturn": "Come back to the app",
+    "blockedHint": "If you blocked the bot, unblock it first.",
+    "toBot": "Go to the bot",
+    "check": "Check",
+    "offlineTitle": "No internet connection",
+    "offlineText": "Check your connection and try again.",
+    "inUseTitle": "This number is linked to another account",
+    "inUseText": "Another account already uses this number. Please contact support.",
+    "inUseSupport": "Support: {{support}}",
+    "writeSupport": "Contact support",
+    "close": "Close",
+    "updated": "Number updated",
+    "checkoutNote": "Bookings need your number. The pitch owner will contact you.",
+    "verified": "Confirmed through Telegram",
+    "notVerified": "Not confirmed — share it again",
+    "none": "No number linked",
+    "pageText": "Your number is linked only through Telegram and can't be typed in. The owner of a pitch you book sees it; other players don't.",
+    "shareButton": "Share my number",
+    "updateButton": "Update number"
   }
 }

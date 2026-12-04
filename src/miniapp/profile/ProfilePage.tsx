@@ -6,7 +6,6 @@ import type { User } from '../api/users'
 import { useSession } from '../auth/sessionContext'
 import { Button, Card, ErrorState, SkeletonBlock, SkeletonList } from '../components'
 import { TabScreen } from '../layout/TabScreen'
-import { formatPhone } from './phone'
 import { initials, ownerState } from './profile'
 import { AccountSection, AppSection, AppVersion } from './ProfileSections'
 import { useMe, useOwnerStadiums } from './queries'
@@ -53,9 +52,7 @@ function ProfileHeader({ user }: { user: User }) {
       </div>
       <div className="flex min-w-0 flex-col gap-1">
         <p className="truncate text-2xl font-bold text-primary">{user.name}</p>
-        <p className="text-base text-secondary">
-          {user.phone ? formatPhone(user.phone) : t('profile.noPhone')}
-        </p>
+        <p className="text-base text-secondary">{user.maskedPhone ?? t('profile.noPhone')}</p>
       </div>
     </div>
   )

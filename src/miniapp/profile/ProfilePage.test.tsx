@@ -11,7 +11,12 @@ afterEach(async () => {
   await i18n.changeLanguage('uz')
 })
 
-const player = makeUser({ name: 'Aziz Karimov', phone: '+998901234567' })
+const player = makeUser({
+  name: 'Aziz Karimov',
+  phone: '+998901234567',
+  maskedPhone: '+998 90 *** ** 67',
+  phoneVerified: true,
+})
 
 describe('Profil', () => {
   it('shows a skeleton, then the header, HISOB, ILOVA and the version', async () => {
@@ -26,7 +31,7 @@ describe('Profil', () => {
       expect(within(account).getByRole('button', { name: new RegExp(row) })).toBeInTheDocument()
     }
     expect(
-      within(account).getByRole('button', { name: /Telefon raqam.*\+998 90 123 45 67/ }),
+      within(account).getByRole('button', { name: /Telefon raqam.*\+998 90 \*\*\* \*\* 67/ }),
     ).toBeInTheDocument()
     const app = screen.getByRole('region', { name: 'Ilova' })
     for (const row of ['Til', 'Mavzu', 'Bildirishnomalar', 'Yordam', 'Ilova haqida']) {

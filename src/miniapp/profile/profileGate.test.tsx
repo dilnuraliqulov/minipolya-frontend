@@ -37,10 +37,8 @@ function renderBooking(user: User, onProceed: () => void) {
 }
 
 describe('isProfileComplete', () => {
-  it('needs a first name, a last name and a phone', () => {
-    expect(
-      isProfileComplete(makeUser({ firstName: 'A', lastName: 'B', phone: '+998901234567' })),
-    ).toBe(true)
+  it('needs a first and a last name; the phone is a gate of its own', () => {
+    expect(isProfileComplete(makeUser({ firstName: 'A', lastName: 'B' }))).toBe(true)
     expect(isProfileComplete(makeUser({ name: 'From Telegram', phone: '+998901234567' }))).toBe(
       false,
     )
@@ -74,9 +72,7 @@ describe('useProfileGate — "Profilingizni toʻldiring" before the first bookin
 
     fireEvent.change(screen.getByLabelText('Ism'), { target: { value: 'Aziz' } })
     fireEvent.change(screen.getByLabelText('Familiya'), { target: { value: 'Karimov' } })
-    fireEvent.change(screen.getByLabelText('Telefon raqam'), {
-      target: { value: '901234567' },
-    })
+    expect(screen.queryByLabelText('Telefon raqam')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Davom etish' }))
 
     await vi.waitFor(() => expect(onProceed).toHaveBeenCalledOnce())

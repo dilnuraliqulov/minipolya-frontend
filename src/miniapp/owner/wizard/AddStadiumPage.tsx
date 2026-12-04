@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { errorMessage } from '../../api/errors'
+import { errorMessage, isPhoneRequired } from '../../api/errors'
+import { usePhoneGate } from '../../phone/usePhoneGate'
 import { createStadium, OWNER_STADIUMS_KEY, reorderStadiumPhotos } from '../../api/owner'
 import { BottomBar, BottomSheet, Button, Header, Notice, Screen } from '../../components'
 import { cx } from '../../components/cx'
@@ -75,6 +76,17 @@ export function AddStadiumPage() {
     },
   })
 
+  // Registering as an owner needs a verified phone: shared first, then the same submit.
+  const phone = usePhoneGate()
+  const send = () =>
+    create.mutate(undefined, {
+      onError: (error) => {
+        if (!isPhoneRequired(error)) return
+        create.reset()
+        phone.phoneRequired(send)
+      },
+    })
+
   const allUploaded =
     stadiumId !== null &&
     uploads.items.length > 0 &&
@@ -127,7 +139,8 @@ export function AddStadiumPage() {
       go(broken)
       return
     }
-    if (!stadiumId && !create.isPending) create.mutate()
+    if (stadiumId || create.isPending) return
+    void phone.require(send)
   }
 
   const back = () => {
@@ -182,7 +195,7 @@ export function AddStadiumPage() {
       footer={
         <BottomBar>
           {step === 'review' ? (
-            <Button haptic loading={create.isPending} onClick={submit}>
+            <Button haptic loading={create.isPending} disabled={phone.busy} onClick={submit}>
               {t('owner.wizard.submit')}
             </Button>
           ) : (
@@ -193,6 +206,7 @@ export function AddStadiumPage() {
         </BottomBar>
       }
     >
+      {phone.sheet}
       <StepHeading step={step} />
       <div
         key={step}

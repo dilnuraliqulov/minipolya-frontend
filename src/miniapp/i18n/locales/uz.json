@@ -100,7 +100,6 @@
     "notFound": "Maʼlumot topilmadi.",
     "invalid": "Maʼlumotlar notoʻgʻri. Tekshirib, qayta urinib koʻring.",
     "conflict": "Maʼlumotlar oʻzgargan. Sahifani yangilab, qayta urinib koʻring.",
-    "phoneTaken": "Bu raqam boshqa hisobga bogʻlangan. Boshqa raqam kiriting.",
     "tooMany": "Juda koʻp urinish. Birozdan soʻng qayta urinib koʻring.",
     "unknown": "Nimadir xato ketdi. Qayta urinib koʻring.",
     "alreadyReviewed": "Siz bu maydonni allaqachon baholagansiz.",
@@ -151,7 +150,9 @@
     "descriptionLength": "Qoʻshimcha maʼlumot koʻpi bilan 500 belgi boʻlishi mumkin.",
     "landmarkLength": "Moʻljal koʻpi bilan 150 belgi boʻlishi mumkin.",
     "locationRequired": "Maydon joyini xaritada belgilang.",
-    "ownStadium": "Bu sizning maydoningiz. Uni band qilish uchun ega rejimida qoʻlda bron qoʻshing."
+    "ownStadium": "Bu sizning maydoningiz. Uni band qilish uchun ega rejimida qoʻlda bron qoʻshing.",
+    "phoneInUse": "Bu raqam boshqa hisobga ulangan.",
+    "phoneRequired": "Davom etish uchun telefon raqamingizni ulashing."
   },
   "languages": {
     "uz": "Oʻzbekcha",
@@ -175,12 +176,9 @@
     "firstName": "Ism",
     "lastName": "Familiya",
     "phone": "Telefon raqam",
-    "phoneHint": "Format: +998 XX XXX XX XX",
     "firstNameRequired": "Ismni kiriting",
     "lastNameRequired": "Familiyani kiriting",
-    "phoneRequired": "Telefon raqamni kiriting",
-    "phoneInvalid": "Raqam +998 XX XXX XX XX formatida boʻlishi kerak",
-    "notFromTelegram": "Ism, familiya va telefon Telegramʼdan avtomatik olinmaydi — faqat siz kiritgan maʼlumotlar saqlanadi.",
+    "notFromTelegram": "Ism va familiya Telegramʼdan avtomatik olinmaydi — faqat siz kiritganingiz saqlanadi.",
     "save": "Saqlash",
     "saved": "Saqlandi",
     "setupTitle": "Profilingizni toʻldiring",
@@ -1164,15 +1162,6 @@
       "other": "Yangi xabar"
     }
   },
-  "phonePage": {
-    "current": "Hozirgi raqam: {{phone}}",
-    "shareTitle": "Telegram orqali ulashing",
-    "shareText": "Raqamingiz Telegram hisobingizdan olinadi — kiritish shart emas.",
-    "share": "Raqamni ulashish",
-    "or": "yoki qoʻlda kiriting",
-    "shared": "Raqam saqlandi",
-    "notReceived": "Raqam hali kelmadi. Qoʻlda kiriting yoki birozdan soʻng qayta urinib koʻring."
-  },
   "help": {
     "title": "Yordam",
     "supportTitle": "Savolingiz bormi?",
@@ -1249,9 +1238,39 @@
       }
     }
   },
-  "phoneBanner": {
-    "title": "Telefon raqamingizni ulashing",
-    "send": "Telegram orqali yuborish",
-    "type": "Raqamni kiritish"
+  "phone": {
+    "introTitle": "Telefon raqamingiz kerak",
+    "introText": "Bron uchun raqamingiz kerak. Maydon egasi siz bilan bogʻlanadi.",
+    "private": "Raqamingiz boshqa oʻyinchilarga koʻrinmaydi.",
+    "shareAndContinue": "Raqamni ulashish va davom etish",
+    "later": "Keyinroq",
+    "verifyingTitle": "Raqam tasdiqlanmoqda…",
+    "verifyingText": "Bir necha soniya kuting.",
+    "cancelledTitle": "Raqamsiz bron qilib boʻlmaydi",
+    "cancelledText": "Maydon egasi oʻyin haqida siz bilan bogʻlanishi uchun kerak. Raqamingiz boshqa oʻyinchilarga koʻrinmaydi.",
+    "retry": "Qayta urinish",
+    "shareInBot": "Botda ulashish",
+    "waitingTitle": "Raqam hali kelmadi",
+    "stepBot": "Botga oʻting",
+    "stepShare": "«Raqamni ulashish» tugmasini bosing",
+    "stepReturn": "Ilovaga qayting",
+    "blockedHint": "Botni bloklagan boʻlsangiz, avval uni blokdan chiqaring.",
+    "toBot": "Botga oʻtish",
+    "check": "Tekshirish",
+    "offlineTitle": "Internet aloqasi yoʻq",
+    "offlineText": "Aloqani tekshirib, qayta urinib koʻring.",
+    "inUseTitle": "Bu raqam boshqa hisobga ulangan",
+    "inUseText": "Bu raqam bilan boshqa hisob ochilgan. Yordam xizmatiga yozing.",
+    "inUseSupport": "Yordam: {{support}}",
+    "writeSupport": "Yordamga yozish",
+    "close": "Yopish",
+    "updated": "Raqam yangilandi",
+    "checkoutNote": "Bron uchun raqamingiz kerak. Maydon egasi siz bilan bogʻlanadi.",
+    "verified": "Telegram orqali tasdiqlangan",
+    "notVerified": "Tasdiqlanmagan — qayta ulashing",
+    "none": "Raqam ulanmagan",
+    "pageText": "Raqam faqat Telegram orqali ulanadi, qoʻlda kiritilmaydi. Uni bron qilgan maydon egasi koʻradi, boshqa oʻyinchilar koʻrmaydi.",
+    "shareButton": "Raqamni ulashish",
+    "updateButton": "Raqamni yangilash"
   }
 }

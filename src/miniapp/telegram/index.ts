@@ -6,10 +6,11 @@ export {
   openSupport,
   openTelegramLink,
   shareLink,
+  sharePhoneBotLink,
   supportUsername,
 } from './links'
 export { getDeviceLocation, LocationError } from './location'
 export type { DeviceLocation, LocationFailure } from './location'
 export { initViewport } from './viewport'
 export { getInitData, getStartParam, getTelegramWebApp } from './webApp'
-export type { SafeAreaInset, TelegramWebApp } from './webApp'
+export type { RequestContactResult, SafeAreaInset, TelegramWebApp } from './webApp'

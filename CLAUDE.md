@@ -60,6 +60,7 @@ src/
 │   ├── owner/        #   owner mode under /owner/*: Jadval, Maydonim (+ info, facilities, photos, prices, closures, read-only terms), Hisobot, Profil; wizard/ = Maydon qoʻshish (6 steps); stadiumRules.ts mirrors the backend StadiumRules
 │   ├── payment/      #   the payment state machine (runPayment / usePayment) and the hold countdown
 │   ├── profile/      #   Profil, Shaxsiy maʼlumotlar, language/theme sheets, profile setup + useProfileGate
+│   ├── phone/        #   usePhoneGate + PhoneSheet: the phone from Telegram (requestContact → poll → resume)
 │   ├── splash.ts     #   hideSplash, useSplashDone, SplashDone (the inline splash in index.html)
 │   ├── format.ts     #   formatMoney ("155 000 soʻm"), formatLongDate — in the current language
 │   ├── teams/        #   Jamoam, create team, challenge board, accept a challenge, find an opponent, booking choice
@@ -551,9 +552,35 @@ localStorage/sessionStorage, no query cache keys containing them). Secrets
 never go in `VITE_` variables; public values (bot username, Mini App name)
 are fine.
 
-**Profile setup.** "Profilingizni toʻldiring" (first name, last name, +998
-phone) is shown **before the first booking**, not on app start, and is
-never pre-filled from Telegram. Gate a flow with `useProfileGate()`.
+**Profile setup.** "Profilingizni toʻldiring" (first and last name) is shown
+**before the first booking**, not on app start, and is never pre-filled from
+Telegram. Gate a flow with `useProfileGate()`.
+
+**The phone** comes **only from the user's own Telegram contact — never typed**
+(a typed number cannot be verified; `PATCH /api/users/me` refuses it). One hook,
+`usePhoneGate()` in `src/miniapp/phone/`, asks for it **only before a gated
+action** — a booking (checkout), creating or joining a team game, owner
+registration (the wizard's submit) — and from Profil → Telefon raqam ("Raqamni
+yangilash"). Never on app open or while browsing; a user with `phoneVerified`
+never sees it.
+
+- `gate.require(action)` → intro sheet → `share`; the checkout shows its own note
+  and calls `gate.share(pay)` from the main button ("Raqamni ulashish va davom
+  etish"). Render `gate.sheet` once; disable the trigger while `gate.busy`.
+- Telegram 6.9+: `WebApp.requestContact()`. Shared → "Raqam tasdiqlanmoqda…": the
+  signed answer (if Telegram gives one) is posted to `POST /api/users/me/phone`,
+  and `GET /api/users/me` is polled every 1 s for 15 s until `phoneVerified`;
+  then the **original action runs again by itself** (same slot, option, card).
+  Cancelled → "Raqamsiz bron qilib boʻlmaydi" (Qayta urinish / Botda ulashish /
+  Keyinroq). Timeout or an older Telegram → "Raqam hali kelmadi" (Botga oʻtish →
+  `t.me/<bot>?start=share_phone`, Tekshirish), still polling 30 s and checking
+  again on `visibilitychange`/`focus`. Offline → "Internet aloqasi yoʻq".
+  409 `PHONE_IN_USE` → "Bu raqam boshqa hisobga ulangan" + support; never merged.
+- **409 `PHONE_REQUIRED`** from any gated endpoint is **not** "slot taken"
+  (`isPhoneRequired` in `api/errors.ts`): call `gate.phoneRequired(retry)` — the
+  flow restarts once, a second one only shows a toast, never a loop.
+- Show `maskedPhone`, never the raw `phone`. Manual test list:
+  `../minipolyaBackend/docs/claude/phone-flow-test.md`.
 
 **One slot per booking.** The player selects exactly **one** one-hour slot
 from `GET /api/stadiums/{id}/availability`; tapping another slot moves the

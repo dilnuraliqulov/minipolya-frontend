@@ -36,6 +36,16 @@ export function openTelegramLink(url: string): void {
   else window.open(url, '_blank', 'noopener')
 }
 
+/**
+ * `https://t.me/<bot>?start=share_phone`: the bot answers with its "📱 Raqamni ulashish"
+ * keyboard — the fallback when the Mini App cannot ask Telegram for the contact itself.
+ * Null when VITE_TELEGRAM_BOT_USERNAME is not set.
+ */
+export function sharePhoneBotLink(): string | null {
+  const bot = import.meta.env.VITE_TELEGRAM_BOT_USERNAME?.replace(/^@/, '').trim()
+  return bot ? `https://t.me/${bot}?start=share_phone` : null
+}
+
 /** The public support account from VITE_TELEGRAM_SUPPORT_USERNAME (no @), or null. */
 export function supportUsername(): string | null {
   const name = import.meta.env.VITE_TELEGRAM_SUPPORT_USERNAME?.replace(/^@/, '').trim()

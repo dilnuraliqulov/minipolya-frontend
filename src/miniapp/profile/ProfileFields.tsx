@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Input } from '../components'
 import type { ProfileForm } from './useProfileForm'
 
-/** Ism + Familiya side by side (sheet) or stacked (page), then the phone. */
+/** Ism + Familiya side by side (sheet) or stacked (page). The phone is never typed. */
 export function ProfileFields({ form, layout }: { form: ProfileForm; layout: 'sheet' | 'page' }) {
   const { t } = useTranslation()
   const { fields, errors } = form
@@ -31,18 +31,6 @@ export function ProfileFields({ form, layout }: { form: ProfileForm; layout: 'sh
           maxLength={60}
         />
       </div>
-      <Input
-        label={t('profile.phone')}
-        placeholder="+998 __ ___ __ __"
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel"
-        value={fields.phone}
-        onChange={(event) => fields.setPhone(event.target.value)}
-        error={errors.phone}
-        hint={t('profile.phoneHint')}
-        disabled={disabled}
-      />
     </>
   )
 }

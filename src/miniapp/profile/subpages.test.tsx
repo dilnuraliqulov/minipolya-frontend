@@ -123,84 +123,54 @@ describe('Bildirishnomalar', () => {
 })
 
 describe('Telefon raqam', () => {
-  it('saves a typed number with PATCH /users/me', async () => {
-    const api = stubApi({
-      'GET /api/users/me': makeUser(),
-      'PATCH /api/users/me': (body) => ({ ...makeUser(), ...(body as object) }),
-    })
-    renderApp('/profile/phone')
-    fireEvent.change(await screen.findByLabelText('Telefon raqam'), {
-      target: { value: '901234567' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
-    await waitFor(() =>
-      expect(api.calls('PATCH /api/users/me')).toEqual([{ phone: '+998901234567' }]),
-    )
-    expect(await screen.findByText('Saqlandi')).toBeInTheDocument()
-  })
-
-  it('refuses an incomplete number without calling the API', async () => {
-    const api = stubApi({ 'GET /api/users/me': makeUser() })
-    renderApp('/profile/phone')
-    fireEvent.change(await screen.findByLabelText('Telefon raqam'), { target: { value: '9012' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
-    expect(
-      await screen.findByText('Raqam +998 XX XXX XX XX formatida boʻlishi kerak'),
-    ).toBeInTheDocument()
-    expect(api.calls('PATCH /api/users/me')).toHaveLength(0)
-  })
-
-  it('maps a taken number to its message', async () => {
+  it('shows the masked number, that Telegram verified it, and never a field to type in', async () => {
     stubApi({
-      'GET /api/users/me': makeUser(),
-      'PATCH /api/users/me': jsonResponse(
-        409,
-        null,
-        'Phone is already used by another account',
-        'PHONE_TAKEN',
-      ),
+      'GET /api/users/me': makeUser({
+        phone: '+998911234543',
+        maskedPhone: '+998 91 *** ** 43',
+        phoneVerified: true,
+      }),
     })
     renderApp('/profile/phone')
-    fireEvent.change(await screen.findByLabelText('Telefon raqam'), {
-      target: { value: '901234567' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
-    expect(
-      await screen.findByText('Bu raqam boshqa hisobga bogʻlangan. Boshqa raqam kiriting.'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('+998 91 *** ** 43')).toBeInTheDocument()
+    expect(screen.getByText('Telegram orqali tasdiqlangan')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Raqamni yangilash' })).toBeInTheDocument()
   })
 
-  it('has no share button outside Telegram', async () => {
-    stubApi({ 'GET /api/users/me': makeUser() })
+  it('without a phone offers to share one', async () => {
+    stubApi({ 'GET /api/users/me': makeUser({ phoneVerified: false }) })
     renderApp('/profile/phone')
-    await screen.findByLabelText('Telefon raqam')
-    expect(screen.queryByRole('button', { name: /Raqamni ulashish/ })).not.toBeInTheDocument()
+    expect(await screen.findByText('Raqam ulanmagan')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Raqamni ulashish' })).toBeInTheDocument()
   })
 
-  it('in Telegram, shares the contact with the bot and picks the saved phone up', async () => {
+  it('"Raqamni yangilash" asks Telegram and replaces the number once the new one arrives', async () => {
     let shareCallback: ((shared: boolean) => void) | undefined
     installFakeTelegram({ requestContact: vi.fn((cb) => (shareCallback = cb)) })
+    const old = { phone: '+998911234543', maskedPhone: '+998 91 *** ** 43', phoneVerified: true }
+    const fresh = { phone: '+998935554433', maskedPhone: '+998 93 *** ** 33', phoneVerified: true }
     let reads = 0
-    stubApi({
-      'GET /api/users/me': () => (++reads < 3 ? makeUser() : makeUser({ phone: '+998935554433' })),
-    })
+    stubApi({ 'GET /api/users/me': () => makeUser(++reads < 3 ? old : fresh) })
     renderApp('/profile/phone')
-    fireEvent.click(await screen.findByRole('button', { name: /Raqamni ulashish/ }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Raqamni yangilash' }))
     shareCallback?.(true)
-    expect(await screen.findByText('Raqam saqlandi', {}, { timeout: 8000 })).toBeInTheDocument()
-    expect(screen.getByLabelText('Telefon raqam')).toHaveValue('+998 93 555 44 33')
+    expect(await screen.findByText('Raqam tasdiqlanmoqda…')).toBeInTheDocument()
+    expect(await screen.findByText('Raqam yangilandi', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByText('+998 93 *** ** 33')).toBeInTheDocument()
   })
 
   it('shows the error state and retries', async () => {
     let fail = true
     stubApi({
-      'GET /api/users/me': () => (fail ? jsonResponse(404, null, 'User not found') : makeUser()),
+      'GET /api/users/me': () =>
+        fail ? jsonResponse(404, null, 'User not found') : makeUser({ phoneVerified: false }),
     })
     renderApp('/profile/phone')
     const retry = await screen.findByRole('button', { name: 'Qayta urinish' })
     fail = false
     fireEvent.click(retry)
-    expect(await screen.findByLabelText('Telefon raqam')).toBeInTheDocument()
+    expect(await screen.findByText('Raqam ulanmagan')).toBeInTheDocument()
   })
 })
 

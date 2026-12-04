@@ -559,3 +559,57 @@ describe('Toʻlov — an hour after midnight', () => {
     expect(when).toHaveTextContent(/kechasi\)$/)
   })
 })
+
+describe('Checkout without a verified phone', () => {
+  const noPhone = makeUser({ phoneVerified: false })
+  const verified = makeUser({ phone: '+998911234543', phoneVerified: true })
+
+  it('says why up front and pays the same hour, option and card once the phone is shared', async () => {
+    let shareCallback: ((shared: boolean) => void) | undefined
+    const telegram = installFakeTelegram({
+      requestContact: vi.fn((cb: (shared: boolean) => void) => (shareCallback = cb)),
+    } as never)
+    let reads = 0
+    const api = stub({
+      'GET /api/users/me': () => (++reads < 3 ? noPhone : verified),
+      [BOOK]: makeBooking({ paymentStatus: 'partially_paid' }),
+    })
+    const { router } = renderApp(URL)
+
+    expect(
+      await screen.findByText('Bron uchun raqamingiz kerak. Maydon egasi siz bilan bogʻlanadi.'),
+    ).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('radio', { name: /•••• 5678/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Raqamni ulashish va davom etish' }))
+    expect(telegram.webApp.requestContact).toHaveBeenCalledOnce()
+    expect(api.calls(BOOK)).toEqual([])
+
+    shareCallback?.(true)
+    expect(await screen.findByText('Raqam tasdiqlanmoqda…')).toBeInTheDocument()
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/checkout/done'), {
+      timeout: 5000,
+    })
+    expect(api.calls(BOOK)).toEqual([
+      {
+        stadiumId: ID,
+        startsAt: tashkentToUtc(DATE, '20:00'),
+        cardId: 'c2',
+        paymentOption: 'MINIMUM',
+      },
+    ])
+  })
+
+  it('a 409 PHONE_REQUIRED from the server is not "slot taken": it asks for the phone', async () => {
+    installFakeTelegram({ requestContact: vi.fn() } as never)
+    stub({
+      'GET /api/users/me': verified,
+      [BOOK]: jsonResponse(409, null, 'A verified phone number is required', 'PHONE_REQUIRED'),
+    })
+    renderApp(URL)
+    fireEvent.click(await payButton())
+    expect(
+      await screen.findByRole('dialog', { name: 'Telefon raqamingiz kerak' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Bu vaqt band boʻlib qoldi')).not.toBeInTheDocument()
+  })
+})

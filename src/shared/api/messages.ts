@@ -1,6 +1,6 @@
 /**
  * Machine-readable `code` values the client branches on. The backend sends a
- * `code` only on some errors so far (admin auth, blocked, phone taken); prefer it over
+ * `code` only on some errors so far (admin auth, blocked, phone); prefer it over
  * matching `message` wherever one exists.
  */
 export const API_CODES = {
@@ -14,8 +14,13 @@ export const API_CODES = {
   tooManyAttempts: 'TOO_MANY_ATTEMPTS',
   /** 403 on any request, the Telegram login and the admin login: the account is blocked; `data: { reason?, blockedAt? }`. */
   accountBlocked: 'ACCOUNT_BLOCKED',
-  /** 409 from `PATCH /api/users/me`: the phone belongs to another account. */
-  phoneTaken: 'PHONE_TAKEN',
+  /** 409 from `POST /api/users/me/phone`: the shared phone belongs to another account. */
+  phoneInUse: 'PHONE_IN_USE',
+  /**
+   * 409 from booking, recurring booking, game create / join and owner registration: the
+   * user has no phone Telegram verified. Nothing was written or charged.
+   */
+  phoneRequired: 'PHONE_REQUIRED',
   /** 403 from `POST /api/bookings`: the player owns this stadium (a manual booking instead). */
   ownStadium: 'OWN_STADIUM',
   // Adding a card (POST /api/cards, /resend, /confirm): 400s from CardBindingException.
