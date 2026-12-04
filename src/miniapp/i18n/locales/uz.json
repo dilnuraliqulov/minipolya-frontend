@@ -458,10 +458,11 @@
     "past": "Oʻtgan",
     "listLabel": "Bronlar",
     "emptyTitle": "Hali bronlar yoʻq",
-    "emptyText": "Maydon tanlab, birinchi bronni qiling.",
+    "emptyUpcomingTitle": "Birinchi oʻyiningizni rejalashtiring!",
+    "emptyText": "Maydon tanlang, vaqtni belgilang va oʻyinni boshlang.",
     "emptyPastTitle": "Oʻtgan bronlar yoʻq",
     "emptyPastText": "Oʻynab boʻlgan bronlaringiz shu yerda koʻrinadi.",
-    "findPitch": "Maydon topish",
+    "findPitch": "Maydon tanlash",
     "more": "Yana koʻrsatish",
     "workingNight": "({{weekday}} kechasi)"
   },
@@ -542,8 +543,8 @@
     "openGame": "Ochiq oʻyin"
   },
   "team": {
-    "emptyTitle": "Sizda hali jamoa yoʻq",
-    "emptyText": "Jamoa yarating va boshqa jamoalar bilan oʻynang.",
+    "emptyTitle": "Futbol jamoangizni tuzing!",
+    "emptyText": "Doʻstlaringizni bir jamoaga toʻplang, raqib toping va maydonda kuch sinashing.",
     "create": "Jamoa yaratish",
     "newTeam": "Yangi jamoa",
     "pick": "Jamoa",
@@ -663,7 +664,6 @@
     "leaveText": "«{{name}}» jamoasidan chiqasiz. Qaytish uchun sardordan havola soʻrang.",
     "leaveConfirm": "Chiqish",
     "left": "Jamoadan chiqdingiz",
-    "emptyHow": "Jamoa tuzasiz, raqib qidirasiz va maydon haqini ikki jamoa boʻlib boʻlasiz.",
     "pitchShare": "Maydon ulushi (yarmi)",
     "holdExplain": "Raqib topilguncha pul kartangizda bloklanadi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi."
   },

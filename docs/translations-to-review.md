@@ -322,10 +322,11 @@ Placeholders such as `{{count}}` must stay as they are.
 | `bookings.past` | Oʻtgan | Прошедшие | Past |
 | `bookings.listLabel` | Bronlar | Брони | Bookings |
 | `bookings.emptyTitle` | Hali bronlar yoʻq | Броней пока нет | No bookings yet |
-| `bookings.emptyText` | Maydon tanlab, birinchi bronni qiling. | Выберите поле и сделайте первую бронь. | Pick a pitch and make your first booking. |
+| `bookings.emptyText` | Maydon tanlang, vaqtni belgilang va oʻyinni boshlang. | Выберите поле, назначьте время и начинайте игру. | Pick a pitch, set a time and start playing. |
+| `bookings.emptyUpcomingTitle` | Birinchi oʻyiningizni rejalashtiring! | Запланируйте свою первую игру! | Plan your first game! |
 | `bookings.emptyPastTitle` | Oʻtgan bronlar yoʻq | Прошедших броней нет | No past bookings |
 | `bookings.emptyPastText` | Oʻynab boʻlgan bronlaringiz shu yerda koʻrinadi. | Здесь появятся брони, по которым вы уже сыграли. | Bookings you have played will show here. |
-| `bookings.findPitch` | Maydon topish | Найти поле | Find a pitch |
+| `bookings.findPitch` | Maydon tanlash | Выбрать поле | Pick a pitch |
 | `bookings.more` | Yana koʻrsatish | Показать ещё | Show more |
 | `bookings.remainder` | Qoldiq: {{amount}} | Остаток: {{amount}} | Left to pay: {{amount}} |
 | `booked.headerTitle` | Bron | Бронь | Booking |
@@ -390,8 +391,8 @@ Placeholders such as `{{count}}` must stay as they are.
 | `games.teamGame` | Jamoa vs jamoa | Команда на команду | Team vs team |
 | `games.friendsGame` | Doʻstlar oʻyini | Игра с друзьями | Friends game |
 | `games.openGame` | Ochiq oʻyin | Открытая игра | Open game |
-| `team.emptyTitle` | Sizda hali jamoa yoʻq | У вас пока нет команды | You have no team yet |
-| `team.emptyText` | Jamoa yarating va boshqa jamoalar bilan oʻynang. | Создайте команду и играйте с другими командами. | Create a team and play against other teams. |
+| `team.emptyTitle` | Futbol jamoangizni tuzing! | Соберите свою футбольную команду! | Build your football team! |
+| `team.emptyText` | Doʻstlaringizni bir jamoaga toʻplang, raqib toping va maydonda kuch sinashing. | Объедините друзей в команду, найдите соперника и померьтесь силами на поле. | Bring your friends together, find an opponent and test yourselves on the pitch. |
 | `team.create` | Jamoa yaratish | Создать команду | Create a team |
 | `team.newTeam` | Yangi jamoa | Новая команда | New team |
 | `team.pick` | Jamoa | Команда | Team |
@@ -1025,7 +1026,6 @@ Placeholders such as `{{count}}` must stay as they are.
 | `team.leaveText` | «{{name}}» jamoasidan chiqasiz. Qaytish uchun sardordan havola soʻrang. | Вы выйдете из команды «{{name}}». Чтобы вернуться, попросите ссылку у капитана. | You will leave {{name}}. To come back, ask the captain for a link. |
 | `team.leaveConfirm` | Chiqish | Выйти | Leave |
 | `team.left` | Jamoadan chiqdingiz | Вы вышли из команды | You left the team |
-| `team.emptyHow` | Jamoa tuzasiz, raqib qidirasiz va maydon haqini ikki jamoa boʻlib boʻlasiz. | Создайте команду, найдите соперника и разделите стоимость поля на две команды. | Create a team, find an opponent, and split the pitch between the two sides. |
 | `chat.today` | Bugun | Сегодня | Today |
 | `chat.yesterday` | Kecha | Вчера | Yesterday |
 | `chat.newMessages` | Yangi xabarlar | Новые сообщения | New messages |

@@ -70,7 +70,9 @@ export function BookingsPage() {
         ) : bookings.length === 0 ? (
           <EmptyState
             icon={CalendarSearch}
-            title={when === 'past' ? t('bookings.emptyPastTitle') : t('bookings.emptyTitle')}
+            title={
+              when === 'past' ? t('bookings.emptyPastTitle') : t('bookings.emptyUpcomingTitle')
+            }
             description={when === 'past' ? t('bookings.emptyPastText') : t('bookings.emptyText')}
             actionLabel={t('bookings.findPitch')}
             onAction={() => navigate('/')}

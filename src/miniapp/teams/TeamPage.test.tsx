@@ -169,7 +169,7 @@ describe('Jamoam', () => {
   it('has an empty state that leads to creating a team', async () => {
     stub({ 'GET /api/teams/me': [] })
     const { router } = renderApp('/team')
-    expect(await screen.findByText('Sizda hali jamoa yoʻq')).toBeInTheDocument()
+    expect(await screen.findByText('Futbol jamoangizni tuzing!')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Jamoa yaratish' }))
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/team/new'))
   })
@@ -314,8 +314,8 @@ describe('Jamoam', () => {
     stub({ 'GET /api/teams/me': [] })
     renderApp('/team')
 
-    expect(await screen.findByText('Sizda hali jamoa yoʻq')).toBeInTheDocument()
-    expect(screen.getByText(/maydon haqini ikki jamoa boʻlib boʻlasiz/)).toBeInTheDocument()
+    expect(await screen.findByText('Futbol jamoangizni tuzing!')).toBeInTheDocument()
+    expect(screen.getByText(/raqib toping va maydonda kuch sinashing/)).toBeInTheDocument()
   })
 
   it('shows a skeleton while loading', () => {

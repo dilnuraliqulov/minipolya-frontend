@@ -74,7 +74,7 @@ export function TeamPage() {
         <EmptyState
           icon={Users}
           title={t('team.emptyTitle')}
-          description={`${t('team.emptyText')} ${t('team.emptyHow')}`}
+          description={t('team.emptyText')}
           actionLabel={t('team.create')}
           onAction={() => navigate('/team/new')}
         />

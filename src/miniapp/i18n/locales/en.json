@@ -458,10 +458,11 @@
     "past": "Past",
     "listLabel": "Bookings",
     "emptyTitle": "No bookings yet",
-    "emptyText": "Pick a pitch and make your first booking.",
+    "emptyUpcomingTitle": "Plan your first game!",
+    "emptyText": "Pick a pitch, set a time and start playing.",
     "emptyPastTitle": "No past bookings",
     "emptyPastText": "Bookings you have played will show here.",
-    "findPitch": "Find a pitch",
+    "findPitch": "Pick a pitch",
     "more": "Show more",
     "workingNight": "({{weekday}} night)"
   },
@@ -542,8 +543,8 @@
     "openGame": "Open game"
   },
   "team": {
-    "emptyTitle": "You have no team yet",
-    "emptyText": "Create a team and play against other teams.",
+    "emptyTitle": "Build your football team!",
+    "emptyText": "Bring your friends together, find an opponent and test yourselves on the pitch.",
     "create": "Create a team",
     "newTeam": "New team",
     "pick": "Team",
@@ -663,7 +664,6 @@
     "leaveText": "You will leave {{name}}. To come back, ask the captain for a link.",
     "leaveConfirm": "Leave",
     "left": "You left the team",
-    "emptyHow": "Create a team, find an opponent, and split the pitch between the two sides.",
     "pitchShare": "Pitch share (half)",
     "holdExplain": "Until an opponent is found, the money is blocked on your card. It is charged when an opponent joins and returned in full if none is found."
   },
