@@ -1,4 +1,4 @@
-# MiniPolya frontend: npm builds both apps, Caddy serves the result.
+:wq# MiniPolya frontend: npm builds both apps, Caddy serves the result.
 #
 # The two apps are one Vite build (index.html → Mini App, admin.html → admin panel), so one
 # image carries both. Built by the backend repository's deploy/docker-compose.yml with this
