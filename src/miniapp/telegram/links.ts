@@ -27,6 +27,18 @@ export function buildInviteLink(param: string): string {
 }
 
 /**
+ * A team's invite link: `https://t.me/<bot>/<app>?startapp=team_<code>`. Null when the bot
+ * or app name is not configured (or the code cannot be a start parameter).
+ */
+export function teamInviteLink(code: string): string | null {
+  try {
+    return buildInviteLink(`team_${code}`)
+  } catch {
+    return null
+  }
+}
+
+/**
  * Opens an outside web page (a map, a support page): Telegram's in-app
  * browser inside Telegram, a new tab in a plain browser.
  */
@@ -41,6 +53,16 @@ export function openTelegramLink(url: string): void {
   const webApp = getTelegramWebApp()
   if (webApp) webApp.openTelegramLink(url)
   else window.open(url, '_blank', 'noopener')
+}
+
+/**
+ * `https://t.me/<bot>?start=share_phone`: the bot answers with its "📱 Raqamni ulashish"
+ * keyboard — the fallback when the Mini App cannot ask Telegram for the contact itself.
+ * Null when VITE_TELEGRAM_BOT_USERNAME is not set.
+ */
+export function sharePhoneBotLink(): string | null {
+  const bot = import.meta.env.VITE_TELEGRAM_BOT_USERNAME?.replace(/^@/, '').trim()
+  return bot ? `https://t.me/${bot}?start=share_phone` : null
 }
 
 /** The public support account from VITE_TELEGRAM_SUPPORT_USERNAME (no @), or null. */

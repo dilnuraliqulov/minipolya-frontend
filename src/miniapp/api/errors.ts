@@ -20,7 +20,8 @@ export type ErrorMessageKey =
   | 'errors.notFound'
   | 'errors.invalid'
   | 'errors.conflict'
-  | 'errors.phoneTaken'
+  | 'errors.phoneInUse'
+  | 'errors.phoneRequired'
   | 'errors.tooMany'
   | 'errors.alreadyReviewed'
   | 'errors.reviewNotPlayed'
@@ -137,12 +138,18 @@ export function isDeclineKey(key: ErrorMessageKey | null | undefined): boolean {
   )
 }
 
+/** 409 `PHONE_REQUIRED`: the action needs a verified phone — run the phone flow, not "slot taken". */
+export function isPhoneRequired(error: unknown): boolean {
+  return isApiError(error) && error.code === API_CODES.phoneRequired
+}
+
 export function errorMessageKey(error: unknown): ErrorMessageKey {
   if (!isApiError(error)) return 'errors.unknown'
   if (isAccountBlocked(error)) return 'errors.blocked'
   if (error.code === API_CODES.tokenRevoked) return 'errors.session'
   if (error.code === API_CODES.tooManyAttempts) return 'errors.tooMany'
-  if (error.code === API_CODES.phoneTaken) return 'errors.phoneTaken'
+  if (error.code === API_CODES.phoneInUse) return 'errors.phoneInUse'
+  if (error.code === API_CODES.phoneRequired) return 'errors.phoneRequired'
   if (error.code === API_CODES.ownStadium) return 'errors.ownStadium'
   // 202: paid, the rest still being settled by the backend.
   if (error.code === API_CODES.paymentPending) return 'errors.paymentPending'

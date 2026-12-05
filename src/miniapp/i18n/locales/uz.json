@@ -103,7 +103,6 @@
     "notFound": "Maʼlumot topilmadi.",
     "invalid": "Maʼlumotlar notoʻgʻri. Tekshirib, qayta urinib koʻring.",
     "conflict": "Maʼlumotlar oʻzgargan. Sahifani yangilab, qayta urinib koʻring.",
-    "phoneTaken": "Bu raqam boshqa hisobga bogʻlangan. Boshqa raqam kiriting.",
     "tooMany": "Juda koʻp urinish. Birozdan soʻng qayta urinib koʻring.",
     "unknown": "Nimadir xato ketdi. Qayta urinib koʻring.",
     "alreadyReviewed": "Siz bu maydonni allaqachon baholagansiz.",
@@ -154,7 +153,9 @@
     "descriptionLength": "Qoʻshimcha maʼlumot koʻpi bilan 500 belgi boʻlishi mumkin.",
     "landmarkLength": "Moʻljal koʻpi bilan 150 belgi boʻlishi mumkin.",
     "locationRequired": "Maydon joyini xaritada belgilang.",
-    "ownStadium": "Bu sizning maydoningiz. Uni band qilish uchun ega rejimida qoʻlda bron qoʻshing."
+    "ownStadium": "Bu sizning maydoningiz. Uni band qilish uchun ega rejimida qoʻlda bron qoʻshing.",
+    "phoneInUse": "Bu raqam boshqa hisobga ulangan.",
+    "phoneRequired": "Davom etish uchun telefon raqamingizni ulashing."
   },
   "languages": {
     "uz": "Oʻzbekcha",
@@ -178,12 +179,7 @@
     "firstName": "Ism",
     "lastName": "Familiya",
     "phone": "Telefon raqam",
-    "phoneHint": "Format: +998 XX XXX XX XX",
     "firstNameRequired": "Ismni kiriting",
-    "lastNameRequired": "Familiyani kiriting",
-    "phoneRequired": "Telefon raqamni kiriting",
-    "phoneInvalid": "Raqam +998 XX XXX XX XX formatida boʻlishi kerak",
-    "notFromTelegram": "Ism, familiya va telefon Telegramʼdan avtomatik olinmaydi — faqat siz kiritgan maʼlumotlar saqlanadi.",
     "save": "Saqlash",
     "saved": "Saqlandi",
     "setupTitle": "Profilingizni toʻldiring",
@@ -199,7 +195,10 @@
       "noneText": "Uni MiniPolyaʼga qoʻshing va bronlarni onlayn qabul qiling",
       "reviewText": "Koʻrib chiqilmoqda. Tez orada siz bilan bogʻlanamiz.",
       "enter": "Ega rejimiga oʻtish"
-    }
+    },
+    "firstNameSheet": "Ismingiz",
+    "lastNameOptional": "Familiya (ixtiyoriy)",
+    "nameNote": "Ism Telegramʼdan olinadi — xohlasangiz, oʻzgartiring. Familiya ixtiyoriy: boʻsh qolsa, faqat ismingiz koʻrinadi."
   },
   "stadiums": {
     "search": "Maydon yoki manzil",
@@ -577,7 +576,7 @@
     "leader": "Sardor",
     "member": "Aʼzo",
     "anonymous": "Oʻyinchi",
-    "invite": "Taklif havolasini ulashish",
+    "invite": "Doʻstlarni taklif qilish",
     "memberActions": "{{name}} — amallar",
     "remove": "Jamoadan chiqarish",
     "removeTitle": "{{name}}ni jamoadan chiqarasizmi?",
@@ -603,16 +602,24 @@
     "created": "Jamoa yaratildi",
     "notFoundTitle": "Jamoa topilmadi",
     "inviteSheet": {
-      "title": "Taklif havolasi",
-      "text": "Havolani doʻstlaringizga yuboring — ular bosib jamoaga qoʻshiladi.",
-      "copy": "Havoladan nusxa olish",
-      "copied": "Havola nusxalandi",
+      "title": "Doʻstlarni taklif qilish",
+      "text": "Havolani yuboring — doʻstlaringiz bir bosishda jamoaga qoʻshiladi.",
+      "copy": "Havolani nusxalash",
+      "copied": "Nusxalandi",
       "copyFailed": "Nusxa olib boʻlmadi. Havolani bosib turib nusxalang.",
       "share": "Telegramda ulashish",
-      "shareText": "«{{team}}» jamoasiga qoʻshiling",
-      "renew": "Yangi havola yaratish",
+      "shareText": "⚽ «{{team}}» jamoasiga qoʻshiling! MiniPolyaʼda birga oʻynaymiz.",
+      "renew": "Havolani yangilash",
       "renewed": "Yangi havola tayyor. Eskisi endi ishlamaydi.",
-      "notConfigured": "Taklif havolasi hali sozlanmagan."
+      "notConfigured": "Taklif havolasi hali sozlanmagan.",
+      "showQr": "QR kodni koʻrsatish",
+      "qrLabel": "«{{team}}» jamoasiga taklif QR kodi",
+      "qrHint": "Doʻstingiz telefon kamerasi bilan skanerlasin.",
+      "renewTitle": "Havolani yangilaysizmi?",
+      "renewText": "Eski havola ishlamay qoladi — uni olganlar u orqali qoʻshila olmaydi.",
+      "renewConfirm": "Ha, yangilash",
+      "renewCancel": "Bekor qilish",
+      "membersCanInvite": "Aʼzolar ham taklif qila oladi"
     },
     "join": {
       "title": "Jamoaga qoʻshilish",
@@ -620,15 +627,19 @@
       "leader": "Sardor: {{name}}",
       "members": "{{count}} aʼzo",
       "join": "Jamoaga qoʻshilish",
-      "later": "Keyinroq",
-      "joinedTitle": "Siz jamoaga qoʻshildingiz",
-      "joinedText": "Endi «{{team}}» oʻyinlari va chatini koʻrasiz.",
-      "memberTitle": "Siz allaqachon shu jamoadasiz",
+      "joinedTitle": "Siz «{{team}}» jamoasidasiz",
+      "joinedText": "Jamoa oʻyinlari va chati endi sizga ochiq.",
+      "memberTitle": "Siz allaqachon bu jamoadasiz",
       "memberText": "«{{team}}» jamoasining aʼzosisiz.",
-      "toTeam": "Jamoamga oʻtish",
-      "invalidTitle": "Havola yaroqsiz",
-      "invalidText": "Taklif havolasi eskirgan yoki notoʻgʻri. Sardordan yangi havola soʻrang.",
-      "home": "Bosh sahifaga"
+      "toTeam": "Jamoani ochish",
+      "invalidTitle": "Bu havola endi ishlamaydi",
+      "invalidText": "Jamoa sardoridan yangisini soʻrang.",
+      "home": "Bosh sahifa",
+      "cancel": "Bekor qilish",
+      "tooManyTitle": "Juda koʻp urinish",
+      "tooManyText": "Bir daqiqadan soʻng qayta urinib koʻring.",
+      "offlineTitle": "Internet aloqasi yoʻq",
+      "offlineText": "Aloqani tekshirib, qayta urinib koʻring."
     },
     "level": {
       "title": "Jamoa darajasi",
@@ -1281,17 +1292,9 @@
       "stadium_rejected": "Maydoningiz rad etildi",
       "owner_application_status": "Arizangiz koʻrib chiqildi",
       "promotion_new": "Yangi aksiya",
-      "other": "Yangi xabar"
+      "other": "Yangi xabar",
+      "team_member_joined": "Jamoangizga yangi aʼzo qoʻshildi"
     }
-  },
-  "phonePage": {
-    "current": "Hozirgi raqam: {{phone}}",
-    "shareTitle": "Telegram orqali ulashing",
-    "shareText": "Raqamingiz Telegram hisobingizdan olinadi — kiritish shart emas.",
-    "share": "Raqamni ulashish",
-    "or": "yoki qoʻlda kiriting",
-    "shared": "Raqam saqlandi",
-    "notReceived": "Raqam hali kelmadi. Qoʻlda kiriting yoki birozdan soʻng qayta urinib koʻring."
   },
   "help": {
     "title": "Yordam",

@@ -9,7 +9,6 @@ import { Button, EmptyState, ErrorState, SearchField, SkeletonList, useToast } f
 import { TabScreen } from '../layout/TabScreen'
 import { NotificationBell } from '../notifications/NotificationBell'
 import { useDebouncedValue } from '../lib/useDebouncedValue'
-import { PhoneBanner } from '../profile/PhoneBanner'
 import { useMe } from '../profile/queries'
 import { useSplashDone } from '../splash'
 import { useFullscreen } from '../telegram'

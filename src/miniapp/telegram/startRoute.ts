@@ -16,3 +16,23 @@ export function startRoute(param: string | null): string | null {
   const page = param?.match(BY_ID)
   return page ? `${PAGES[page[1] as keyof typeof PAGES]}/${page[2]}` : null
 }
+
+/** sessionStorage lives as long as this Telegram launch, so a reload does not count again. */
+const USED_KEY = 'minipolya-start-param-used'
+
+/**
+ * The route for this launch's start parameter, **once**: a reload inside the same launch, or
+ * coming back to the home screen, never shows the join screen again. A new launch (a new
+ * tap on a link) starts a fresh session and is routed again. Storage blocked: route anyway.
+ */
+export function consumeStartRoute(param: string | null): string | null {
+  const route = startRoute(param)
+  if (!route) return null
+  try {
+    if (sessionStorage.getItem(USED_KEY) === param) return null
+    sessionStorage.setItem(USED_KEY, param!)
+  } catch {
+    // Private mode or blocked storage: the worst case is the join screen once more.
+  }
+  return route
+}

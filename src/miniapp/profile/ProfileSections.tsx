@@ -18,7 +18,6 @@ import { isLanguage } from '../i18n'
 import { useUnreadCount } from '../notifications/queries'
 import { useThemePreference } from '../theme'
 import { LANGUAGE_LABEL_KEYS, THEME_LABEL_KEYS } from './labels'
-import { formatPhone } from './phone'
 import { LanguageSheet, ThemeSheet } from './SettingsSheets'
 
 /** The design's small caps section label above a group of rows (HISOB, ILOVA, MAYDON). */
@@ -54,7 +53,7 @@ export function AccountSection({ user }: { user: User }) {
       <ListRow
         icon={Phone}
         label={t('profile.phone')}
-        value={user.phone ? formatPhone(user.phone) : t('profile.phoneNotSet')}
+        value={user.maskedPhone ?? t('profile.phoneNotSet')}
         onClick={() => navigate('/profile/phone')}
       />
       <ListRow
