@@ -91,7 +91,7 @@ describe('Bosh sahifa — the stadium list', () => {
     expect(api.queries(LIST)).toEqual([{ page: '0', size: '20', date: tashkentToday() }])
   })
 
-  it('renders search, date strip, why-us carousel, count header and compact cards', async () => {
+  it('renders search, date strip, count header and compact cards — no why-us carousel', async () => {
     stubApi({ [LIST]: page([makeStadium()], { totalElements: 12 }) })
     renderApp('/')
     await screen.findByRole('article', { name: 'Bunyodkor Arena' })
@@ -102,7 +102,7 @@ describe('Bosh sahifa — the stadium list', () => {
     const strip = screen.getByRole('radiogroup', { name: 'Sana' })
     expect(within(strip).getByRole('radio', { name: /Bugun/ })).toBeChecked()
     expect(within(strip).getByRole('radio', { name: /Ertaga/ })).not.toBeChecked()
-    expect(screen.getByText(BANNER)).toBeInTheDocument()
+    expect(screen.queryByText(BANNER)).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Maydonlar · 12' })).toBeInTheDocument()
     // The format chips live in the Filters sheet now.
     expect(screen.queryByRole('button', { name: '7×7' })).not.toBeInTheDocument()
@@ -115,20 +115,6 @@ describe('Bosh sahifa — the stadium list', () => {
     expect(title).not.toHaveTextContent('·')
     await screen.findByRole('article', { name: 'Bunyodkor Arena' })
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Maydonlar · 12')
-  })
-
-  it('banner dismissal is remembered', async () => {
-    stubApi({ [LIST]: page([makeStadium()]) })
-    const first = renderApp('/')
-    await screen.findByRole('article')
-    fireEvent.click(screen.getByRole('button', { name: 'Yopish' }))
-    expect(screen.queryByText(BANNER)).not.toBeInTheDocument()
-    expect(localStorage.getItem('minipolya-miniapp-why-us-hidden')).toBe('1')
-    first.unmount()
-
-    renderApp('/')
-    await screen.findByRole('article')
-    expect(screen.queryByText(BANNER)).not.toBeInTheDocument()
   })
 
   it('opening a card carries the chosen date', async () => {

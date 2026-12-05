@@ -13,10 +13,8 @@ import { PhoneBanner } from '../profile/PhoneBanner'
 import { useMe } from '../profile/queries'
 import { useSplashDone } from '../splash'
 import { FiltersSheet } from './FiltersSheet'
-import { isWhyUsHidden, rememberWhyUsHidden } from './bannerPreference'
 import { DatePickerSheet } from './DatePickerSheet'
 import { dayLabel } from './dates'
-import { WhyUsCarousel } from './WhyUsCarousel'
 import { ChallengeCarousel } from './ChallengeCarousel'
 import { STADIUM_LISTS_KEY, useToggleFavorite } from './queries'
 import { DateStrip } from './SlotPicker'
@@ -26,7 +24,7 @@ import { tashkentToday } from '../../shared/format'
 /** A week of days on the strip; anything further is picked from "Boshqa sana". */
 const STRIP_DAYS = 7
 
-/** Bosh sahifa (the Maydonlar tab): one search row (field, filter, bell), why-us, teams
+/** Bosh sahifa (the Maydonlar tab): one search row (field, filter, bell), teams
  * looking for an opponent, the date strip ending in "Boshqa sana", the stadium list.
  * The chosen day drives `freeSlotsCount` on the list and travels on to the stadium
  * page (`?date=`). */
@@ -42,7 +40,6 @@ export function StadiumsPage() {
   const [today] = useState(() => tashkentToday())
   const [date, setDate] = useState(today)
   const [dateOpen, setDateOpen] = useState(false)
-  const [whyUsHidden, setWhyUsHidden] = useState(isWhyUsHidden)
   const q = useDebouncedValue(search)
   const active = { ...filters, q }
 
@@ -94,15 +91,6 @@ export function StadiumsPage() {
         />
         <NotificationBell />
       </div>
-
-      {!whyUsHidden && (
-        <WhyUsCarousel
-          onDismiss={() => {
-            rememberWhyUsHidden()
-            setWhyUsHidden(true)
-          }}
-        />
-      )}
 
       <ChallengeCarousel />
 
