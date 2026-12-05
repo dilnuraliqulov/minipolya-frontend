@@ -68,7 +68,11 @@ export function FormatField({ value, onChange }: { value: string; onChange: (v: 
       label={t('owner.field.format')}
       value={value}
       onChange={onChange}
-      options={FORMATS.map((f) => ({ value: f, label: formatLabel(f) }))}
+      // 9x9 is no longer offered; a pitch saved as 9x9 keeps it.
+      options={(value === '9x9' ? ['5x5', '6x6', '7x7', '9x9', '11x11'] : FORMATS).map((f) => ({
+        value: f,
+        label: formatLabel(f),
+      }))}
     />
   )
 }

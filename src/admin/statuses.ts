@@ -116,7 +116,7 @@ export const SURFACE_TYPES: Record<string, string> = {
   hybrid: 'Gibrid',
 }
 
-export const STADIUM_FORMATS = ['5x5', '7x7', '9x9', '11x11']
+export const STADIUM_FORMATS = ['5x5', '6x6', '7x7', '9x9', '11x11']
 
 export const ROLE_LABELS = { player: 'Oʻyinchi', owner: 'Maydon egasi', admin: 'Admin' }
 

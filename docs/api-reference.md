@@ -232,7 +232,7 @@ Source: `exception/GlobalExceptionHandler.java`.
 | `booking.source` | `app`, `manual`, `game` |
 | `stadium.status` | `pending`, `approved`, `rejected`, `blocked` — `rejected` = turned down at review (only from `pending`, changeset 038); `blocked` = taken off by an admin. Players only ever see `approved` |
 | `stadium.district` | `Bektemir`, `Chilonzor`, `Mirobod`, `Mirzo Ulugʻbek` (U+02BB, not an apostrophe), `Olmazor`, `Sergeli`, `Shayxontohur`, `Uchtepa`, `Yakkasaroy`, `Yangihayot`, `Yashnobod`, `Yunusobod` — exact strings (`util/Districts`), optional |
-| `stadium.format` | `5x5`, `7x7`, `9x9`, `11x11` |
+| `stadium.format` | `5x5`, `6x6`, `7x7`, `11x11` (a pitch saved before changeset 058 may still be `9x9`) |
 | `stadium.surfaceType` | `natural`, `artificial`, `hybrid` |
 | `game.type` | `casual`, `open`, `team_vs_team` |
 | `game.status` | `open`, `confirmed`, `completed`, `cancelled_slot_taken`, `cancelled_by_creator`, `cancelled_not_filled` |
@@ -542,7 +542,7 @@ Approved, active stadiums only.
 | Query | Type | Required | Notes |
 |---|---|---|---|
 | `q` | string | no | free text search |
-| `format` | string | no | `5x5` \| `7x7` \| `9x9` \| `11x11` |
+| `format` | string | no | `5x5` \| `6x6` \| `7x7` \| `11x11` |
 | `maxPrice` | number (tiyin) | no | upper bound on the **player** `pricePerHour` players see (converted to the largest fitting owner price) |
 | `district` | string | no | one of the twelve districts exactly as in §1.9; blank = none |
 | `date` | `YYYY-MM-DD` | no | Tashkent; default today. The day `freeSlotsCount` counts; outside the booking window it is 0 |
@@ -639,7 +639,7 @@ name, address, district, phone, description, landmark, location, price, hours
 | `latitude`, `longitude` | number | **yes** | inside Uzbekistan: lat 37.1–45.6, lon 55.9–73.2 → `"latitude and longitude are required"`, `"Location must be inside Uzbekistan"` |
 | `phone` | string | **yes** | exactly `+998XXXXXXXXX`, no spaces → `"phone is required"`, `"phone must be in the format +998XXXXXXXXX"` |
 | `description` | string | no | "Qoʻshimcha maʼlumot", ≤ 500 → `"description must be at most 500 characters"` |
-| `format` | string | yes | `5x5\|7x7\|9x9\|11x11` |
+| `format` | string | yes | `5x5\|6x6\|7x7\|11x11`; on `PUT` a pitch already saved as `9x9` may keep it |
 | `surfaceType` | string | yes | `natural\|artificial\|hybrid` |
 | `openTime`, `closeTime` | time | one of the two forms | `"08:00"`, the **same hours every day**. Both on the hour → `"openTime and closeTime must be on the hour"`; on create `"openTime is required"` / `"closeTime is required"`; on update both together → `"Send both openTime and closeTime"`, and sending neither leaves the schedule alone |
 | `hours` | `{ days: DayHours[] }` | one of the two forms | the **whole week**, instead of the pair above. Sending both → `"Send either hours or openTime and closeTime, not both"` |
@@ -2093,7 +2093,7 @@ user need not be an owner yet.
 
 | Endpoint | Notes |
 |---|---|
-| `GET /api/admin/stadiums` · paged | **every status**, newest first. Query `status` (`pending` \| `approved` \| `rejected` \| `blocked`), `search` (name or address), `district` (§1.9), `format` (`5x5` \| `7x7` \| `9x9` \| `11x11`), `ownerId` (UUID — an owner's stadiums) |
+| `GET /api/admin/stadiums` · paged | **every status**, newest first. Query `status` (`pending` \| `approved` \| `rejected` \| `blocked`), `search` (name or address), `district` (§1.9), `format` (`5x5` | `6x6` | `7x7` | `9x9` | `11x11`\| `7x7` \| `9x9` \| `11x11`), `ownerId` (UUID — an owner's stadiums) |
 | `GET /api/admin/stadiums/{id}` | `AdminStadiumDetailResponse`, **any status** |
 | `PUT /api/admin/stadiums/{id}/status` | body below; response `AdminStadiumResponse`, `message: "Stadium status updated"` |
 | `PUT /api/admin/stadiums/{id}/booking-terms` | since `010da76`: body below; response `AdminStadiumDetailResponse`, `message: "Booking terms updated"` |

@@ -277,6 +277,11 @@ describe('Maydon qoʻshish — the wizard', () => {
     renderApp('/owner/new', { session: readySession(owner) })
     await begin()
     expect(screen.queryByRole('radio', { name: 'Gibrid gazon' })).toBeNull()
+    expect(
+      screen.getByRole('radiogroup', { name: 'Format' }).querySelectorAll('[role="radio"]'),
+    ).toHaveLength(4)
+    expect(screen.getByRole('radio', { name: '6×6' })).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: '9×9' })).toBeNull()
     fireEvent.click(screen.getByRole('radio', { name: 'Usti yopiq' }))
     await fillToReview()
     expect(screen.getByText('Usti yopiq')).toBeInTheDocument()
