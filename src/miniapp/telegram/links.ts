@@ -20,6 +20,18 @@ export function buildInviteLink(param: string): string {
 }
 
 /**
+ * A team's invite link: `https://t.me/<bot>/<app>?startapp=team_<code>`. Null when the bot
+ * or app name is not configured (or the code cannot be a start parameter).
+ */
+export function teamInviteLink(code: string): string | null {
+  try {
+    return buildInviteLink(`team_${code}`)
+  } catch {
+    return null
+  }
+}
+
+/**
  * Opens an outside web page (a map, a support page): Telegram's in-app
  * browser inside Telegram, a new tab in a plain browser.
  */

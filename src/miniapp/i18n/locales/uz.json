@@ -508,7 +508,7 @@
     "leader": "Sardor",
     "member": "Aʼzo",
     "anonymous": "Oʻyinchi",
-    "invite": "Taklif havolasini ulashish",
+    "invite": "Doʻstlarni taklif qilish",
     "memberActions": "{{name}} — amallar",
     "remove": "Jamoadan chiqarish",
     "removeTitle": "{{name}}ni jamoadan chiqarasizmi?",
@@ -534,16 +534,24 @@
     "created": "Jamoa yaratildi",
     "notFoundTitle": "Jamoa topilmadi",
     "inviteSheet": {
-      "title": "Taklif havolasi",
-      "text": "Havolani doʻstlaringizga yuboring — ular bosib jamoaga qoʻshiladi.",
-      "copy": "Havoladan nusxa olish",
-      "copied": "Havola nusxalandi",
+      "title": "Doʻstlarni taklif qilish",
+      "text": "Havolani yuboring — doʻstlaringiz bir bosishda jamoaga qoʻshiladi.",
+      "copy": "Havolani nusxalash",
+      "copied": "Nusxalandi",
       "copyFailed": "Nusxa olib boʻlmadi. Havolani bosib turib nusxalang.",
       "share": "Telegramda ulashish",
-      "shareText": "«{{team}}» jamoasiga qoʻshiling",
-      "renew": "Yangi havola yaratish",
+      "shareText": "⚽ «{{team}}» jamoasiga qoʻshiling! MiniPolyaʼda birga oʻynaymiz.",
+      "renew": "Havolani yangilash",
       "renewed": "Yangi havola tayyor. Eskisi endi ishlamaydi.",
-      "notConfigured": "Taklif havolasi hali sozlanmagan."
+      "notConfigured": "Taklif havolasi hali sozlanmagan.",
+      "showQr": "QR kodni koʻrsatish",
+      "qrLabel": "«{{team}}» jamoasiga taklif QR kodi",
+      "qrHint": "Doʻstingiz telefon kamerasi bilan skanerlasin.",
+      "renewTitle": "Havolani yangilaysizmi?",
+      "renewText": "Eski havola ishlamay qoladi — uni olganlar u orqali qoʻshila olmaydi.",
+      "renewConfirm": "Ha, yangilash",
+      "renewCancel": "Bekor qilish",
+      "membersCanInvite": "Aʼzolar ham taklif qila oladi"
     },
     "join": {
       "title": "Jamoaga qoʻshilish",
@@ -551,15 +559,19 @@
       "leader": "Sardor: {{name}}",
       "members": "{{count}} aʼzo",
       "join": "Jamoaga qoʻshilish",
-      "later": "Keyinroq",
-      "joinedTitle": "Siz jamoaga qoʻshildingiz",
-      "joinedText": "Endi «{{team}}» oʻyinlari va chatini koʻrasiz.",
-      "memberTitle": "Siz allaqachon shu jamoadasiz",
+      "joinedTitle": "Siz «{{team}}» jamoasidasiz",
+      "joinedText": "Jamoa oʻyinlari va chati endi sizga ochiq.",
+      "memberTitle": "Siz allaqachon bu jamoadasiz",
       "memberText": "«{{team}}» jamoasining aʼzosisiz.",
-      "toTeam": "Jamoamga oʻtish",
-      "invalidTitle": "Havola yaroqsiz",
-      "invalidText": "Taklif havolasi eskirgan yoki notoʻgʻri. Sardordan yangi havola soʻrang.",
-      "home": "Bosh sahifaga"
+      "toTeam": "Jamoani ochish",
+      "invalidTitle": "Bu havola endi ishlamaydi",
+      "invalidText": "Jamoa sardoridan yangisini soʻrang.",
+      "home": "Bosh sahifa",
+      "cancel": "Bekor qilish",
+      "tooManyTitle": "Juda koʻp urinish",
+      "tooManyText": "Bir daqiqadan soʻng qayta urinib koʻring.",
+      "offlineTitle": "Internet aloqasi yoʻq",
+      "offlineText": "Aloqani tekshirib, qayta urinib koʻring."
     },
     "level": {
       "title": "Jamoa darajasi",
@@ -601,10 +613,6 @@
       "opponent": "Raqib: {{name}}",
       "waiting": "Raqib kutilmoqda",
       "open": "Oʻyinga oʻtish"
-    },
-    "inviteCard": {
-      "title": "Aʼzo taklif qilish",
-      "text": "Havolani yuboring — doʻstlaringiz bir bosishda qoʻshiladi."
     },
     "findOpponent": "Raqib qidirish",
     "leaderCreatesGames": "Oʻyinlarni faqat sardor yaratadi",
@@ -1160,7 +1168,8 @@
       "stadium_rejected": "Maydoningiz rad etildi",
       "owner_application_status": "Arizangiz koʻrib chiqildi",
       "promotion_new": "Yangi aksiya",
-      "other": "Yangi xabar"
+      "other": "Yangi xabar",
+      "team_member_joined": "Jamoangizga yangi aʼzo qoʻshildi"
     }
   },
   "help": {

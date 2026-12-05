@@ -36,6 +36,7 @@ const TYPE_KEYS = {
   stadium_rejected: 'notifications.types.stadium_rejected',
   owner_application_status: 'notifications.types.owner_application_status',
   promotion_new: 'notifications.types.promotion_new',
+  team_member_joined: 'notifications.types.team_member_joined',
 } as const
 
 function titleKey(type: string) {
@@ -55,6 +56,8 @@ function targetOf(item: AppNotification): string | null {
     case 'stadium':
       // Approved/rejected news is about the user's own stadium: its state is on Profil.
       return item.type.startsWith('stadium_') ? '/profile' : `/stadiums/${item.referenceId}`
+    case 'team':
+      return `/team?team=${item.referenceId}`
     default:
       return null
   }

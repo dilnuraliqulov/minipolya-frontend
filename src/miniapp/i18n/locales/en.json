@@ -508,7 +508,7 @@
     "leader": "Captain",
     "member": "Member",
     "anonymous": "Player",
-    "invite": "Share the invite link",
+    "invite": "Invite friends",
     "memberActions": "{{name}} — actions",
     "remove": "Remove from the team",
     "removeTitle": "Remove {{name}} from the team?",
@@ -534,16 +534,24 @@
     "created": "Team created",
     "notFoundTitle": "Team not found",
     "inviteSheet": {
-      "title": "Invite link",
-      "text": "Send the link to your friends — they join the team by opening it.",
+      "title": "Invite friends",
+      "text": "Send the link — your friends join the team in one tap.",
       "copy": "Copy link",
-      "copied": "Link copied",
+      "copied": "Copied",
       "copyFailed": "Could not copy. Press and hold the link to copy it.",
       "share": "Share in Telegram",
-      "shareText": "Join the “{{team}}” team",
-      "renew": "Create a new link",
-      "renewed": "New link ready. The old one no longer works.",
-      "notConfigured": "The invite link is not set up yet."
+      "shareText": "⚽ Join the team «{{team}}»! Let’s play together on MiniPolya.",
+      "renew": "Renew link",
+      "renewed": "The new link is ready. The old one no longer works.",
+      "notConfigured": "The invite link is not set up yet.",
+      "showQr": "Show QR code",
+      "qrLabel": "QR code inviting to the team «{{team}}»",
+      "qrHint": "Let your friend scan it with their phone camera.",
+      "renewTitle": "Renew the link?",
+      "renewText": "The old link will stop working — nobody can join with it any more.",
+      "renewConfirm": "Yes, renew",
+      "renewCancel": "Cancel",
+      "membersCanInvite": "Members can invite too"
     },
     "join": {
       "title": "Join a team",
@@ -551,15 +559,19 @@
       "leader": "Captain: {{name}}",
       "members": "{{count}} members",
       "join": "Join the team",
-      "later": "Later",
-      "joinedTitle": "You joined the team",
-      "joinedText": "You now see “{{team}}” games and chat.",
+      "joinedTitle": "You are in «{{team}}»",
+      "joinedText": "The team’s games and chat are now open to you.",
       "memberTitle": "You are already in this team",
       "memberText": "You are a member of “{{team}}”.",
-      "toTeam": "Go to my team",
-      "invalidTitle": "Invalid link",
-      "invalidText": "The invite link is out of date or wrong. Ask the captain for a new one.",
-      "home": "Go to home"
+      "toTeam": "Open the team",
+      "invalidTitle": "This link no longer works",
+      "invalidText": "Ask the team captain for a new one.",
+      "home": "Home",
+      "cancel": "Cancel",
+      "tooManyTitle": "Too many attempts",
+      "tooManyText": "Please try again in a minute.",
+      "offlineTitle": "No internet connection",
+      "offlineText": "Check your connection and try again."
     },
     "level": {
       "title": "Team level",
@@ -601,10 +613,6 @@
       "opponent": "Opponent: {{name}}",
       "waiting": "Waiting for an opponent",
       "open": "Open the game"
-    },
-    "inviteCard": {
-      "title": "Invite a member",
-      "text": "Send the link — your friends join in one tap."
     },
     "findOpponent": "Find an opponent",
     "leaderCreatesGames": "Only the captain creates games",
@@ -1160,7 +1168,8 @@
       "stadium_rejected": "Your pitch was rejected",
       "owner_application_status": "Your application was reviewed",
       "promotion_new": "New promotion",
-      "other": "New message"
+      "other": "New message",
+      "team_member_joined": "A new player joined your team"
     }
   },
   "help": {

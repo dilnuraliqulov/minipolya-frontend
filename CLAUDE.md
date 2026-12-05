@@ -529,6 +529,15 @@ main actions give light haptic feedback (`haptic.light()` / the `Button`
 URL's `?startapp=` and `?tgWebAppStartParam=` (the bot opens the app as
 `MINIAPP_URL?startapp=<payload>`); `buildInviteLink(param)` builds
 `https://t.me/<VITE_TELEGRAM_BOT_USERNAME>/<VITE_TELEGRAM_APP_NAME>?startapp=<param>`.
+**Team invites**: the link is `teamInviteLink(code)` →
+`https://t.me/<bot>/<app>?startapp=team_<code>`; `consumeStartRoute` (`telegram/startRoute.ts`)
+sends a launch with `team_<code>` to `/join/<code>` **once per launch** (sessionStorage), and
+the backend decides whether the code is good. The invite sheet (`teams/InviteSheet.tsx`):
+Telegram's share sheet (`t.me/share/url`), copy, a QR code (`components/QrCode` over
+`lib/qr.ts`, our own encoder checked module for module against python-qrcode — no QR
+library), and for the leader "Havolani yangilash" behind a confirm and the "members may
+share" switch. The join screen (`teams/JoinTeamPage.tsx`) branches on the error `code`
+(`INVITE_INVALID`, `ALREADY_MEMBER`, `TOO_MANY_ATTEMPTS`, offline). No phone is needed to join.
 Fullscreen is requested on android/ios 8.0+, and `disableVerticalSwipes` from
 7.7. `--tg-safe-*` is the device inset only; `--tg-content-top` is the height
 of Telegram's Close/⋯ row — pad headers with both.

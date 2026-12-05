@@ -78,6 +78,10 @@ export const ACTION_LABELS: Record<string, string> = {
   PROFILE_UPDATED: 'Profilini yangiladi',
   PHONE_SHARED_VIA_BOT: 'Telefon raqamini bot orqali yubordi',
   PHONE_SHARED_IN_MINIAPP: 'Telefon raqamini ilovada ulashdi',
+  TEAM_LEVEL_CHANGED: 'Jamoa darajasini oʻzgartirdi',
+  TEAM_INVITE_REGENERATED: 'Jamoa taklif havolasini yangiladi',
+  TEAM_INVITE_SHARING_CHANGED: 'Aʼzolarga havolani ulashishga ruxsatni oʻzgartirdi',
+  TEAM_JOINED_BY_INVITE: 'Havola orqali jamoaga qoʻshildi',
   // System
   BOOKING_CONFIRMED: 'Bron tasdiqlandi',
   BOOKING_EXPIRED: 'Bron muddati oʻtdi',
@@ -228,6 +232,10 @@ export const FIELD_LABELS: Record<string, FieldLabel> = {
   },
   phoneChanged: { label: 'Telefon oʻzgardi', kind: 'bool' },
   phoneReplaced: { label: 'Eski raqam almashtirildi', kind: 'bool' },
+  // Team invite links (the code itself is never logged).
+  oldLinkRevoked: { label: 'Eski havola bekor qilindi', kind: 'bool' },
+  membersCanInvite: { label: 'Aʼzolar taklif qila oladi', kind: 'bool' },
+  memberJoined: { label: 'Qoʻshilgan aʼzo', kind: 'text' },
   // OWNER_LEGAL_DETAILS_CHANGED: the legal-details snapshot.
   legalType: { label: 'Yuridik shakl', kind: 'enum', values: LEGAL_TYPE_LABELS },
   tin: { label: 'STIR / JShShIR', kind: 'text' },

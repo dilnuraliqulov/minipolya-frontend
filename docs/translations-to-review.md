@@ -1148,3 +1148,44 @@ longer true), `profile.lastNameRequired`.
 | `profile.firstNameSheet` | Ismingiz | Ваше имя | Your first name |
 | `profile.lastNameOptional` | Familiya (ixtiyoriy) | Фамилия (необязательно) | Last name (optional) |
 | `profile.nameNote` | Ism Telegramʼdan olinadi — xohlasangiz, oʻzgartiring. Familiya ixtiyoriy: boʻsh qolsa, faqat ismingiz koʻrinadi. | Имя берётся из Telegram — при желании измените его. Фамилия необязательна: если её нет, видно только имя. | Your first name comes from Telegram — change it if you like. The last name is optional: without one, only your first name is shown. |
+
+## Team invite links (2026-12-05)
+
+The invite sheet (share, copy, QR, renew with a confirm, members may share), the join screen
+and its errors, and the leader's notification. Uzbek from the brief where it gave the text.
+Removed: `team.inviteCard.*`, `team.join.later`. The bot's own texts (`team.invite`,
+`team.invite_invalid`, `team.joined`, `button.join_team`) are in the backend's
+`bot_{uz,ru,en}.properties`.
+
+| Key | uz | ru (to review) | en (to review) |
+|---|---|---|---|
+| `team.invite` | Doʻstlarni taklif qilish | Пригласить друзей | Invite friends |
+| `team.inviteSheet.title` | Doʻstlarni taklif qilish | Пригласить друзей | Invite friends |
+| `team.inviteSheet.text` | Havolani yuboring — doʻstlaringiz bir bosishda jamoaga qoʻshiladi. | Отправьте ссылку — друзья вступят в команду одним нажатием. | Send the link — your friends join the team in one tap. |
+| `team.inviteSheet.share` | Telegramda ulashish | Поделиться в Telegram | Share in Telegram |
+| `team.inviteSheet.shareText` | ⚽ «{{team}}» jamoasiga qoʻshiling! MiniPolyaʼda birga oʻynaymiz. | ⚽ Вступай в команду «{{team}}»! Играем вместе в MiniPolya. | ⚽ Join the team «{{team}}»! Let’s play together on MiniPolya. |
+| `team.inviteSheet.copy` | Havolani nusxalash | Скопировать ссылку | Copy link |
+| `team.inviteSheet.copied` | Nusxalandi | Скопировано | Copied |
+| `team.inviteSheet.showQr` | QR kodni koʻrsatish | Показать QR-код | Show QR code |
+| `team.inviteSheet.qrLabel` | «{{team}}» jamoasiga taklif QR kodi | QR-код приглашения в команду «{{team}}» | QR code inviting to the team «{{team}}» |
+| `team.inviteSheet.qrHint` | Doʻstingiz telefon kamerasi bilan skanerlasin. | Пусть друг отсканирует его камерой телефона. | Let your friend scan it with their phone camera. |
+| `team.inviteSheet.renew` | Havolani yangilash | Обновить ссылку | Renew link |
+| `team.inviteSheet.renewTitle` | Havolani yangilaysizmi? | Обновить ссылку? | Renew the link? |
+| `team.inviteSheet.renewText` | Eski havola ishlamay qoladi — uni olganlar u orqali qoʻshila olmaydi. | Старая ссылка перестанет работать — по ней больше нельзя будет вступить. | The old link will stop working — nobody can join with it any more. |
+| `team.inviteSheet.renewConfirm` | Ha, yangilash | Да, обновить | Yes, renew |
+| `team.inviteSheet.renewCancel` | Bekor qilish | Отмена | Cancel |
+| `team.inviteSheet.renewed` | Yangi havola tayyor. Eskisi endi ishlamaydi. | Новая ссылка готова. Старая больше не работает. | The new link is ready. The old one no longer works. |
+| `team.inviteSheet.membersCanInvite` | Aʼzolar ham taklif qila oladi | Участники тоже могут приглашать | Members can invite too |
+| `team.join.cancel` | Bekor qilish | Отмена | Cancel |
+| `team.join.joinedTitle` | Siz «{{team}}» jamoasidasiz | Вы в команде «{{team}}» | You are in «{{team}}» |
+| `team.join.joinedText` | Jamoa oʻyinlari va chati endi sizga ochiq. | Теперь вам открыты игры и чат команды. | The team’s games and chat are now open to you. |
+| `team.join.memberTitle` | Siz allaqachon bu jamoadasiz | Вы уже в этой команде | You are already in this team |
+| `team.join.toTeam` | Jamoani ochish | Открыть команду | Open the team |
+| `team.join.invalidTitle` | Bu havola endi ishlamaydi | Эта ссылка больше не работает | This link no longer works |
+| `team.join.invalidText` | Jamoa sardoridan yangisini soʻrang. | Попросите у капитана команды новую. | Ask the team captain for a new one. |
+| `team.join.home` | Bosh sahifa | На главную | Home |
+| `team.join.tooManyTitle` | Juda koʻp urinish | Слишком много попыток | Too many attempts |
+| `team.join.tooManyText` | Bir daqiqadan soʻng qayta urinib koʻring. | Попробуйте ещё раз через минуту. | Please try again in a minute. |
+| `team.join.offlineTitle` | Internet aloqasi yoʻq | Нет подключения к интернету | No internet connection |
+| `team.join.offlineText` | Aloqani tekshirib, qayta urinib koʻring. | Проверьте подключение и попробуйте ещё раз. | Check your connection and try again. |
+| `notifications.types.team_member_joined` | Jamoangizga yangi aʼzo qoʻshildi | В вашу команду вступил новый игрок | A new player joined your team |

@@ -21,6 +21,10 @@ export const API_CODES = {
    * user has no phone Telegram verified. Nothing was written or charged.
    */
   phoneRequired: 'PHONE_REQUIRED',
+  /** 404 from a team invite look-up or join: no team has this code (never existed, or renewed). */
+  inviteInvalid: 'INVITE_INVALID',
+  /** 409 from a team invite join: the user is already in that team. */
+  alreadyMember: 'ALREADY_MEMBER',
   /** 403 from `POST /api/bookings`: the player owns this stadium (a manual booking instead). */
   ownStadium: 'OWN_STADIUM',
   // Adding a card (POST /api/cards, /resend, /confirm): 400s from CardBindingException.

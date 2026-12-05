@@ -59,6 +59,19 @@ describe('Bildirishnomalar', () => {
     expect(api.calls('PUT /api/notifications/n1/read')).toHaveLength(1)
   })
 
+  it('"a new member joined" opens that team', async () => {
+    stubApi({
+      'GET /api/notifications': page([
+        notification({ type: 'team_member_joined', referenceType: 'team', referenceId: 't1' }),
+      ]),
+      'PUT /api/notifications/n1/read': null,
+    })
+    const { router } = renderApp('/profile/notifications')
+    fireEvent.click(await screen.findByRole('button', { name: /Jamoangizga yangi aʼzo qoʻshildi/ }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/team'))
+    expect(router.state.location.search).toBe('?team=t1')
+  })
+
   it('marks all read from the header', async () => {
     const api = stubApi({
       'GET /api/notifications': page([notification()]),
