@@ -1,52 +1,78 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Copy, Send } from 'lucide-react'
+import { Copy, QrCode as QrIcon, RefreshCw, Send } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorMessage } from '../api/errors'
-import { getTeamInvite, inviteKey, renewTeamInvite } from '../api/teams'
-import { BottomSheet, Button, ErrorState, SkeletonList, useToast } from '../components'
-import { buildInviteLink, shareLink } from '../telegram'
-
-/** The link for a code, or null when the bot / app names are not configured. */
-function linkFor(code: string): string | null {
-  try {
-    return buildInviteLink(`team_${code}`)
-  } catch {
-    return null
-  }
-}
+import {
+  getTeamInvite,
+  inviteKey,
+  renewTeamInvite,
+  setMembersCanInvite,
+  teamKey,
+  type TeamDetail,
+} from '../api/teams'
+import {
+  BottomSheet,
+  Button,
+  ErrorState,
+  QrCode,
+  SkeletonList,
+  Switch,
+  useToast,
+} from '../components'
+import { openTelegramLink, teamInviteLink } from '../telegram'
 
 /**
- * "Taklif havolasi" (leader only, R32): the team's link with copy, share in
- * Telegram, and "Yangi havola yaratish" (the old link stops working).
+ * "Doʻstlarni taklif qilish": the team's link — share it in Telegram, copy it, or show its
+ * QR code in person. The leader also renews it (the old one stops working at once, after a
+ * confirm) and decides whether members may share it. A member sees the sheet only when the
+ * team allows it, without either control.
  */
 export function InviteSheet({
-  teamId,
-  teamName,
+  team,
+  isLeader,
   open,
   onClose,
 }: {
-  teamId: string
-  teamName: string
+  team: TeamDetail
+  isLeader: boolean
   open: boolean
   onClose: () => void
 }) {
   const { t } = useTranslation()
   const toast = useToast()
   const queryClient = useQueryClient()
+  const [showQr, setShowQr] = useState(false)
+  const [confirmRenew, setConfirmRenew] = useState(false)
   const invite = useQuery({
-    queryKey: inviteKey(teamId),
-    queryFn: () => getTeamInvite(teamId),
+    queryKey: inviteKey(team.id),
+    queryFn: () => getTeamInvite(team.id),
     enabled: open,
   })
   const renew = useMutation({
-    mutationFn: () => renewTeamInvite(teamId),
+    mutationFn: () => renewTeamInvite(team.id),
     onSuccess: (fresh) => {
-      queryClient.setQueryData(inviteKey(teamId), fresh)
+      queryClient.setQueryData(inviteKey(team.id), fresh)
+      setConfirmRenew(false)
       toast.show(t('team.inviteSheet.renewed'))
     },
     onError: (error) => toast.show(errorMessage(error), 'danger'),
   })
-  const link = invite.data ? linkFor(invite.data.code) : null
+  const sharing = useMutation({
+    mutationFn: (allowed: boolean) => setMembersCanInvite(team.id, allowed),
+    onSuccess: (detail) => queryClient.setQueryData(teamKey(team.id), detail),
+    onError: (error) => toast.show(errorMessage(error), 'danger'),
+  })
+  const link = invite.data ? teamInviteLink(invite.data.code) : null
+
+  const share = () => {
+    if (!link) return
+    const query = new URLSearchParams({
+      url: link,
+      text: t('team.inviteSheet.shareText', { team: team.name }),
+    })
+    openTelegramLink(`https://t.me/share/url?${query.toString()}`)
+  }
 
   const copy = async () => {
     if (!link) return
@@ -58,6 +84,36 @@ export function InviteSheet({
     }
   }
 
+  if (confirmRenew) {
+    return (
+      <BottomSheet
+        open={open}
+        title={t('team.inviteSheet.renewTitle')}
+        subtitle={t('team.inviteSheet.renewText')}
+        onClose={() => setConfirmRenew(false)}
+        actions={
+          <>
+            <Button
+              variant="danger"
+              haptic
+              loading={renew.isPending}
+              onClick={() => renew.mutate()}
+            >
+              {t('team.inviteSheet.renewConfirm')}
+            </Button>
+            <Button
+              variant="ghost"
+              disabled={renew.isPending}
+              onClick={() => setConfirmRenew(false)}
+            >
+              {t('team.inviteSheet.renewCancel')}
+            </Button>
+          </>
+        }
+      />
+    )
+  }
+
   return (
     <BottomSheet
       open={open}
@@ -67,16 +123,17 @@ export function InviteSheet({
       actions={
         link ? (
           <>
-            <Button
-              haptic
-              icon={Send}
-              onClick={() => shareLink(link, t('team.inviteSheet.shareText', { team: teamName }))}
-            >
+            <Button haptic icon={Send} onClick={share}>
               {t('team.inviteSheet.share')}
             </Button>
-            <Button variant="ghost" loading={renew.isPending} onClick={() => renew.mutate()}>
-              {t('team.inviteSheet.renew')}
+            <Button variant="secondary" icon={Copy} onClick={() => void copy()}>
+              {t('team.inviteSheet.copy')}
             </Button>
+            {isLeader && (
+              <Button variant="ghost" icon={RefreshCw} onClick={() => setConfirmRenew(true)}>
+                {t('team.inviteSheet.renew')}
+              </Button>
+            )}
           </>
         ) : undefined
       }
@@ -86,17 +143,38 @@ export function InviteSheet({
       ) : invite.isError ? (
         <ErrorState onRetry={() => void invite.refetch()} />
       ) : link ? (
-        <div className="flex h-12 items-center gap-2 rounded-xl border border-border bg-surface pr-1 pl-4">
-          <span className="min-w-0 flex-1 truncate text-base text-primary">{link}</span>
-          <button
-            type="button"
-            aria-label={t('team.inviteSheet.copy')}
-            onClick={() => void copy()}
-            className="flex size-11 shrink-0 items-center justify-center text-link"
-          >
-            <Copy size={20} aria-hidden />
-          </button>
-        </div>
+        <>
+          <p className="truncate rounded-xl border border-border bg-surface px-4 py-3 text-base text-primary">
+            {link}
+          </p>
+          {showQr ? (
+            <div className="flex flex-col items-center gap-2">
+              <QrCode
+                value={link}
+                size={208}
+                label={t('team.inviteSheet.qrLabel', { team: team.name })}
+              />
+              <p className="text-center text-sm text-secondary">{t('team.inviteSheet.qrHint')}</p>
+            </div>
+          ) : (
+            <Button variant="ghost" icon={QrIcon} onClick={() => setShowQr(true)}>
+              {t('team.inviteSheet.showQr')}
+            </Button>
+          )}
+          {isLeader && (
+            <div className="flex items-center gap-3 rounded-xl border border-border bg-background px-4 py-1">
+              <p className="min-w-0 flex-1 text-base text-primary">
+                {t('team.inviteSheet.membersCanInvite')}
+              </p>
+              <Switch
+                label={t('team.inviteSheet.membersCanInvite')}
+                checked={team.membersCanInvite === true}
+                disabled={sharing.isPending}
+                onChange={(allowed) => sharing.mutate(allowed)}
+              />
+            </div>
+          )}
+        </>
       ) : (
         <p className="text-sm text-secondary">{t('team.inviteSheet.notConfigured')}</p>
       )}

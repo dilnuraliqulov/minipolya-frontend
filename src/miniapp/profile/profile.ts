@@ -2,11 +2,12 @@ import type { OwnerStadium } from '../api/owner'
 import type { User } from '../api/users'
 
 /**
- * Complete = the user entered a first name, a last name and a phone
- * themselves. `name` does not count: the backend fills it from Telegram.
+ * Complete = there is a first name — from Telegram's first_name at sign-in, or typed
+ * by the user. The last name is optional. The phone is a separate gate
+ * (`usePhoneGate`), shared through Telegram rather than typed.
  */
 export function isProfileComplete(user: User): boolean {
-  return Boolean(user.firstName && user.lastName && user.phone)
+  return Boolean(user.firstName?.trim())
 }
 
 /** "Aziz Karimov" → "AK" (the avatar). */

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Ellipsis, Plus, Users } from 'lucide-react'
+import { Ellipsis, Plus, UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -32,12 +32,15 @@ import { ChallengeBoard } from './ChallengeBoard'
 import { InviteSheet } from './InviteSheet'
 import { useMyTeams, useTeam } from './queries'
 import { TeamAvatar } from './TeamAvatar'
-import { TeamInviteCard } from './TeamInviteCard'
 import { TeamLevelBadge } from './TeamLevelBadge'
 import { TeamLevelSheet } from './TeamLevelSheet'
 import { TeamNextGameCard } from './TeamNextGameCard'
 
 /** Jamoam: the player's teams, their next game, their members and the challenge board. */
+
+/** "Doʻstlarni taklif qilish" is a primary button while the team has fewer members than this. */
+const INVITE_PRIMARY_BELOW = 5
+
 export function TeamPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -128,6 +131,10 @@ function TeamContent({ team }: { team: TeamDetail }) {
   const { t } = useTranslation()
   const me = useLoginUser()
   const isLeader = team.leaderId === me.id
+  // Members share the link too when the leader allows it; only the leader renews it.
+  const canInvite = isLeader || team.membersCanInvite === true
+  // Inviting is the most useful thing a small team can do; past that it steps back.
+  const inviteIsPrimary = team.members.length < INVITE_PRIMARY_BELOW
   const [inviting, setInviting] = useState(false)
   const [levelling, setLevelling] = useState(false)
   const [acting, setActing] = useState<TeamMember | null>(null)
@@ -174,7 +181,16 @@ function TeamContent({ team }: { team: TeamDetail }) {
 
       {team.upcomingGame && <TeamNextGameCard game={team.upcomingGame} />}
 
-      {isLeader && <TeamInviteCard onOpen={() => setInviting(true)} />}
+      {canInvite && (
+        <Button
+          haptic
+          icon={UserPlus}
+          variant={inviteIsPrimary ? 'primary' : 'secondary'}
+          onClick={() => setInviting(true)}
+        >
+          {t('team.invite')}
+        </Button>
+      )}
 
       {isLeader ? (
         <ButtonLink to="/opponent">{t('team.findOpponent')}</ButtonLink>
@@ -230,10 +246,10 @@ function TeamContent({ team }: { team: TeamDetail }) {
         </Button>
       )}
 
-      {isLeader && (
+      {canInvite && (
         <InviteSheet
-          teamId={team.id}
-          teamName={team.name}
+          team={team}
+          isLeader={isLeader}
           open={inviting}
           onClose={() => setInviting(false)}
         />

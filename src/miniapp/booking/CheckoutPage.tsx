@@ -1,7 +1,7 @@
 import { mediaUrl } from '../../shared/api'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarX, CircleAlert, Clock, Info, Plus, SearchCheck, Store } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { tashkentToday } from '../../shared/format'
@@ -35,6 +35,8 @@ import { formatMoney } from '../format'
 import { useGoBack } from '../lib/useGoBack'
 import { useCountdown } from '../payment/useCountdown'
 import { usePayment } from '../payment/usePayment'
+import { usePhoneGate } from '../phone/usePhoneGate'
+import { useMe } from '../profile/queries'
 import { dayTitle, slotLabel, slotStartsAt, weekdayOf } from '../stadiums/dates'
 import { formatLabel } from '../stadiums/labels'
 import { availabilityKey, useStadium } from '../stadiums/queries'
@@ -215,6 +217,11 @@ function CheckoutForm({
   const [triedCardId, setTriedCardId] = useState<string | null>(null)
   const [choosing, setChoosing] = useState(false)
   const hold = useCountdown(held?.expiresAt)
+  // A booking needs a phone Telegram verified: without one the button shares it first
+  // and then pays — the same hour, option and card, nothing chosen again.
+  const me = useMe()
+  const phone = usePhoneGate()
+  const needsPhone = me.data?.phoneVerified === false
   const holdOver = (held !== null && hold.expired && !paying) || state.kind === 'holdExpired'
 
   useEffect(() => {
@@ -255,6 +262,21 @@ function CheckoutForm({
       { paymentType: 'booking' },
     )
   }
+
+  // The backend still said PHONE_REQUIRED (nothing was created or charged): run the
+  // phone flow again, once, and then the same payment.
+  const payRef = useRef(pay)
+  useEffect(() => {
+    payRef.current = pay
+  })
+  const phoneRequired = state.kind === 'failed' && state.errorKey === 'errors.phoneRequired'
+  const { reset } = payment
+  const { phoneRequired: restartPhone } = phone
+  useEffect(() => {
+    if (!phoneRequired) return
+    reset()
+    restartPhone(() => payRef.current())
+  }, [phoneRequired, reset, restartPhone])
 
   const backToSlots = () => {
     void queryClient.invalidateQueries({
@@ -362,10 +384,18 @@ function CheckoutForm({
         </>
       ) : paying ? (
         <Button loading>{t('checkout.paying')}</Button>
+      ) : needsPhone ? (
+        <>
+          <Notice tone="info">{t('phone.checkoutNote')}</Notice>
+          <PayNowLine amount={amount} />
+          <Button haptic disabled={!card || phone.busy} onClick={() => phone.share(pay)}>
+            {t('phone.shareAndContinue')}
+          </Button>
+        </>
       ) : (
         <>
           <PayNowLine amount={amount} />
-          <Button haptic disabled={!card} onClick={pay}>
+          <Button haptic disabled={!card || phone.busy} onClick={pay}>
             {t('checkout.pay', { amount: formatMoney(amount) })}
           </Button>
         </>
@@ -443,7 +473,7 @@ function CheckoutForm({
           </div>
         </div>
       )}
-      {state.kind === 'failed' && (
+      {state.kind === 'failed' && !phoneRequired && (
         <Notice tone={errorTone(state.errorKey)}>{state.message ?? t(state.errorKey)}</Notice>
       )}
 
@@ -454,6 +484,7 @@ function CheckoutForm({
         </p>
       </Card>
 
+      {phone.sheet}
       <AddCardSheet
         open={adding}
         onClose={() => setAdding(false)}

@@ -100,7 +100,6 @@
     "notFound": "Not found.",
     "invalid": "Some details are not valid. Check them and try again.",
     "conflict": "The data has changed. Refresh and try again.",
-    "phoneTaken": "This number is already linked to another account. Enter a different number.",
     "tooMany": "Too many attempts. Please try again later.",
     "unknown": "Something went wrong. Please try again.",
     "alreadyReviewed": "You have already rated this pitch.",
@@ -151,7 +150,9 @@
     "descriptionLength": "More details can be at most 500 characters.",
     "landmarkLength": "The landmark can be at most 150 characters.",
     "locationRequired": "Mark the pitch on the map.",
-    "ownStadium": "This is your pitch. To take it, add a manual booking in owner mode."
+    "ownStadium": "This is your pitch. To take it, add a manual booking in owner mode.",
+    "phoneInUse": "This number is linked to another account.",
+    "phoneRequired": "Share your phone number to continue."
   },
   "languages": {
     "uz": "Oʻzbekcha",
@@ -175,12 +176,7 @@
     "firstName": "First name",
     "lastName": "Last name",
     "phone": "Phone number",
-    "phoneHint": "Format: +998 XX XXX XX XX",
     "firstNameRequired": "Enter your first name",
-    "lastNameRequired": "Enter your last name",
-    "phoneRequired": "Enter your phone number",
-    "phoneInvalid": "The number must look like +998 XX XXX XX XX",
-    "notFromTelegram": "Your name and phone are never taken from Telegram automatically — only what you enter is saved.",
     "save": "Save",
     "saved": "Saved",
     "setupTitle": "Complete your profile",
@@ -196,7 +192,10 @@
       "noneText": "Add it to MiniPolya and take bookings online",
       "reviewText": "Under review. We will contact you soon.",
       "enter": "Switch to owner mode"
-    }
+    },
+    "firstNameSheet": "Your first name",
+    "lastNameOptional": "Last name (optional)",
+    "nameNote": "Your first name comes from Telegram — change it if you like. The last name is optional: without one, only your first name is shown."
   },
   "stadiums": {
     "search": "Pitch or address",
@@ -509,7 +508,7 @@
     "leader": "Captain",
     "member": "Member",
     "anonymous": "Player",
-    "invite": "Share the invite link",
+    "invite": "Invite friends",
     "memberActions": "{{name}} — actions",
     "remove": "Remove from the team",
     "removeTitle": "Remove {{name}} from the team?",
@@ -535,16 +534,24 @@
     "created": "Team created",
     "notFoundTitle": "Team not found",
     "inviteSheet": {
-      "title": "Invite link",
-      "text": "Send the link to your friends — they join the team by opening it.",
+      "title": "Invite friends",
+      "text": "Send the link — your friends join the team in one tap.",
       "copy": "Copy link",
-      "copied": "Link copied",
+      "copied": "Copied",
       "copyFailed": "Could not copy. Press and hold the link to copy it.",
       "share": "Share in Telegram",
-      "shareText": "Join the “{{team}}” team",
-      "renew": "Create a new link",
-      "renewed": "New link ready. The old one no longer works.",
-      "notConfigured": "The invite link is not set up yet."
+      "shareText": "⚽ Join the team «{{team}}»! Let’s play together on MiniPolya.",
+      "renew": "Renew link",
+      "renewed": "The new link is ready. The old one no longer works.",
+      "notConfigured": "The invite link is not set up yet.",
+      "showQr": "Show QR code",
+      "qrLabel": "QR code inviting to the team «{{team}}»",
+      "qrHint": "Let your friend scan it with their phone camera.",
+      "renewTitle": "Renew the link?",
+      "renewText": "The old link will stop working — nobody can join with it any more.",
+      "renewConfirm": "Yes, renew",
+      "renewCancel": "Cancel",
+      "membersCanInvite": "Members can invite too"
     },
     "join": {
       "title": "Join a team",
@@ -552,15 +559,19 @@
       "leader": "Captain: {{name}}",
       "members": "{{count}} members",
       "join": "Join the team",
-      "later": "Later",
-      "joinedTitle": "You joined the team",
-      "joinedText": "You now see “{{team}}” games and chat.",
+      "joinedTitle": "You are in «{{team}}»",
+      "joinedText": "The team’s games and chat are now open to you.",
       "memberTitle": "You are already in this team",
       "memberText": "You are a member of “{{team}}”.",
-      "toTeam": "Go to my team",
-      "invalidTitle": "Invalid link",
-      "invalidText": "The invite link is out of date or wrong. Ask the captain for a new one.",
-      "home": "Go to home"
+      "toTeam": "Open the team",
+      "invalidTitle": "This link no longer works",
+      "invalidText": "Ask the team captain for a new one.",
+      "home": "Home",
+      "cancel": "Cancel",
+      "tooManyTitle": "Too many attempts",
+      "tooManyText": "Please try again in a minute.",
+      "offlineTitle": "No internet connection",
+      "offlineText": "Check your connection and try again."
     },
     "level": {
       "title": "Team level",
@@ -602,10 +613,6 @@
       "opponent": "Opponent: {{name}}",
       "waiting": "Waiting for an opponent",
       "open": "Open the game"
-    },
-    "inviteCard": {
-      "title": "Invite a member",
-      "text": "Send the link — your friends join in one tap."
     },
     "findOpponent": "Find an opponent",
     "leaderCreatesGames": "Only the captain creates games",
@@ -1161,17 +1168,9 @@
       "stadium_rejected": "Your pitch was rejected",
       "owner_application_status": "Your application was reviewed",
       "promotion_new": "New promotion",
-      "other": "New message"
+      "other": "New message",
+      "team_member_joined": "A new player joined your team"
     }
-  },
-  "phonePage": {
-    "current": "Current number: {{phone}}",
-    "shareTitle": "Share via Telegram",
-    "shareText": "Your number is taken from your Telegram account — no typing needed.",
-    "share": "Share my number",
-    "or": "or type it in",
-    "shared": "Number saved",
-    "notReceived": "The number has not arrived yet. Type it in or try again in a moment."
   },
   "help": {
     "title": "Help",
@@ -1249,9 +1248,39 @@
       }
     }
   },
-  "phoneBanner": {
-    "title": "Share your phone number",
-    "send": "Send via Telegram",
-    "type": "Type it in"
+  "phone": {
+    "introTitle": "We need your phone number",
+    "introText": "Bookings need your number. The pitch owner will contact you.",
+    "private": "Other players never see your number.",
+    "shareAndContinue": "Share number and continue",
+    "later": "Later",
+    "verifyingTitle": "Confirming your number…",
+    "verifyingText": "This takes a few seconds.",
+    "cancelledTitle": "You can't book without a number",
+    "cancelledText": "The pitch owner needs it to reach you about the game. Other players never see your number.",
+    "retry": "Try again",
+    "shareInBot": "Share in the bot",
+    "waitingTitle": "Your number hasn't arrived yet",
+    "stepBot": "Go to the bot",
+    "stepShare": "Tap «Share my number»",
+    "stepReturn": "Come back to the app",
+    "blockedHint": "If you blocked the bot, unblock it first.",
+    "toBot": "Go to the bot",
+    "check": "Check",
+    "offlineTitle": "No internet connection",
+    "offlineText": "Check your connection and try again.",
+    "inUseTitle": "This number is linked to another account",
+    "inUseText": "Another account already uses this number. Please contact support.",
+    "inUseSupport": "Support: {{support}}",
+    "writeSupport": "Contact support",
+    "close": "Close",
+    "updated": "Number updated",
+    "checkoutNote": "Bookings need your number. The pitch owner will contact you.",
+    "verified": "Confirmed through Telegram",
+    "notVerified": "Not confirmed — share it again",
+    "none": "No number linked",
+    "pageText": "Your number is linked only through Telegram and can't be typed in. The owner of a pitch you book sees it; other players don't.",
+    "shareButton": "Share my number",
+    "updateButton": "Update number"
   }
 }

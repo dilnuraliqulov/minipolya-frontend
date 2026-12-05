@@ -1093,3 +1093,99 @@ and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not
 | `owner.prices.receives` | Karta orqali toʻlanganda sizga tushadi: {{amount}} (ATMOS komissiyasidan keyin) | При оплате картой вы получите: {{amount}} (после комиссии ATMOS) | Paid by card, you receive: {{amount}} (after the ATMOS fee) |
 | `owner.wizard.playerPriceNote` | Oʻyinchilar aynan shu narxni koʻradi. Platformaning xizmat haqi ustiga alohida qoʻshiladi va sizdan olinmaydi; karta toʻlovida ATMOS komissiyasi sizning qismingizdan olinadi. | Игроки видят именно эту цену. Сервисный сбор платформы добавляется сверху отдельно и с вас не берётся; при оплате картой комиссия ATMOS удерживается из вашей части. | Players see exactly this price. The platform’s service fee is added on top separately and is not taken from you; on card payments ATMOS takes its fee from your part. |
 | `owner.terms.playerPays` | Oʻyinchi hozir toʻlaydi: {{amount}} (xizmat haqi ichida) | Игрок платит сейчас: {{amount}} (сервисный сбор внутри) | The player pays now: {{amount}} (service fee included) |
+
+## Phone from Telegram (2026-12-05)
+
+The phone flow (`src/miniapp/phone/`): asked only before a booking, a team game or owner registration, and from Profil → Telefon raqam. Removed: `phoneBanner.*`, `phonePage.*`, `errors.phoneTaken`, `profile.phoneHint`, `profile.phoneRequired`, `profile.phoneInvalid`. `profile.notFromTelegram` no longer mentions the phone. Uzbek from the brief where it gave the text, otherwise written for this change.
+
+| Key | uz | ru (to review) | en (to review) |
+|---|---|---|---|
+| `phone.introTitle` | Telefon raqamingiz kerak | Нужен ваш номер телефона | We need your phone number |
+| `phone.introText` | Bron uchun raqamingiz kerak. Maydon egasi siz bilan bogʻlanadi. | Для бронирования нужен ваш номер. Владелец поля свяжется с вами. | Bookings need your number. The pitch owner will contact you. |
+| `phone.private` | Raqamingiz boshqa oʻyinchilarga koʻrinmaydi. | Другие игроки не видят ваш номер. | Other players never see your number. |
+| `phone.shareAndContinue` | Raqamni ulashish va davom etish | Поделиться номером и продолжить | Share number and continue |
+| `phone.later` | Keyinroq | Позже | Later |
+| `phone.verifyingTitle` | Raqam tasdiqlanmoqda… | Проверяем номер… | Confirming your number… |
+| `phone.verifyingText` | Bir necha soniya kuting. | Подождите несколько секунд. | This takes a few seconds. |
+| `phone.cancelledTitle` | Raqamsiz bron qilib boʻlmaydi | Без номера забронировать нельзя | You can't book without a number |
+| `phone.cancelledText` | Maydon egasi oʻyin haqida siz bilan bogʻlanishi uchun kerak. Raqamingiz boshqa oʻyinchilarga koʻrinmaydi. | Он нужен, чтобы владелец поля мог связаться с вами по поводу игры. Другие игроки не видят ваш номер. | The pitch owner needs it to reach you about the game. Other players never see your number. |
+| `phone.retry` | Qayta urinish | Повторить | Try again |
+| `phone.shareInBot` | Botda ulashish | Поделиться в боте | Share in the bot |
+| `phone.waitingTitle` | Raqam hali kelmadi | Номер ещё не пришёл | Your number hasn't arrived yet |
+| `phone.stepBot` | Botga oʻting | Перейдите в бот | Go to the bot |
+| `phone.stepShare` | «Raqamni ulashish» tugmasini bosing | Нажмите «Поделиться номером» | Tap «Share my number» |
+| `phone.stepReturn` | Ilovaga qayting | Вернитесь в приложение | Come back to the app |
+| `phone.blockedHint` | Botni bloklagan boʻlsangiz, avval uni blokdan chiqaring. | Если вы заблокировали бота, сначала разблокируйте его. | If you blocked the bot, unblock it first. |
+| `phone.toBot` | Botga oʻtish | Перейти в бот | Go to the bot |
+| `phone.check` | Tekshirish | Проверить | Check |
+| `phone.offlineTitle` | Internet aloqasi yoʻq | Нет подключения к интернету | No internet connection |
+| `phone.offlineText` | Aloqani tekshirib, qayta urinib koʻring. | Проверьте подключение и попробуйте ещё раз. | Check your connection and try again. |
+| `phone.inUseTitle` | Bu raqam boshqa hisobga ulangan | Этот номер привязан к другому аккаунту | This number is linked to another account |
+| `phone.inUseText` | Bu raqam bilan boshqa hisob ochilgan. Yordam xizmatiga yozing. | С этим номером уже открыт другой аккаунт. Напишите в поддержку. | Another account already uses this number. Please contact support. |
+| `phone.inUseSupport` | Yordam: {{support}} | Поддержка: {{support}} | Support: {{support}} |
+| `phone.writeSupport` | Yordamga yozish | Написать в поддержку | Contact support |
+| `phone.close` | Yopish | Закрыть | Close |
+| `phone.updated` | Raqam yangilandi | Номер обновлён | Number updated |
+| `phone.checkoutNote` | Bron uchun raqamingiz kerak. Maydon egasi siz bilan bogʻlanadi. | Для бронирования нужен ваш номер. Владелец поля свяжется с вами. | Bookings need your number. The pitch owner will contact you. |
+| `phone.verified` | Telegram orqali tasdiqlangan | Подтверждён через Telegram | Confirmed through Telegram |
+| `phone.notVerified` | Tasdiqlanmagan — qayta ulashing | Не подтверждён — поделитесь ещё раз | Not confirmed — share it again |
+| `phone.none` | Raqam ulanmagan | Номер не привязан | No number linked |
+| `phone.pageText` | Raqam faqat Telegram orqali ulanadi, qoʻlda kiritilmaydi. Uni bron qilgan maydon egasi koʻradi, boshqa oʻyinchilar koʻrmaydi. | Номер привязывается только через Telegram, вручную его не ввести. Его видит владелец забронированного поля, другие игроки — нет. | Your number is linked only through Telegram and can't be typed in. The owner of a pitch you book sees it; other players don't. |
+| `phone.shareButton` | Raqamni ulashish | Поделиться номером | Share my number |
+| `phone.updateButton` | Raqamni yangilash | Обновить номер | Update number |
+| `errors.phoneInUse` | Bu raqam boshqa hisobga ulangan. | Этот номер привязан к другому аккаунту. | This number is linked to another account. |
+| `errors.phoneRequired` | Davom etish uchun telefon raqamingizni ulashing. | Чтобы продолжить, поделитесь номером телефона. | Share your phone number to continue. |
+| `profile.notFromTelegram` | Ism va familiya Telegramʼdan avtomatik olinmaydi — faqat siz kiritganingiz saqlanadi. | Имя и фамилия не берутся из Telegram автоматически — сохраняется только то, что вы ввели. | Your name is never taken from Telegram automatically — only what you enter is saved. |
+
+## Name step: first name only (2026-12-05)
+
+The first name comes from Telegram's `first_name`; "Profilingizni toʻldiring" asks only for it
+when it is missing, and the last name is optional. Removed: `profile.notFromTelegram` (no
+longer true), `profile.lastNameRequired`.
+
+| Key | uz | ru (to review) | en (to review) |
+|---|---|---|---|
+| `profile.firstNameSheet` | Ismingiz | Ваше имя | Your first name |
+| `profile.lastNameOptional` | Familiya (ixtiyoriy) | Фамилия (необязательно) | Last name (optional) |
+| `profile.nameNote` | Ism Telegramʼdan olinadi — xohlasangiz, oʻzgartiring. Familiya ixtiyoriy: boʻsh qolsa, faqat ismingiz koʻrinadi. | Имя берётся из Telegram — при желании измените его. Фамилия необязательна: если её нет, видно только имя. | Your first name comes from Telegram — change it if you like. The last name is optional: without one, only your first name is shown. |
+
+## Team invite links (2026-12-05)
+
+The invite sheet (share, copy, QR, renew with a confirm, members may share), the join screen
+and its errors, and the leader's notification. Uzbek from the brief where it gave the text.
+Removed: `team.inviteCard.*`, `team.join.later`. The bot's own texts (`team.invite`,
+`team.invite_invalid`, `team.joined`, `button.join_team`) are in the backend's
+`bot_{uz,ru,en}.properties`.
+
+| Key | uz | ru (to review) | en (to review) |
+|---|---|---|---|
+| `team.invite` | Doʻstlarni taklif qilish | Пригласить друзей | Invite friends |
+| `team.inviteSheet.title` | Doʻstlarni taklif qilish | Пригласить друзей | Invite friends |
+| `team.inviteSheet.text` | Havolani yuboring — doʻstlaringiz bir bosishda jamoaga qoʻshiladi. | Отправьте ссылку — друзья вступят в команду одним нажатием. | Send the link — your friends join the team in one tap. |
+| `team.inviteSheet.share` | Telegramda ulashish | Поделиться в Telegram | Share in Telegram |
+| `team.inviteSheet.shareText` | ⚽ «{{team}}» jamoasiga qoʻshiling! MiniPolyaʼda birga oʻynaymiz. | ⚽ Вступай в команду «{{team}}»! Играем вместе в MiniPolya. | ⚽ Join the team «{{team}}»! Let’s play together on MiniPolya. |
+| `team.inviteSheet.copy` | Havolani nusxalash | Скопировать ссылку | Copy link |
+| `team.inviteSheet.copied` | Nusxalandi | Скопировано | Copied |
+| `team.inviteSheet.showQr` | QR kodni koʻrsatish | Показать QR-код | Show QR code |
+| `team.inviteSheet.qrLabel` | «{{team}}» jamoasiga taklif QR kodi | QR-код приглашения в команду «{{team}}» | QR code inviting to the team «{{team}}» |
+| `team.inviteSheet.qrHint` | Doʻstingiz telefon kamerasi bilan skanerlasin. | Пусть друг отсканирует его камерой телефона. | Let your friend scan it with their phone camera. |
+| `team.inviteSheet.renew` | Havolani yangilash | Обновить ссылку | Renew link |
+| `team.inviteSheet.renewTitle` | Havolani yangilaysizmi? | Обновить ссылку? | Renew the link? |
+| `team.inviteSheet.renewText` | Eski havola ishlamay qoladi — uni olganlar u orqali qoʻshila olmaydi. | Старая ссылка перестанет работать — по ней больше нельзя будет вступить. | The old link will stop working — nobody can join with it any more. |
+| `team.inviteSheet.renewConfirm` | Ha, yangilash | Да, обновить | Yes, renew |
+| `team.inviteSheet.renewCancel` | Bekor qilish | Отмена | Cancel |
+| `team.inviteSheet.renewed` | Yangi havola tayyor. Eskisi endi ishlamaydi. | Новая ссылка готова. Старая больше не работает. | The new link is ready. The old one no longer works. |
+| `team.inviteSheet.membersCanInvite` | Aʼzolar ham taklif qila oladi | Участники тоже могут приглашать | Members can invite too |
+| `team.join.cancel` | Bekor qilish | Отмена | Cancel |
+| `team.join.joinedTitle` | Siz «{{team}}» jamoasidasiz | Вы в команде «{{team}}» | You are in «{{team}}» |
+| `team.join.joinedText` | Jamoa oʻyinlari va chati endi sizga ochiq. | Теперь вам открыты игры и чат команды. | The team’s games and chat are now open to you. |
+| `team.join.memberTitle` | Siz allaqachon bu jamoadasiz | Вы уже в этой команде | You are already in this team |
+| `team.join.toTeam` | Jamoani ochish | Открыть команду | Open the team |
+| `team.join.invalidTitle` | Bu havola endi ishlamaydi | Эта ссылка больше не работает | This link no longer works |
+| `team.join.invalidText` | Jamoa sardoridan yangisini soʻrang. | Попросите у капитана команды новую. | Ask the team captain for a new one. |
+| `team.join.home` | Bosh sahifa | На главную | Home |
+| `team.join.tooManyTitle` | Juda koʻp urinish | Слишком много попыток | Too many attempts |
+| `team.join.tooManyText` | Bir daqiqadan soʻng qayta urinib koʻring. | Попробуйте ещё раз через минуту. | Please try again in a minute. |
+| `team.join.offlineTitle` | Internet aloqasi yoʻq | Нет подключения к интернету | No internet connection |
+| `team.join.offlineText` | Aloqani tekshirib, qayta urinib koʻring. | Проверьте подключение и попробуйте ещё раз. | Check your connection and try again. |
+| `notifications.types.team_member_joined` | Jamoangizga yangi aʼzo qoʻshildi | В вашу команду вступил новый игрок | A new player joined your team |
