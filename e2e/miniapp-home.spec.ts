@@ -6,9 +6,11 @@ import { expectNoOverflow } from './overflow'
  * Bosh sahifa (the Mini App home) at every viewport the config lists, in light
  * and dark, windowed and in Telegram's fullscreen layout.
  *
- * The header is one row: the search field fills it with the filter button
- * inside it, and the bell ends it — the bell must never take a row of its own,
- * and the placeholder must never be cut off at 360px.
+ * Windowed, the bell sits in the header beside the greeting and the search
+ * field fills its own row. In fullscreen the greeting sits between Telegram's
+ * Close and ⋯, so the bell ends the search row instead — it must never take a
+ * row of its own. The filter button is inside the field either way, and the
+ * placeholder must never be cut off at 360px.
  *
  * Run it with `npm run e2e` after ANY change to the home header.
  */
@@ -45,30 +47,43 @@ for (const fullscreen of [false, true] as const) {
       await expectNoOverflow(page, `home — ${where}`)
     })
 
-    test('keeps the bell in the search row, with its badge', async ({ page }, testInfo) => {
+    test('puts the bell beside the greeting, or in the search row in fullscreen', async ({
+      page,
+    }, testInfo) => {
       await openHome(page, fullscreen, testInfo)
       const row = searchRow(page)
-      const bell = row.getByRole('button', { name: /Bildirishnomalar/ })
+      const header = page.getByRole('banner')
+      const bell = page.getByRole('button', { name: /Bildirishnomalar/ })
+      await expect(bell).toHaveCount(1)
       await expect(bell).toBeVisible()
       await expect(bell).toContainText(String(UNREAD))
 
-      // One row: the field and the bell share it, on the same line.
-      const field = row.getByRole('searchbox')
-      const fieldBox = (await field.boundingBox())!
-      const bellBox = (await bell.boundingBox())!
-      expect(Math.abs(fieldBox.y - bellBox.y)).toBeLessThanOrEqual(8)
-      expect(bellBox.x).toBeGreaterThan(fieldBox.x)
-      // And nothing else: no second row under the header for it.
-      await expect(
-        page.getByRole('banner').getByRole('button', { name: /Bildirishnomalar/ }),
-      ).toHaveCount(0)
+      if (fullscreen) {
+        // One row: the field and the bell share it, on the same line.
+        await expect(row.getByRole('button', { name: /Bildirishnomalar/ })).toHaveCount(1)
+        await expect(header.getByRole('button', { name: /Bildirishnomalar/ })).toHaveCount(0)
+        const fieldBox = (await row.getByRole('searchbox').boundingBox())!
+        const bellBox = (await bell.boundingBox())!
+        expect(Math.abs(fieldBox.y - bellBox.y)).toBeLessThanOrEqual(8)
+        expect(bellBox.x).toBeGreaterThan(fieldBox.x)
+      } else {
+        // On the greeting's line, and the field has the row to itself.
+        await expect(header.getByRole('button', { name: /Bildirishnomalar/ })).toHaveCount(1)
+        const titleBox = (await header.getByRole('heading', { level: 1 }).boundingBox())!
+        const bellBox = (await bell.boundingBox())!
+        expect(
+          Math.abs(titleBox.y + titleBox.height / 2 - (bellBox.y + bellBox.height / 2)),
+        ).toBeLessThanOrEqual(8)
+        expect(bellBox.x).toBeGreaterThan(titleBox.x)
+        await expect(row.getByRole('button', { name: /Bildirishnomalar/ })).toHaveCount(0)
+      }
     })
 
     test('keeps the filter inside the field, and both targets 44px', async ({ page }, testInfo) => {
       await openHome(page, fullscreen, testInfo)
       const row = searchRow(page)
       const filter = row.getByRole('button', { name: 'Filtrlar' })
-      const bell = row.getByRole('button', { name: /Bildirishnomalar/ })
+      const bell = page.getByRole('button', { name: /Bildirishnomalar/ })
       await expect(filter).toBeVisible()
 
       // Inside the field box, not beside it.

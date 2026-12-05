@@ -12,6 +12,7 @@ import { useDebouncedValue } from '../lib/useDebouncedValue'
 import { PhoneBanner } from '../profile/PhoneBanner'
 import { useMe } from '../profile/queries'
 import { useSplashDone } from '../splash'
+import { useFullscreen } from '../telegram'
 import { FiltersSheet } from './FiltersSheet'
 import { DatePickerSheet } from './DatePickerSheet'
 import { dayLabel } from './dates'
@@ -24,7 +25,9 @@ import { tashkentToday } from '../../shared/format'
 /** A week of days on the strip; anything further is picked from "Boshqa sana". */
 const STRIP_DAYS = 7
 
-/** Bosh sahifa (the Maydonlar tab): one search row (field, filter, bell), teams
+/** Bosh sahifa (the Maydonlar tab): the greeting with the bell beside it, the search field
+ * across the page (in Telegram fullscreen, where the greeting sits between Close and ⋯, the
+ * bell ends the search row instead), teams
  * looking for an opponent, the date strip ending in "Boshqa sana", the stadium list.
  * The chosen day drives `freeSlotsCount` on the list and travels on to the stadium
  * page (`?date=`). */
@@ -34,6 +37,7 @@ export function StadiumsPage() {
   const toast = useToast()
   const toggle = useToggleFavorite()
   const firstName = useMe().data?.firstName
+  const fullscreen = useFullscreen()
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState<StadiumFilters>(NO_FILTERS)
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -66,10 +70,13 @@ export function StadiumsPage() {
   }
 
   return (
-    <TabScreen title={firstName ? t('home.greeting', { name: firstName }) : t('app.name')}>
+    <TabScreen
+      title={firstName ? t('home.greeting', { name: firstName }) : t('app.name')}
+      action={fullscreen ? undefined : <NotificationBell />}
+    >
       <PhoneBanner />
 
-      {/* One row: the field fills it, the filter sits inside it, the bell ends it. */}
+      {/* The field fills the row with the filter inside it; in fullscreen the bell ends it. */}
       <div className="flex gap-2">
         <SearchField
           value={search}
@@ -89,7 +96,7 @@ export function StadiumsPage() {
             </button>
           }
         />
-        <NotificationBell />
+        {fullscreen && <NotificationBell />}
       </div>
 
       <ChallengeCarousel />

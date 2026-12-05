@@ -392,17 +392,25 @@ describe('Bosh sahifa — one search row', () => {
     }
   }
 
-  it('holds the filter button inside the field and the bell at the end of the row', async () => {
+  afterEach(() => {
+    delete document.documentElement.dataset.fullscreen
+  })
+
+  it('windowed: the bell sits in the header beside the greeting, the field fills its row', async () => {
     const { field } = await home()
     expect(field).toContainElement(screen.getByRole('button', { name: 'Filtrlar' }))
+    const bell = screen.getByRole('button', { name: BELL })
+    expect(screen.getByRole('banner')).toContainElement(bell)
+    expect(field.parentElement!.children).toHaveLength(1)
+  })
+
+  it('fullscreen: the bell ends the search row, never a header row of its own', async () => {
+    document.documentElement.dataset.fullscreen = 'true'
+    const { field } = await home()
     const bell = screen.getByRole('button', { name: BELL })
     expect(field).not.toContainElement(bell)
     expect(field.parentElement).toContainElement(bell)
     expect(field.parentElement!.children).toHaveLength(2)
-  })
-
-  it('leaves the bell out of the page header, so it has no row of its own', async () => {
-    await home()
     expect(within(screen.getByRole('banner')).queryByRole('button', { name: BELL })).toBeNull()
   })
 
