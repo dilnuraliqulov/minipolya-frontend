@@ -1,4 +1,5 @@
-import { useId } from 'react'
+import { CircleCheck } from 'lucide-react'
+import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PaymentOption } from '../api/bookings'
 import { cx } from '../components'
@@ -23,6 +24,7 @@ export function PaymentOptions({
   remainder,
   reason,
   disabled,
+  detailed = false,
 }: {
   value: PaymentOption
   onChange: (option: PaymentOption) => void
@@ -35,11 +37,64 @@ export function PaymentOptions({
   /** Why only full is offered (when `deposit` is absent). */
   reason?: MinimumReason
   disabled?: boolean
+  /**
+   * The booking checkout's larger cards: the minimum "Tavsiya etiladi", its amount large with
+   * "Hozir toʻlaysiz", the rest on its own row, and "Tanlangan" on the chosen one.
+   */
+  detailed?: boolean
 }) {
   const { t } = useTranslation()
   const id = useId()
   const fullTitle = t('checkout.fullTitle')
   const fullAmount = formatMoney(total)
+
+  if (detailed) {
+    return (
+      <div
+        role={deposit === undefined ? undefined : 'radiogroup'}
+        aria-label={t('checkout.paymentType')}
+        className="flex flex-col gap-3"
+      >
+        {deposit !== undefined && (
+          <DetailedCard
+            id={`${id}-MINIMUM`}
+            title={t('checkout.minimumTitle')}
+            amount={formatMoney(deposit)}
+            badge={t('checkout.recommended')}
+            checked={value === 'MINIMUM'}
+            disabled={disabled}
+            onSelect={() => onChange('MINIMUM')}
+          >
+            <span className="text-sm text-secondary">{t('checkout.payNowShort')}</span>
+            <span className="mt-2 flex flex-col gap-1 border-t border-border pt-3">
+              <span className="flex items-baseline justify-between gap-3 text-base">
+                <span className="text-secondary">{t('checkout.laterRow')}</span>
+                {remainder !== undefined && (
+                  <span className="font-semibold text-primary tabular-nums">
+                    {formatMoney(remainder)}
+                  </span>
+                )}
+              </span>
+              <span className="text-xs text-secondary">{t('checkout.remainderNoteGeneric')}</span>
+            </span>
+          </DetailedCard>
+        )}
+        <DetailedCard
+          id={`${id}-FULL`}
+          title={fullTitle}
+          amount={fullAmount}
+          checked={deposit === undefined || value === 'FULL'}
+          disabled={disabled}
+          onSelect={deposit === undefined ? undefined : () => onChange('FULL')}
+        >
+          <span className="text-sm text-secondary">{t('checkout.fullNoteDetailed')}</span>
+        </DetailedCard>
+        {deposit === undefined && (
+          <p className="px-1 text-sm text-secondary">{t(fullOnlyKey(reason))}</p>
+        )}
+      </div>
+    )
+  }
 
   if (deposit === undefined) {
     return (
@@ -149,6 +204,84 @@ function OptionCard({
       aria-checked={checked}
       aria-labelledby={`${id} ${id}-amount`}
       aria-describedby={note ? `${id}-note` : undefined}
+      disabled={disabled}
+      onClick={onSelect}
+      className={className}
+    >
+      {body}
+    </button>
+  )
+}
+
+/** One option in the booking checkout: title (and badge), the amount large, then details. */
+function DetailedCard({
+  id,
+  title,
+  amount,
+  badge,
+  checked,
+  disabled,
+  onSelect,
+  children,
+}: {
+  id: string
+  title: string
+  amount: string
+  badge?: string
+  checked: boolean
+  disabled?: boolean
+  /** Absent: a lone card with nothing to choose (not a radio). */
+  onSelect?: () => void
+  children?: ReactNode
+}) {
+  const { t } = useTranslation()
+  const body = (
+    <>
+      <span className="flex items-center justify-between gap-3">
+        <span id={id} className="text-md font-semibold text-primary">
+          {title}
+        </span>
+        {badge && (
+          <span className="shrink-0 rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success-text">
+            {badge}
+          </span>
+        )}
+      </span>
+      <span
+        id={`${id}-amount`}
+        className={cx(
+          'font-bold tabular-nums',
+          checked && onSelect ? 'text-2xl text-link' : 'text-lg text-primary',
+        )}
+      >
+        {amount}
+      </span>
+      {children}
+      {checked && onSelect && (
+        <span className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-link">
+          <CircleCheck size={16} aria-hidden />
+          {t('checkout.selected')}
+        </span>
+      )}
+    </>
+  )
+  const className = cx(
+    'flex w-full flex-col gap-1 rounded-2xl border p-4 text-left transition-colors disabled:opacity-60',
+    checked && onSelect ? 'border-accent bg-accent-soft/40' : 'border-border bg-background',
+  )
+  if (!onSelect) {
+    return (
+      <div className={className} aria-labelledby={`${id} ${id}-amount`}>
+        {body}
+      </div>
+    )
+  }
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={checked}
+      aria-labelledby={`${id} ${id}-amount`}
       disabled={disabled}
       onClick={onSelect}
       className={className}

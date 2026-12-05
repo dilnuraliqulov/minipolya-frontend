@@ -18,10 +18,18 @@ vi.mock('../../stadiums/StadiumMap', () => ({ StadiumMap: () => <div data-testid
 afterEach(() => {
   vi.unstubAllGlobals()
   removeFakeTelegram()
+  localStorage.clear()
 })
 
 const owner = makeUser({ isOwner: true, phone: '+998901112233' })
 const next = () => fireEvent.click(screen.getByRole('button', { name: 'Davom etish' }))
+const back = () => fireEvent.click(screen.getByRole('button', { name: 'Orqaga' }))
+
+/** Past the intro, onto "1/6 · Asosiy". */
+async function begin() {
+  fireEvent.click(await screen.findByRole('button', { name: 'Boshlash' }))
+  await screen.findByText('1/6 · Asosiy')
+}
 const photo = (name: string) => new File(['x'], name, { type: 'image/jpeg' })
 
 function stub(routes: Record<string, unknown> = {}) {
@@ -78,6 +86,7 @@ describe('Maydon qoʻshish — the wizard', () => {
   it('checks every step before "Davom etish", in Uzbek', async () => {
     stub()
     renderApp('/owner/new', { session: readySession(owner) })
+    await begin()
     expect(await screen.findByText('1/6 · Asosiy')).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Telefon'), { target: { value: '+998 90 12' } })
     next()
@@ -102,7 +111,9 @@ describe('Maydon qoʻshish — the wizard', () => {
     expect(await screen.findByText('4/6 · Qulayliklar')).toBeInTheDocument()
     next()
     expect(await screen.findByText('5/6 · Ish vaqti va narx')).toBeInTheDocument()
-    expect(screen.getByText(/^Oʻyinchilar aynan shu narxni koʻradi\./)).toBeInTheDocument()
+    expect(
+      screen.getByText(/^Oʻyinchilar maydon narxini aynan shunday koʻradi\./),
+    ).toBeInTheDocument()
     next()
     expect(screen.getByText('Narx 10 000 dan 5 000 000 soʻmgacha boʻlsin')).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Sizning narxingiz (1 soat)'), {
@@ -116,6 +127,7 @@ describe('Maydon qoʻshish — the wizard', () => {
     const telegram = installFakeTelegram()
     stub()
     renderApp('/owner/new', { session: readySession(owner) })
+    await begin()
     await fillBasics()
     await screen.findByText('2/6 · Joylashuv')
     telegram.backButton.click()
@@ -133,6 +145,7 @@ describe('Maydon qoʻshish — the wizard', () => {
   it('reviews everything, and "Tahrirlash" goes back to that step', async () => {
     stub()
     renderApp('/owner/new', { session: readySession(owner) })
+    await begin()
     await fillToReview()
     expect(screen.getByText('Chilonzor Sport Maydoni')).toBeInTheDocument()
     expect(screen.getByText('+998 90 123 45 67')).toBeInTheDocument()
@@ -160,6 +173,7 @@ describe('Maydon qoʻshish — the wizard', () => {
       return { data: { id: `photo-${attempts}`, url: '/x.jpg', position: attempts } }
     })
     renderApp('/owner/new', { session: readySession(owner) })
+    await begin()
     await fillToReview()
     fireEvent.click(screen.getByRole('button', { name: 'Tekshiruvga yuborish' }))
 
@@ -226,6 +240,7 @@ describe('Maydon qoʻshish — the wizard', () => {
     })
     installFakeXhr((): FakeXhrReply => ({ data: { id: 'p', url: '/x.jpg', position: 0 } }))
     renderApp('/owner/new', { session: readySession(owner) })
+    await begin()
     await fillToReview()
     fireEvent.click(screen.getByRole('button', { name: 'Tekshiruvga yuborish' }))
     expect(
@@ -241,6 +256,7 @@ describe('Maydon qoʻshish — the wizard', () => {
     const api = stub()
     installFakeXhr(() => new Promise<FakeXhrReply>(() => {}))
     const { router } = renderApp('/owner/new', { session: readySession(owner) })
+    await begin()
     await fillToReview()
     fireEvent.click(screen.getByRole('button', { name: 'Tekshiruvga yuborish' }))
     expect(
@@ -255,14 +271,87 @@ describe('Maydon qoʻshish — the wizard', () => {
     expect(api.calls('POST /api/owner/stadiums')).toHaveLength(1)
   })
 
-  it('asks before throwing away a started draft', async () => {
+  it('asks open-air or covered with the basics, and no longer offers hybrid turf', async () => {
+    const api = stub()
+    installFakeXhr((): FakeXhrReply => ({ data: { id: 'p', url: '/x.jpg', position: 0 } }))
+    renderApp('/owner/new', { session: readySession(owner) })
+    await begin()
+    expect(screen.queryByRole('radio', { name: 'Gibrid gazon' })).toBeNull()
+    expect(
+      screen.getByRole('radiogroup', { name: 'Format' }).querySelectorAll('[role="radio"]'),
+    ).toHaveLength(4)
+    expect(screen.getByRole('radio', { name: '6×6' })).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: '9×9' })).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: 'Usti yopiq' }))
+    await fillToReview()
+    expect(screen.getByText('Usti yopiq')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Tekshiruvga yuborish' }))
+    await waitFor(() =>
+      expect(api.calls('POST /api/owner/stadiums')[0]).toMatchObject({
+        amenities: { covered: true, parking: true },
+      }),
+    )
+  })
+
+  it('opens on an intro: what it gives, what to have ready, what happens next', async () => {
     stub()
     renderApp('/owner/new', { session: readySession(owner) })
-    fireEvent.change(await screen.findByLabelText('Maydon nomi'), { target: { value: 'Arena' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Orqaga' }))
-    expect(await screen.findByText('Maydon qoʻshishni toʻxtatasizmi?')).toBeInTheDocument()
+    expect(await screen.findByText('Maydoningizni MiniPolyaʼga qoʻshing')).toBeInTheDocument()
+    expect(screen.getByText('Kamida 3 ta rasm')).toBeInTheDocument()
+    expect(screen.getByText('Arizani tekshiramiz')).toBeInTheDocument()
+    expect(screen.queryByRole('progressbar')).toBeNull()
+    await begin()
+    back()
+    expect(await screen.findByRole('button', { name: 'Boshlash' })).toBeInTheDocument()
+  })
+
+  it('keeps the typed draft on the device and offers it on the next visit', async () => {
+    stub()
+    const first = renderApp('/owner/new', { session: readySession(owner) })
+    await begin()
+    fireEvent.change(screen.getByLabelText('Maydon nomi'), { target: { value: 'Arena' } })
+    back()
+    back()
+    await waitFor(() => expect(first.router.state.location.pathname).not.toBe('/owner/new'))
+    first.unmount()
+
+    renderApp('/owner/new', { session: readySession(owner) })
+    expect(
+      await screen.findByText(
+        'Oldingi safar kiritganlaringiz saqlangan. Rasmlarni qayta tanlashingiz kerak boʻladi.',
+      ),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Davom ettirish' }))
+    expect(await screen.findByLabelText('Maydon nomi')).toHaveValue('Arena')
+  })
+
+  it('starts over from a kept draft when asked', async () => {
+    localStorage.setItem(
+      'minipolya-stadium-draft',
+      JSON.stringify({
+        step: 'hours',
+        draft: { name: 'Arena', phone: '', price: '150000', hours: [], format: '7x7' },
+      }),
+    )
+    stub()
+    renderApp('/owner/new', { session: readySession(owner) })
+    fireEvent.click(await screen.findByRole('button', { name: 'Qaytadan boshlash' }))
+    expect(await screen.findByLabelText('Maydon nomi')).toHaveValue('')
+    expect(localStorage.getItem('minipolya-stadium-draft')).toBeNull()
+  })
+
+  it('asks before leaving with chosen photos, which cannot be kept', async () => {
+    stub()
+    renderApp('/owner/new', { session: readySession(owner) })
+    await begin()
+    await fillBasics()
+    await fillLocation()
+    await fillPhotos()
+    await screen.findByText('4/6 · Qulayliklar')
+    for (let i = 0; i < 4; i += 1) back()
+    back()
+    expect(await screen.findByText('Chiqib ketasizmi?')).toBeInTheDocument()
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Davom etish' }))
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getByLabelText('Maydon nomi')).toHaveValue('Arena')
   })
 })

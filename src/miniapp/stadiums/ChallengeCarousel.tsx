@@ -59,7 +59,7 @@ export function ChallengeCarousel() {
       </div>
       <ul
         aria-labelledby="home-challenges"
-        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
+        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
       >
         {challenges.map((challenge) => (
           <li key={challenge.gameId} className="w-78 shrink-0 snap-start">

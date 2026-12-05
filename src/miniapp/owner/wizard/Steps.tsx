@@ -15,6 +15,7 @@ import { newUploadKey } from '../usePhotoUploads'
 import {
   DescriptionField,
   DistrictField,
+  CoveredField,
   FacilityChips,
   FormatField,
   PhoneField,
@@ -89,8 +90,13 @@ export function BasicsStep({ draft, dispatch, errors }: StepProps) {
       />
       <FormatField value={draft.format} onChange={(format) => set(dispatch, { format })} />
       <SurfaceField value={draft.surface} onChange={(surface) => set(dispatch, { surface })} />
+      <CoveredField
+        value={draft.amenities.covered}
+        onChange={(covered) => set(dispatch, { amenities: { ...draft.amenities, covered } })}
+      />
       <PhoneField
         value={draft.phone}
+        hint={t('owner.wizard.phoneHint')}
         error={errors.phone}
         onChange={(phone) => set(dispatch, { phone })}
       />
@@ -133,19 +139,23 @@ export function LocationStep({ draft, dispatch, errors }: StepProps) {
 }
 
 export function PhotosStep({ draft, dispatch, errors }: StepProps) {
+  const { t } = useTranslation()
   return (
-    <PhotoPicker
-      photos={draft.photos.map((p) => ({ key: p.key, file: p.file }))}
-      error={errors.photos}
-      onAdd={(files) =>
-        dispatch({
-          type: 'addPhotos',
-          photos: files.map((file) => ({ key: newUploadKey(), file })),
-        })
-      }
-      onRemove={(key) => dispatch({ type: 'removePhoto', key })}
-      onMove={(from, to) => dispatch({ type: 'movePhoto', from, to })}
-    />
+    <>
+      <PhotoPicker
+        photos={draft.photos.map((p) => ({ key: p.key, file: p.file }))}
+        error={errors.photos}
+        onAdd={(files) =>
+          dispatch({
+            type: 'addPhotos',
+            photos: files.map((file) => ({ key: newUploadKey(), file })),
+          })
+        }
+        onRemove={(key) => dispatch({ type: 'removePhoto', key })}
+        onMove={(from, to) => dispatch({ type: 'movePhoto', from, to })}
+      />
+      <Note>{t('owner.wizard.photoTips')}</Note>
+    </>
   )
 }
 
@@ -155,6 +165,7 @@ export function FacilitiesStep({ draft, dispatch, errors }: StepProps) {
     <>
       <p className="text-sm text-secondary">{t('owner.wizard.facilitiesText')}</p>
       <FacilityChips
+        omit={['covered']}
         value={draft.amenities}
         onChange={(amenities) => set(dispatch, { amenities })}
       />
@@ -242,7 +253,7 @@ function Rows({ rows }: { rows: Array<[string, string]> }) {
 
 export function ReviewStep({ draft, onEdit }: { draft: Draft; onEdit: (step: Step) => void }) {
   const { t } = useTranslation()
-  const facilities = presentFacilities(draft.amenities)
+  const facilities = presentFacilities(draft.amenities).filter(({ key }) => key !== 'covered')
   const landmark = draft.landmark.trim()
   return (
     <>
@@ -252,6 +263,10 @@ export function ReviewStep({ draft, onEdit }: { draft: Draft; onEdit: (step: Ste
             [t('owner.field.name'), draft.name.trim()],
             [t('owner.field.format'), formatLabel(draft.format)],
             [t('owner.field.surface'), surfaceLabel(draft.surface, t)],
+            [
+              t('owner.field.roof'),
+              t(draft.amenities.covered ? 'owner.field.roofCovered' : 'owner.field.roofOpen'),
+            ],
             [t('owner.field.phone'), draft.phone],
           ]}
         />

@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { getTelegramWebApp, type SafeAreaInset } from './webApp'
 
 const SIDES = ['top', 'bottom', 'left', 'right'] as const
@@ -56,4 +57,16 @@ export function initViewport(): () => void {
     webApp.offEvent('fullscreenChanged', syncFullscreen)
     webApp.offEvent('fullscreenFailed', onFullscreenFailed)
   }
+}
+
+const subscribeFullscreen = (onChange: () => void) => {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { attributeFilter: ['data-fullscreen'] })
+  return () => observer.disconnect()
+}
+const readFullscreen = () => document.documentElement.dataset.fullscreen === 'true'
+
+/** Whether the app is in Telegram fullscreen now (`<html data-fullscreen>`), live. */
+export function useFullscreen(): boolean {
+  return useSyncExternalStore(subscribeFullscreen, readFullscreen, () => false)
 }

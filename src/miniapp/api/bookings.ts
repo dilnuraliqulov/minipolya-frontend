@@ -33,6 +33,8 @@ export type BookingPaymentState = 'paid' | 'processing' | 'declined' | 'failed' 
  */
 export type RemainderMark = 'cash_received' | 'not_paid'
 
+export type RefundState = 'refunded' | 'in_progress' | 'failed'
+
 /** Request side only: uppercase. */
 export type PaymentOption = 'MINIMUM' | 'FULL'
 
@@ -90,6 +92,13 @@ export interface Booking {
   refundIfCancelledNow?: number
   /** Tiyin; only on a cancellation response. */
   refundAmount?: number
+  /**
+   * Where the money given back stands (backend `feature/start-banner`): `refunded`,
+   * `in_progress` or `failed` — the worst when several; absent when nothing was given back.
+   */
+  refundState?: RefundState | string
+  /** Tiyin: all card money given back or being given back; sent with `refundState`. */
+  refundTotal?: number
   /** R44: the latest card payment (in full, deposit or remainder) was refused, and why. */
   declineReason?: DeclineReason | string
   /** Absent only from a backend older than `ccfa4d5`. */
@@ -103,14 +112,13 @@ export interface Booking {
   remainderMarkedAt?: string
   /** E8, owner view only: the owner may undo the mark until then (UTC); later only an admin. */
   remainderMarkUndoableUntil?: string
-  /** R31: not shipped; the client does not read these. */
+  /** R31 (backend `feature/start-banner`): the stadium's cover photo, relative (`mediaUrl`). */
   stadiumCoverPhotoUrl?: string
+  /** R31: the stadium's district; absent on older stadiums. */
   stadiumDistrict?: string
+  /** R31: `5x5` … `11x11`. */
   stadiumFormat?: string
 }
-
-/** R31: `stadiumCoverPhotoUrl`, `stadiumDistrict`, `stadiumFormat` on `BookingResponse`. */
-export const BOOKING_STADIUM_FIELDS = 'BookingResponse.stadiumCoverPhotoUrl'
 
 export const BOOKINGS_KEY = ['bookings'] as const
 export const bookingKey = (id: string) => ['booking', id] as const

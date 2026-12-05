@@ -45,15 +45,19 @@ describe('Band qilindi', () => {
         cancellationDeadline: '2099-11-05T15:00:00Z',
       }),
     )
-    expect(await screen.findByRole('heading', { name: 'Band qilindi!' })).toBeInTheDocument()
-    expect(screen.getByText('Bunyodkor Arena')).toBeInTheDocument()
-    expect(screen.getByText(/20:00\u2060–\u206021:00/)).toBeInTheDocument()
-    expect(screen.getByText('Toʻlandi: 155 000 soʻm')).toBeInTheDocument()
-    expect(screen.queryByText(/Qolgani/)).not.toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Broningiz tasdiqlandi!' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Bunyodkor Arena sizni kutmoqda. Yaxshi oʻyin tilaymiz!'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Oʻyin vaqti').nextSibling).toHaveTextContent(/20:00⁠–⁠21:00/)
+    expect(screen.getByText('Toʻlangan').nextSibling).toHaveTextContent(/^155\s000 soʻm$/)
+    expect(screen.queryByText('Qolgan toʻlov')).not.toBeInTheDocument()
     expect(
       screen.getByText('Bekor qilish muddati: 5-noyabr, 2099, 20:00 gacha'),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Oʻyinlarimga oʻtish' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Bronlarimni koʻrish' })).toHaveAttribute(
       'href',
       '/games',
     )
@@ -83,12 +87,8 @@ describe('Band qilindi', () => {
         remainingAmount: 10_000_000,
       }),
     )
-    expect(await screen.findByText('Toʻlandi: 55 000 soʻm')).toBeInTheDocument()
-    expect(
-      screen.getByRole('region', { name: 'Qolgan summa: 100\u00A0000 soʻm' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Ilovada toʻlash' })).toBeInTheDocument()
-    expect(screen.getByText('yoki maydonda naqd toʻlang')).toBeInTheDocument()
+    expect((await screen.findByText('Toʻlangan')).nextSibling).toHaveTextContent(/^55\s000 soʻm$/)
+    expect(screen.getByText('Qolgan toʻlov').nextSibling).toHaveTextContent(/^100\s000 soʻm$/)
   })
 
   it('goes to Oʻyinlarim when opened without a booking', async () => {

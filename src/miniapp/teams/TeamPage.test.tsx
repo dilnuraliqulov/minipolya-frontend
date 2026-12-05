@@ -78,18 +78,18 @@ describe('Jamoam', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Chilonzor Lions' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('2 aʼzo · Sardor: Test User')).toBeInTheDocument()
+    expect(screen.getByText('Siz — jamoa sardori')).toBeInTheDocument()
     const members = await screen.findByRole('list', { name: 'Aʼzolar' })
     expect(within(members).getByText('Bobur')).toBeInTheDocument()
     expect(within(members).getAllByText('Sardor')).toHaveLength(1)
     const board = screen.getByRole('region', { name: 'Raqib qidirayotgan jamoalar' })
     expect(await within(board).findByText('Yunusobod United')).toBeInTheDocument()
-    expect(within(board).getByText('Jamoangiz toʻlaydi: 88 000 soʻm')).toBeInTheDocument()
-    expect(within(board).getByRole('link', { name: 'Qabul qilish' })).toHaveAttribute(
+    expect(within(board).getByText('88 000 soʻm')).toBeInTheDocument()
+    expect(within(board).getByRole('link', { name: /Qabul qilish/ })).toHaveAttribute(
       'href',
       '/challenges/g1?team=t1',
     )
-    expect(within(board).queryByText('Chaqiriqlarni jamoa sardori qabul qiladi.')).toBeNull()
+    expect(within(board).queryByText('Eʼlonni faqat jamoa sardori qabul qila oladi.')).toBeNull()
   })
 
   it('switches teams; a member sees no accept, remove or delete', async () => {
@@ -100,8 +100,9 @@ describe('Jamoam', () => {
       await screen.findByRole('heading', { level: 2, name: 'Sergeli Atlas' }),
     ).toBeInTheDocument()
     expect(await screen.findByText('Yunusobod United')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Qabul qilish' })).not.toBeInTheDocument()
-    expect(screen.getByText('Chaqiriqlarni jamoa sardori qabul qiladi.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Qabul qilish/ })).not.toBeInTheDocument()
+    expect(screen.getByText('Eʼlonni faqat jamoa sardori qabul qila oladi.')).toBeInTheDocument()
+    expect(screen.getByText('Sardor: Bobur')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /amallar/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Jamoani oʻchirish' })).not.toBeInTheDocument()
   })
@@ -117,7 +118,7 @@ describe('Jamoam', () => {
       'POST /api/teams/t1/invite/regenerate': { code: 'new456' },
     })
     renderApp('/team')
-    fireEvent.click(await screen.findByRole('button', { name: 'Doʻstlarni taklif qilish' }))
+    fireEvent.click(await screen.findByRole('button', { name: /Oʻyinchi qoʻshish/ }))
     const sheet = await screen.findByRole('dialog', { name: 'Doʻstlarni taklif qilish' })
     const link = 'https://t.me/minipolya_bot/app?startapp=team_abc123'
     expect(await within(sheet).findByText(link)).toBeInTheDocument()
@@ -155,28 +156,6 @@ describe('Jamoam', () => {
     expect(api.calls('POST /api/teams/t1/invite/regenerate')).toHaveLength(1)
   })
 
-  it('for the leader "Raqib qidirish" is primary, and so is inviting while the team is small', async () => {
-    stub()
-    renderApp('/team')
-    const invite = await screen.findByRole('button', { name: 'Doʻstlarni taklif qilish' })
-    // Two members: inviting is the most useful thing to do.
-    expect(invite).toHaveClass('bg-accent')
-    expect(screen.getByRole('link', { name: 'Raqib qidirish' })).toHaveClass('bg-accent')
-  })
-
-  it('from five members on, inviting steps back to a secondary button', async () => {
-    const members = [
-      { userId: ME, userName: 'Test User', role: 'leader' },
-      ...[2, 3, 4, 5].map((n) => ({ userId: `u${n}`, userName: `Player ${n}`, role: 'member' })),
-    ]
-    stub({ 'GET /api/teams/t1': { ...lions, members } })
-    renderApp('/team')
-    const invite = await screen.findByRole('button', { name: 'Doʻstlarni taklif qilish' })
-    expect(invite).not.toHaveClass('bg-accent')
-    expect(invite).toHaveClass('border-border')
-    expect(screen.getByRole('link', { name: 'Raqib qidirish' })).toHaveClass('bg-accent')
-  })
-
   it('the leader lets members share the link', async () => {
     vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', 'minipolya_bot')
     vi.stubEnv('VITE_TELEGRAM_APP_NAME', 'app')
@@ -185,7 +164,7 @@ describe('Jamoam', () => {
       'PATCH /api/teams/t1': (body: unknown) => ({ ...lions, ...(body as object) }),
     })
     renderApp('/team')
-    fireEvent.click(await screen.findByRole('button', { name: 'Doʻstlarni taklif qilish' }))
+    fireEvent.click(await screen.findByRole('button', { name: /Oʻyinchi qoʻshish/ }))
     const sheet = await screen.findByRole('dialog', { name: 'Doʻstlarni taklif qilish' })
     const toggle = await within(sheet).findByRole('switch', {
       name: 'Aʼzolar ham taklif qila oladi',
@@ -201,9 +180,7 @@ describe('Jamoam', () => {
     stub({ 'GET /api/teams/me': [{ id: 't2', name: 'Sergeli Atlas' }], 'GET /api/teams/t2': atlas })
     renderApp('/team')
     await screen.findByRole('heading', { level: 2, name: 'Sergeli Atlas' })
-    expect(
-      screen.queryByRole('button', { name: 'Doʻstlarni taklif qilish' }),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Oʻyinchi qoʻshish/ })).not.toBeInTheDocument()
   })
 
   it('a member of a team that allows it shares the link, but cannot renew it', async () => {
@@ -215,7 +192,7 @@ describe('Jamoam', () => {
       'GET /api/teams/t2/invite': { code: 'xyz789' },
     })
     renderApp('/team')
-    fireEvent.click(await screen.findByRole('button', { name: 'Doʻstlarni taklif qilish' }))
+    fireEvent.click(await screen.findByRole('button', { name: /Oʻyinchi qoʻshish/ }))
     const sheet = await screen.findByRole('dialog', { name: 'Doʻstlarni taklif qilish' })
     expect(
       await within(sheet).findByText('https://t.me/minipolya_bot/app?startapp=team_xyz789'),
@@ -240,6 +217,9 @@ describe('Jamoam', () => {
   it('deletes the team after confirming', async () => {
     const api = stub({ 'DELETE /api/teams/t1': null })
     renderApp('/team')
+    // Behind ⋯, not at the bottom of the page.
+    expect(screen.queryByRole('button', { name: 'Jamoani oʻchirish' })).not.toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Jamoa sozlamalari' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Jamoani oʻchirish' }))
     const confirm = await screen.findByRole('dialog', { name: 'Jamoani oʻchirasizmi?' })
     fireEvent.click(within(confirm).getByRole('button', { name: 'Oʻchirish' }))
@@ -250,7 +230,7 @@ describe('Jamoam', () => {
   it('has an empty state that leads to creating a team', async () => {
     stub({ 'GET /api/teams/me': [] })
     const { router } = renderApp('/team')
-    expect(await screen.findByText('Sizda hali jamoa yoʻq')).toBeInTheDocument()
+    expect(await screen.findByText('Futbol jamoangizni tuzing!')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Jamoa yaratish' }))
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/team/new'))
   })
@@ -264,14 +244,19 @@ describe('Jamoam', () => {
     await screen.findByRole('heading', { level: 2, name: 'Chilonzor Lions' })
     // The badge, not the board's filter chip of the same name.
     expect(screen.getByText('Oʻrta', { selector: 'span' })).toBeInTheDocument()
-    expect(screen.getByText('2 aʼzo · Sardor: Test User')).toBeInTheDocument()
+    expect(screen.getByText('Siz — jamoa sardori')).toBeInTheDocument()
   })
 
   it('asks the captain of a team with no level to set one', async () => {
     stub()
     renderApp('/team')
 
-    expect(await screen.findByText('Jamoangiz darajasini belgilang')).toBeInTheDocument()
+    // Two members already: inviting is ticked, the level is the step to do now.
+    const steps = await screen.findByRole('region', { name: 'Jamoani oʻyinga tayyorlang' })
+    expect(within(steps).getByText('1/3')).toBeInTheDocument()
+    expect(within(steps).getByText('Darajani belgilang')).toBeInTheDocument()
+    expect(within(steps).getByRole('button', { name: 'Darajani tanlash' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Raqib topish' })).not.toBeInTheDocument()
   })
 
   it('does not ask a member to set the level', async () => {
@@ -279,14 +264,14 @@ describe('Jamoam', () => {
     renderApp('/team')
 
     await screen.findByRole('heading', { level: 2, name: 'Sergeli Atlas' })
-    expect(screen.queryByText('Jamoangiz darajasini belgilang')).not.toBeInTheDocument()
+    expect(screen.queryByText('Darajani belgilang')).not.toBeInTheDocument()
   })
 
-  it('saves a new level from the banner', async () => {
+  it('saves a new level from the steps', async () => {
     const api = stub({ 'PATCH /api/teams/t1': { ...lions, level: 'professional' } })
     renderApp('/team')
 
-    fireEvent.click(await screen.findByText('Jamoangiz darajasini belgilang'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Darajani tanlash' }))
     const sheet = await screen.findByRole('dialog', { name: 'Jamoa darajasi' })
     fireEvent.click(within(sheet).getByRole('radio', { name: /Professional/ }))
     fireEvent.click(within(sheet).getByRole('button', { name: 'Saqlash' }))
@@ -312,7 +297,7 @@ describe('Jamoam', () => {
 
     const card = await screen.findByRole('link', { name: 'Oʻyinga oʻtish' })
     expect(card).toHaveAttribute('href', '/games/g7')
-    expect(within(card).getByText('Raqib: Delta FC')).toBeInTheDocument()
+    expect(within(card).getByText('Delta FC')).toBeInTheDocument()
     expect(within(card).getByText('Bunyodkor Arena')).toBeInTheDocument()
   })
 
@@ -340,8 +325,14 @@ describe('Jamoam', () => {
     stub({ 'GET /api/teams/t1': { ...lions, gamesPlayed: 4 } })
     renderApp('/team')
 
-    expect(await screen.findByText('Oʻynalgan oʻyinlar')).toBeInTheDocument()
-    expect(screen.getByText('4')).toBeInTheDocument()
+    expect(await screen.findByText('4 ta oʻyin oʻynagan')).toBeInTheDocument()
+  })
+
+  it('a team with no game yet looks ahead instead of showing 0', async () => {
+    stub({ 'GET /api/teams/t1': { ...lions, gamesPlayed: 0 } })
+    renderApp('/team')
+
+    expect(await screen.findByText('Birinchi oʻyin hali oldinda')).toBeInTheDocument()
   })
 
   it('shows no stats at all when the API counted nothing', async () => {
@@ -349,23 +340,34 @@ describe('Jamoam', () => {
     renderApp('/team')
 
     await screen.findByRole('heading', { level: 2, name: 'Chilonzor Lions' })
-    expect(screen.queryByText('Oʻynalgan oʻyinlar')).not.toBeInTheDocument()
+    expect(screen.getByText('2 aʼzo')).toBeInTheDocument()
+    expect(screen.queryByText(/oʻyin oʻynagan|Birinchi oʻyin/)).not.toBeInTheDocument()
   })
 
   // ---- The captain's actions, and a member's ----
 
-  it('gives the captain "Raqib qidirish" and a member the reason they have none', async () => {
+  it('gives the captain two ways to an opponent and a member the reason they have none', async () => {
+    stub({ 'GET /api/teams/t1': { ...lions, level: 'orta' } })
+    const { router } = renderApp('/team')
+
+    const find = await screen.findByRole('region', { name: 'Raqib topish' })
+    expect(await within(find).findByText('1 ta jamoa raqib kutmoqda')).toBeInTheDocument()
+    fireEvent.click(within(find).getByRole('button', { name: /Oʻyin eʼlon qilish/ }))
+    // Announcing starts at the pitches: the stadium page then offers the opponent search.
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    expect(await screen.findByText(/«Raqib jamoa qidiraman»ni bosing/)).toBeInTheDocument()
+  })
+
+  it('tells a member only the captain creates games', async () => {
     stub()
     renderApp('/team')
-
-    expect(await screen.findByRole('link', { name: 'Raqib qidirish' })).toHaveAttribute(
-      'href',
-      '/opponent',
-    )
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Sergeli Atlas' }))
-    expect(await screen.findByText('Oʻyinlarni faqat sardor yaratadi')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Raqib qidirish' })).not.toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('tab', { name: 'Sergeli Atlas' }))
+    expect(
+      await screen.findByText(
+        'Hozircha rejalashtirilgan oʻyin yoʻq. Oʻyinni sardor Bobur eʼlon qiladi — eʼlon qilinsa, shu yerda koʻrinadi.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Raqib topish' })).not.toBeInTheDocument()
   })
 
   it('lets a member leave the team after confirming', async () => {
@@ -375,6 +377,7 @@ describe('Jamoam', () => {
     })
     renderApp('/team')
 
+    fireEvent.click(await screen.findByRole('button', { name: 'Jamoa sozlamalari' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Jamoadan chiqish' }))
     const confirm = await screen.findByRole('dialog', { name: 'Jamoadan chiqasizmi?' })
     fireEvent.click(within(confirm).getByRole('button', { name: 'Chiqish' }))
@@ -395,8 +398,10 @@ describe('Jamoam', () => {
     stub({ 'GET /api/teams/me': [] })
     renderApp('/team')
 
-    expect(await screen.findByText('Sizda hali jamoa yoʻq')).toBeInTheDocument()
-    expect(screen.getByText(/maydon haqini ikki jamoa boʻlib boʻlasiz/)).toBeInTheDocument()
+    expect(await screen.findByText('Futbol jamoangizni tuzing!')).toBeInTheDocument()
+    expect(screen.getByText(/raqib toping va maydonda kuch sinashing/)).toBeInTheDocument()
+    expect(screen.getByText('Qanday ishlaydi?')).toBeInTheDocument()
+    expect(screen.getByText('Maydon narxini ikki jamoa boʻlishadi')).toBeInTheDocument()
   })
 
   it('shows a skeleton while loading', () => {
@@ -430,6 +435,7 @@ describe('Jamoa yaratish', () => {
       'POST /api/teams': created,
       'GET /api/teams/me': [{ id: 't7', name: 'Yangi Arslonlar', memberCount: 1 }],
       'GET /api/teams/t7': created,
+      'GET /api/teams/t7/invite': { code: 'abc123' },
       'GET /api/games/challenges': page([]),
     } as Parameters<typeof stubApi>[0])
     const { router } = renderApp('/team/new')
@@ -442,7 +448,9 @@ describe('Jamoa yaratish', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Oʻrta/ }))
     fireEvent.click(submit)
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/team'))
-    expect(router.state.location.search).toBe('?team=t7')
+    expect(router.state.location.search).toBe('?team=t7&invite=1')
+    // A new team's next step: its invite opens by itself.
+    expect(await screen.findByRole('dialog', { name: 'Doʻstlarni taklif qilish' })).toBeInTheDocument()
     expect(api.calls('POST /api/teams')).toEqual([{ name: 'Yangi Arslonlar', level: 'orta' }])
     expect(await screen.findByText('Jamoa yaratildi')).toBeInTheDocument()
   })

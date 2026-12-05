@@ -1,14 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  CalendarDays,
-  CalendarX,
-  Clock,
-  Hourglass,
-  Info,
-  MapPin,
-  SearchX,
-  ShieldAlert,
-} from 'lucide-react'
+import { CalendarX, Clock, Hourglass, Info, MapPin, SearchX, ShieldAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
@@ -30,7 +21,6 @@ import {
   MY_GAMES_KEY,
   type Challenge,
 } from '../api/games'
-import { bookingWhen } from '../bookings/when'
 import { CardPicker } from '../cards/CardPicker'
 import { UnclearOutcome } from '../games/UnclearOutcome'
 import { useCardChoice } from '../cards/useCardChoice'
@@ -49,14 +39,13 @@ import {
 } from '../components'
 import { formatMoney } from '../format'
 import { useGoBack } from '../lib/useGoBack'
-import { formatLabel } from '../stadiums/labels'
 import { levelLabel, type TeamLevel } from './level'
 import { markJoinPending, usePendingJoins } from './pendingJoins'
 import { useChallenges, useLedTeams } from './queries'
 import { LocationCard } from '../map/LocationCard'
-import { TeamAvatar } from './TeamAvatar'
+import { MatchBanner, Matchup } from './MatchPoster'
+import { matchWhen } from './matchWhen'
 import { usePhoneGate } from '../phone/usePhoneGate'
-import { TeamLevelBadge } from './TeamLevelBadge'
 import { chosenAmount, chosenOption, quoteChoice } from './teamQuote'
 import { TeamPaymentChoice } from './TeamPaymentChoice'
 import { PayNowLine } from '../booking/PriceBreakdown'
@@ -356,19 +345,25 @@ function AcceptForm({
   return (
     <Screen header={header} footer={footer}>
       {phone.sheet}
-      <div className="flex items-center justify-center gap-4 py-2">
-        <div className="flex w-28 flex-col items-center gap-2 text-center">
-          <TeamAvatar name={teamName} id={teamId} />
-          <span className="text-sm font-semibold text-primary">{teamName}</span>
-          <TeamLevelBadge level={teamLevel} />
+      <Card className="overflow-hidden p-0">
+        <MatchBanner
+          photoUrl={challenge.location?.coverPhotoUrl ?? challenge.stadiumPhotoUrl}
+          when={matchWhen(t, challenge.startsAt, challenge.endsAt)}
+          format={challenge.format}
+          stadiumName={challenge.stadiumName}
+          district={challenge.location?.district ?? challenge.stadiumDistrict}
+        />
+        <div className="p-4">
+          <Matchup
+            left={{ name: teamName, id: teamId, level: teamLevel }}
+            right={{
+              name: waiting,
+              id: challenge.waitingTeamId,
+              level: challenge.waitingTeamLevel,
+            }}
+          />
         </div>
-        <span className="text-md font-semibold text-secondary">{t('game.vs')}</span>
-        <div className="flex w-28 flex-col items-center gap-2 text-center">
-          <TeamAvatar name={waiting} id={challenge.waitingTeamId} />
-          <span className="text-sm font-semibold text-primary">{waiting}</span>
-          <TeamLevelBadge level={challenge.waitingTeamLevel} />
-        </div>
-      </div>
+      </Card>
 
       {mismatch && challenge.waitingTeamLevel && (
         <BottomSheet
@@ -404,24 +399,6 @@ function AcceptForm({
         />
       )}
 
-      <Card className="flex flex-col gap-3 p-4">
-        <p className="flex items-center gap-3 text-base text-primary">
-          <MapPin size={18} className="shrink-0 text-link" aria-hidden />
-          {`${challenge.stadiumName} · ${formatLabel(challenge.format)}`}
-        </p>
-        {!challenge.location && (
-          <p className="pl-8 text-sm text-secondary">{challenge.stadiumAddress}</p>
-        )}
-        <p className="flex items-center gap-3 text-base text-primary">
-          <CalendarDays size={18} className="shrink-0 text-link" aria-hidden />
-          {bookingWhen(challenge)}
-        </p>
-      </Card>
-
-      {challenge.location && (
-        <LocationCard title={t('stadium.location')} location={challenge.location} showStadium />
-      )}
-
       <TeamPaymentChoice
         quote={quote.data}
         choice={options}
@@ -438,6 +415,16 @@ function AcceptForm({
       <CardPicker choice={choice} disabled={accept.isPending} invalid={isDeclineKey(failure)} />
 
       {failure && <Notice tone={errorTone(failure)}>{t(failure)}</Notice>}
+
+      {/* Where to go, once the decision is made: below the payment, not before it. */}
+      {challenge.location ? (
+        <LocationCard title={t('stadium.location')} location={challenge.location} showStadium />
+      ) : (
+        <p className="flex items-start gap-2 text-sm text-secondary">
+          <MapPin size={16} className="mt-0.5 shrink-0 text-link" aria-hidden />
+          {challenge.stadiumAddress}
+        </p>
+      )}
     </Screen>
   )
 }

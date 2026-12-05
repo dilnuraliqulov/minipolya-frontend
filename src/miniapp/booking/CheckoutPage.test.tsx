@@ -66,40 +66,45 @@ function stub(overrides: Record<string, unknown> = {}) {
   } as Parameters<typeof stubApi>[0])
 }
 
-const payButton = () => screen.findByRole('button', { name: /^Toʻlash · / })
+const payButton = () => screen.findByRole('button', { name: /toʻlab, bron qilish$/ })
 
 describe('Checkout', () => {
   it('shows the summary, both payment options, the remainder note and the cancellation rule', async () => {
     stub()
     renderApp(URL)
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Bron qilish' }),
+      await screen.findByRole('heading', { level: 1, name: 'Bronni tasdiqlash' }),
     ).toBeInTheDocument()
     expect(await screen.findByText('Bunyodkor Arena')).toBeInTheDocument()
     expect(screen.getByText('20:00–21:00')).toBeInTheDocument()
     expect(screen.getByText('1 soat')).toBeInTheDocument()
     // The breakdown: the owner's price as set, the service fee, the total.
-    const breakdown = screen.getByRole('region', { name: 'Narx tafsiloti' })
-    expect(within(breakdown).getByText('Maydon narxi').nextSibling).toHaveTextContent(
+    const breakdown = screen.getByRole('region', { name: 'Toʻlov tafsilotlari' })
+    expect(within(breakdown).getByText('Maydon ijarasi').nextSibling).toHaveTextContent(
       '200 000 soʻm',
     )
     expect(within(breakdown).getByText('Xizmat haqi').nextSibling).toHaveTextContent('5 000 soʻm')
-    expect(within(breakdown).getByText('Jami').nextSibling).toHaveTextContent('205 000 soʻm')
+    expect(within(breakdown).getByText('Jami summa').nextSibling).toHaveTextContent('205 000 soʻm')
     const minimum = screen.getByRole('radio', { name: 'Minimal toʻlov 50 000 soʻm' })
     const full = screen.getByRole('radio', { name: 'Toʻliq toʻlov 205 000 soʻm' })
     expect(minimum).toBeChecked()
     expect(full).not.toBeChecked()
-    expect(minimum).toHaveAccessibleDescription(
-      'Hozir 50 000 soʻm, qolgani 155 000 soʻm oʻyin kuni (karta yoki naqd)',
+    // The minimum: recommended, what is paid now, and the rest on its own row.
+    expect(within(minimum).getByText('Tavsiya etiladi')).toBeInTheDocument()
+    expect(within(minimum).getByText('Hozir toʻlaysiz')).toBeInTheDocument()
+    expect(within(minimum).getByText('Oʻyin kuni toʻlaysiz').nextSibling).toHaveTextContent(
+      '155 000 soʻm',
     )
+    expect(within(minimum).getByText('Tanlangan')).toBeInTheDocument()
+    expect(within(full).queryByText('Tanlangan')).not.toBeInTheDocument()
     expect(screen.getByText(/24 soat oldingacha bekor qilsangiz/)).toBeInTheDocument()
     expect(screen.getByText('Hozir toʻlanadi').nextSibling).toHaveTextContent('50 000 soʻm')
-    expect(await payButton()).toHaveTextContent('Toʻlash · 50 000 soʻm')
+    expect(await payButton()).toHaveTextContent('50 000 soʻm toʻlab, bron qilish')
 
     fireEvent.click(full)
     expect(full).toBeChecked()
     expect(screen.getByText('Hozir toʻlanadi').nextSibling).toHaveTextContent('205 000 soʻm')
-    expect(await payButton()).toHaveTextContent('Toʻlash · 205 000 soʻm')
+    expect(await payButton()).toHaveTextContent('205 000 soʻm toʻlab, bron qilish')
   })
 
   it('offers only full payment, with the reason, when the slot has no minimum', async () => {
@@ -129,7 +134,7 @@ describe('Checkout', () => {
       ),
     ).toBeInTheDocument()
     fireEvent.click(await payButton())
-    expect(await payButton()).toHaveTextContent('Toʻlash · 205 000 soʻm')
+    expect(await payButton()).toHaveTextContent('205 000 soʻm toʻlab, bron qilish')
     await vi.waitFor(() =>
       expect(api.calls(BOOK)).toEqual([expect.objectContaining({ paymentOption: 'FULL' })]),
     )
@@ -144,9 +149,9 @@ describe('Checkout', () => {
     })
     renderApp(URL)
     expect(await screen.findByText('Toʻliq toʻlov')).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Narx tafsiloti' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Toʻlov tafsilotlari' })).not.toBeInTheDocument()
     expect(screen.getByText('Bu vaqt uchun faqat toʻliq toʻlov mavjud.')).toBeInTheDocument()
-    expect(await payButton()).toHaveTextContent('Toʻlash · 155 000 soʻm')
+    expect(await payButton()).toHaveTextContent('155 000 soʻm toʻlab, bron qilish')
   })
 
   it('takes the minimum from the slot, not from the stadium minimum', async () => {
@@ -177,7 +182,7 @@ describe('Checkout', () => {
     const api = stub({ [DETAIL]: { ...stadium, ownerId: makeUser().id } })
     const { router } = renderApp(URL)
     expect(await screen.findByText('Bu sizning maydoningiz')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^Toʻlash · / })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /toʻlab, bron qilish$/ })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Ega rejimiga oʻtish' }))
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/owner'))
     expect(api.calls(BOOK)).toEqual([])
@@ -253,7 +258,7 @@ describe('Checkout', () => {
       [BOOK]: makeBooking(),
     })
     renderApp(URL)
-    fireEvent.click(await screen.findByRole('button', { name: /Karta qoʻshish/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Yangi karta qoʻshish/ }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('Karta raqami'), {
       target: { value: '8600123456789012' },
@@ -470,7 +475,7 @@ describe('Checkout', () => {
     renderApp(URL)
     expect(await screen.findByText('Toʻlash uchun avval karta qoʻshing')).toBeInTheDocument()
     expect(await payButton()).toBeDisabled()
-    fireEvent.click(screen.getByRole('button', { name: /Karta qoʻshish/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Yangi karta qoʻshish/ }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('Karta raqami'), {
       target: { value: '8600123456789012' },

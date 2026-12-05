@@ -1,7 +1,7 @@
 import { api, type Page } from '../../shared/api'
 
 /** `stadium.format` (api-reference §1.9). */
-export const FORMATS = ['5x5', '7x7', '9x9', '11x11'] as const
+export const FORMATS = ['5x5', '6x6', '7x7', '11x11'] as const
 export type StadiumFormat = (typeof FORMATS)[number]
 
 /**

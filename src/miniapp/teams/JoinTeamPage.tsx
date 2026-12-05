@@ -145,8 +145,10 @@ export function JoinTeamPage() {
     <>
       <p className="text-center text-base text-secondary">{t('team.join.invited')}</p>
       <Card className="flex flex-col items-center gap-3 p-6">
-        <TeamAvatar name={team.name} />
-        <p className="text-center text-2xl font-bold text-primary">{team.name}</p>
+        <TeamAvatar name={team.name} id={team.id} size="lg" />
+        <p className="text-center text-2xl leading-tight font-bold break-words text-primary">
+          {team.name}
+        </p>
         {team.level && <TeamLevelBadge level={team.level} />}
         {meta && <p className="text-center text-sm text-secondary">{meta}</p>}
       </Card>

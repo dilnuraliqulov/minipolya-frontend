@@ -92,6 +92,23 @@ export function dayTitle(iso: string): string {
   })
 }
 
+/** The four parts of a working day the stadium page groups its hours in. */
+export const DAY_PARTS = ['morning', 'day', 'evening', 'night'] as const
+export type DayPart = (typeof DAY_PARTS)[number]
+
+/**
+ * Ertalab 06–12, Kunduz 12–18, Kechqurun 18–22, Tun 22–06 — an hour after midnight belongs
+ * to this working day's night, whatever its clock time.
+ */
+export function dayPart(slot: { startTime: string; afterMidnight?: boolean }): DayPart {
+  if (slot.afterMidnight === true) return 'night'
+  const hour = Number(slot.startTime.slice(0, 2))
+  if (hour >= 6 && hour < 12) return 'morning'
+  if (hour >= 12 && hour < 18) return 'day'
+  if (hour >= 18 && hour < 22) return 'evening'
+  return 'night'
+}
+
 /** `{ startTime: "20:00:00", endTime: "21:00:00" }` → `"20:00–21:00"` (Tashkent times from the API). */
 export function slotLabel(slot: { startTime: string; endTime: string }): string {
   return `${slot.startTime.slice(0, 5)}–${slot.endTime.slice(0, 5)}`

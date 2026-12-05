@@ -66,11 +66,15 @@ describe('Bosh sahifa — Raqib qidirayotgan jamoalar (E11)', () => {
     const card = within(section).getByRole('link', { name: /Bunyodkor Arena/ })
     expect(card).toHaveTextContent('Yunusobod United')
     expect(card).toHaveTextContent('Chilonzor tumani')
-    expect(card).toHaveTextContent('Jamoangiz toʻlaydi: 155 000 soʻm')
+    expect(card).toHaveTextContent('Jamoangiz toʻlaydi')
+    expect(card).toHaveTextContent('155 000 soʻm')
+    expect(card).toHaveTextContent('Raqib kutilmoqda')
     expect(card).toHaveTextContent(/Juma, 6-noyabr · 20:00/)
     expect(card).toHaveTextContent('vs')
     expect(within(card).getByTestId('opponent-unknown')).toHaveTextContent('?')
-    expect(card.querySelector('img')).toBeNull()
+    expect(card.querySelector('img')?.getAttribute('src')).toContain(
+      '/api/uploads/stadiums/s1/cover.jpg',
+    )
     expect(within(section).getByRole('link', { name: 'Hammasi' })).toHaveAttribute(
       'href',
       '/challenges',
@@ -91,7 +95,7 @@ describe('Bosh sahifa — Raqib qidirayotgan jamoalar (E11)', () => {
     renderApp('/')
     const section = (await carousel()).closest('section')!
     const card = within(section).getByRole('link', { name: /Bunyodkor Arena/ })
-    expect(card).toHaveTextContent('Jamoangiz toʻlaydi: 55 000 soʻm dan')
+    expect(card).toHaveTextContent('55 000 soʻm dan')
   })
 
   it('opens the challenge for the team a captain leads', async () => {
@@ -102,6 +106,9 @@ describe('Bosh sahifa — Raqib qidirayotgan jamoalar (E11)', () => {
       'href',
       '/challenges/g1?team=t1',
     )
+    expect(within(section).getByRole('link', { name: /Bunyodkor Arena/ })).toHaveTextContent(
+      'Qabul qilish',
+    )
   })
 
   it('opens the plain challenge for a member', async () => {
@@ -111,6 +118,9 @@ describe('Bosh sahifa — Raqib qidirayotgan jamoalar (E11)', () => {
     expect(within(section).getByRole('link', { name: /Bunyodkor Arena/ })).toHaveAttribute(
       'href',
       '/challenges/g1',
+    )
+    expect(within(section).getByRole('link', { name: /Bunyodkor Arena/ })).toHaveTextContent(
+      'Koʻrish',
     )
   })
 
@@ -146,7 +156,7 @@ describe('/challenges — the full board outside Jamoam', () => {
     stub()
     renderApp('/challenges')
     expect(await screen.findByRole('heading', { level: 1, name: TITLE })).toBeInTheDocument()
-    const accept = await screen.findByRole('link', { name: 'Qabul qilish' })
+    const accept = await screen.findByRole('link', { name: /Qabul qilish/ })
     expect(accept).toHaveAttribute('href', '/challenges/g1?team=t1')
   })
 
@@ -154,6 +164,6 @@ describe('/challenges — the full board outside Jamoam', () => {
     stub({ 'GET /api/teams/t1': team(OTHER) })
     renderApp('/challenges')
     expect(await screen.findByText('Yunusobod United')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Qabul qilish' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Qabul qilish/ })).not.toBeInTheDocument()
   })
 })

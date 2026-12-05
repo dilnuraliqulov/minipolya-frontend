@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Minus, Plus } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '../../shared/format'
@@ -10,7 +10,7 @@ import { formatPhoneInput } from '../profile/phone'
 import { FACILITIES } from '../stadiums/facilities'
 import { formatLabel, SURFACE_KEYS } from '../stadiums/labels'
 import { haptic } from '../telegram'
-import { hourLabel, STADIUM_LIMITS } from './stadiumRules'
+import { STADIUM_LIMITS } from './stadiumRules'
 
 /** A segmented choice (the design's Format / Qoplama rows): radios, 44px. */
 export function Segmented<T extends string>({
@@ -49,7 +49,7 @@ export function Segmented<T extends string>({
               }}
               className={cx(
                 'min-h-11 min-w-0 flex-1 rounded-lg px-2 text-sm font-medium transition-colors',
-                checked ? 'bg-background text-primary shadow-sm' : 'text-secondary',
+                checked ? 'bg-accent-soft font-semibold text-link-text' : 'text-secondary',
               )}
             >
               {option.label}
@@ -68,7 +68,11 @@ export function FormatField({ value, onChange }: { value: string; onChange: (v: 
       label={t('owner.field.format')}
       value={value}
       onChange={onChange}
-      options={FORMATS.map((f) => ({ value: f, label: formatLabel(f) }))}
+      // 9x9 is no longer offered; a pitch saved as 9x9 keeps it.
+      options={(value === '9x9' ? ['5x5', '6x6', '7x7', '9x9', '11x11'] : FORMATS).map((f) => ({
+        value: f,
+        label: formatLabel(f),
+      }))}
     />
   )
 }
@@ -86,10 +90,36 @@ export function SurfaceField({
       label={t('owner.field.surface')}
       value={value}
       onChange={onChange}
-      options={(['artificial', 'natural', 'hybrid'] as const).map((s) => ({
+      // Hybrid is no longer offered (owners did not know it); a pitch saved as hybrid keeps it.
+      options={(value === 'hybrid'
+        ? (['artificial', 'natural', 'hybrid'] as const)
+        : (['artificial', 'natural'] as const)
+      ).map((s) => ({
         value: s,
         label: t(SURFACE_KEYS[s]),
       }))}
+    />
+  )
+}
+
+/** Open-air or covered: `amenities.covered`, asked with the basics. */
+export function CoveredField({
+  value,
+  onChange,
+}: {
+  value: boolean
+  onChange: (covered: boolean) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <Segmented
+      label={t('owner.field.roof')}
+      value={value ? 'covered' : 'open'}
+      onChange={(v) => onChange(v === 'covered')}
+      options={[
+        { value: 'open', label: t('owner.field.roofOpen') },
+        { value: 'covered', label: t('owner.field.roofCovered') },
+      ]}
     />
   )
 }
@@ -99,10 +129,12 @@ export function PhoneField({
   value,
   onChange,
   error,
+  hint,
 }: {
   value: string
   onChange: (v: string) => void
   error?: string
+  hint?: string
 }) {
   const { t } = useTranslation()
   return (
@@ -112,6 +144,7 @@ export function PhoneField({
       inputMode="tel"
       autoComplete="tel"
       value={value}
+      hint={hint}
       error={error}
       onChange={(e) => onChange(formatPhoneInput(e.target.value))}
     />
@@ -252,14 +285,17 @@ export function DescriptionField({
 export function FacilityChips({
   value,
   onChange,
+  omit = [],
 }: {
   value: Amenities
   onChange: (next: Amenities) => void
+  /** Facilities asked elsewhere on the screen (the wizard asks `covered` with the basics). */
+  omit?: ReadonlyArray<keyof Amenities>
 }) {
   const { t } = useTranslation()
   return (
     <ul className="flex flex-wrap gap-2" aria-label={t('owner.section.facilities')}>
-      {FACILITIES.map(({ key, icon: Icon, label }) => {
+      {FACILITIES.filter(({ key }) => !omit.includes(key)).map(({ key, icon: Icon, label }) => {
         const on = value[key]
         return (
           <li key={key}>
@@ -285,67 +321,6 @@ export function FacilityChips({
         )
       })}
     </ul>
-  )
-}
-
-/** One time of day in whole hours, −/+ (design "5 Ish vaqti va narx"; D15). */
-export function HourStepper({
-  label,
-  value,
-  onChange,
-  min = 0,
-  max = 23,
-}: {
-  label: string
-  value: number
-  onChange: (hour: number) => void
-  min?: number
-  max?: number
-}) {
-  const { t } = useTranslation()
-  const labelId = useId()
-  return (
-    <div className="flex min-w-0 flex-1 flex-col gap-2">
-      <span id={labelId} className="text-sm font-medium text-secondary">
-        {label}
-      </span>
-      <div
-        role="group"
-        aria-labelledby={labelId}
-        className="flex h-12 items-center rounded-xl border border-border bg-background"
-      >
-        <button
-          type="button"
-          aria-label={t('owner.wizard.earlier', { label })}
-          disabled={value <= min}
-          onClick={() => {
-            haptic.selection()
-            onChange(value - 1)
-          }}
-          className="flex size-11 shrink-0 items-center justify-center text-primary disabled:opacity-30"
-        >
-          <Minus size={18} aria-hidden />
-        </button>
-        <output
-          aria-live="polite"
-          className="min-w-0 flex-1 text-center text-lg font-semibold text-primary tabular-nums"
-        >
-          {hourLabel(value)}
-        </output>
-        <button
-          type="button"
-          aria-label={t('owner.wizard.later', { label })}
-          disabled={value >= max}
-          onClick={() => {
-            haptic.selection()
-            onChange(value + 1)
-          }}
-          className="flex size-11 shrink-0 items-center justify-center text-primary disabled:opacity-30"
-        >
-          <Plus size={18} aria-hidden />
-        </button>
-      </div>
-    </div>
   )
 }
 

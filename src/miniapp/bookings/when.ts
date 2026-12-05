@@ -35,3 +35,8 @@ export function bookingWhen(
 export function isAhead(iso: string | undefined, now = Date.now()): iso is string {
   return iso !== undefined && new Date(iso).getTime() > now
 }
+
+/** A booking that will not be played: cancelled (by anyone) or expired unpaid. */
+export function isEnded(booking: Pick<Booking, 'status'>): boolean {
+  return booking.status === 'expired' || booking.status.startsWith('cancelled')
+}

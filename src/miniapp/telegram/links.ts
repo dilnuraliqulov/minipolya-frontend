@@ -3,10 +3,16 @@ import { getTelegramWebApp } from './webApp'
 /** Telegram allows A–Z, a–z, 0–9, _ and - in `startapp`, up to 512 characters. */
 const START_PARAM = /^[A-Za-z0-9_-]{1,512}$/
 
+/** What the bot's `/start` accepts as its payload (`StartPayloads.VALID` in the backend). */
+const START_PAYLOAD = /^[A-Za-z0-9_-]{1,64}$/
+
 /**
- * A link that opens the Mini App with `startapp=<param>` — for team and game
- * invites: `https://t.me/<bot>/<app>?startapp=<param>`. Both names are public
- * values from VITE_TELEGRAM_BOT_USERNAME / VITE_TELEGRAM_APP_NAME.
+ * A link that opens the Mini App with `startapp=<param>` — for team and game invites.
+ * With VITE_TELEGRAM_APP_NAME it is the direct link `https://t.me/<bot>/<app>?startapp=<param>`.
+ * Without one (a bot with no registered Mini App name) it is the bot's own deep link
+ * `https://t.me/<bot>?start=<param>`: the bot answers /start with its "open" button carrying
+ * the same parameter, so the invite still lands on the right screen, one tap later.
+ * Both names are public values (VITE_TELEGRAM_BOT_USERNAME / VITE_TELEGRAM_APP_NAME).
  */
 export function buildInviteLink(param: string): string {
   if (!START_PARAM.test(param)) {
@@ -15,13 +21,15 @@ export function buildInviteLink(param: string): string {
   const bot = import.meta.env.VITE_TELEGRAM_BOT_USERNAME
   const app = import.meta.env.VITE_TELEGRAM_APP_NAME
   if (!bot) throw new Error('VITE_TELEGRAM_BOT_USERNAME is not set')
-  if (!app) throw new Error('VITE_TELEGRAM_APP_NAME is not set')
-  return `https://t.me/${bot}/${app}?startapp=${param}`
+  if (app) return `https://t.me/${bot}/${app}?startapp=${param}`
+  if (!START_PAYLOAD.test(param)) throw new Error('VITE_TELEGRAM_APP_NAME is not set')
+  return `https://t.me/${bot}?start=${param}`
 }
 
 /**
- * A team's invite link: `https://t.me/<bot>/<app>?startapp=team_<code>`. Null when the bot
- * or app name is not configured (or the code cannot be a start parameter).
+ * A team's invite link: `https://t.me/<bot>/<app>?startapp=team_<code>`, or the bot's own
+ * `?start=team_<code>` without an app name (see buildInviteLink). Null when the bot name is
+ * not configured or the code cannot be a start parameter.
  */
 export function teamInviteLink(code: string): string | null {
   try {

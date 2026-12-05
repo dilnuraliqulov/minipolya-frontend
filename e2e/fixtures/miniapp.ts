@@ -320,8 +320,6 @@ export async function installMiniapp(page: Page, options: MiniappOptions): Promi
       try {
         // The real path the app reads, not just Chromium's prefers-color-scheme.
         localStorage.setItem('minipolya-miniapp-theme', theme as string)
-        // The why-us carousel, dismissed, is a separate layout case.
-        localStorage.removeItem('minipolya-miniapp-why-us-hidden')
       } catch {
         // Storage blocked: the page still renders in the default theme.
       }

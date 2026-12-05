@@ -1,13 +1,21 @@
 import { useQuery } from '@tanstack/react-query'
-import { CalendarDays, CalendarX, CircleCheck, Info } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { CalendarDays, CalendarX, Info } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatSomParts } from '../../shared/format'
 import { getAvailability, type SlotStatus, type TimeSlot } from '../api/stadiums'
-import { Button, Card, ErrorState, cx } from '../components'
+import { Button, ErrorState, cx } from '../components'
 import { formatMoney } from '../format'
 import { haptic } from '../telegram'
-import { bookingDates, dayTitle, nextDate, slotLabel, WEEKDAY_SHORT_KEYS } from './dates'
+import {
+  bookingDates,
+  DAY_PARTS,
+  dayPart,
+  dayTitle,
+  nextDate,
+  slotLabel,
+  WEEKDAY_SHORT_KEYS,
+  type DayPart,
+} from './dates'
 import { availabilityKey } from './queries'
 
 /**
@@ -111,7 +119,8 @@ const UNAVAILABLE_KEYS = {
   past: 'slots.past',
 } as const satisfies Record<Exclude<SlotStatus, 'free'>, string>
 
-function SlotRow({
+/** One hour as a tile: its start, "–end" under it; taken hours struck through and disabled. */
+function SlotTile({
   slot,
   checked,
   onSelect,
@@ -122,15 +131,11 @@ function SlotRow({
 }) {
   const { t } = useTranslation()
   const label = slotLabel(slot)
+  const start = slot.startTime.slice(0, 5)
+  const end = slot.endTime.slice(0, 5)
   const price = slot.available ? slot.pricePerHour : undefined
   // An hour after midnight belongs to this working day but happens the next morning.
   const night = slot.afterMidnight === true ? t('slots.night') : undefined
-  const nightPill =
-    night === undefined ? null : (
-      <span className="rounded-sm bg-neutral-soft px-2 py-0.5 text-2xs font-semibold text-secondary">
-        {night}
-      </span>
-    )
 
   if (price === undefined) {
     const state =
@@ -144,14 +149,10 @@ function SlotRow({
         aria-checked={false}
         aria-label={night === undefined ? `${label}, ${state}` : `${label}, ${night}, ${state}`}
         disabled
-        className="flex min-h-13 items-center gap-2 rounded-xl border border-border bg-surface px-4"
+        className="flex h-15 flex-col items-center justify-center rounded-xl border border-border bg-surface text-secondary opacity-60"
       >
-        <span className="text-md font-semibold text-secondary">{label}</span>
-        {nightPill}
-        <span className="flex-1" />
-        <span className="rounded-sm bg-border px-3 py-1 text-xs font-semibold text-secondary">
-          {state}
-        </span>
+        <span className="text-md font-semibold line-through">{start}</span>
+        <span className="text-xs line-through">–{end}</span>
       </button>
     )
   }
@@ -161,63 +162,52 @@ function SlotRow({
       type="button"
       role="radio"
       aria-checked={checked}
-      aria-label={
-        night === undefined
-          ? `${label}, ${formatMoney(price)}`
-          : `${label}, ${night}, ${formatMoney(price)}`
-      }
+      aria-label={[
+        label,
+        night,
+        formatMoney(price),
+        slot.discountPercent !== undefined ? `-${slot.discountPercent}%` : undefined,
+        slot.hasWaitingGame ? t('slots.waitingGame') : undefined,
+      ]
+        .filter(Boolean)
+        .join(', ')}
       onClick={() => {
         haptic.selection()
         onSelect()
       }}
       className={cx(
-        'flex min-h-13 items-center gap-2 rounded-xl px-4 py-3 text-left',
+        'relative flex h-15 flex-col items-center justify-center rounded-xl',
         checked ? 'bg-accent text-on-accent' : 'border border-border bg-background text-primary',
       )}
     >
-      <span className="flex flex-col gap-2">
-        <span className="flex items-center gap-2">
-          <span className="text-md font-semibold whitespace-nowrap">{label}</span>
-          {nightPill}
-        </span>
-        {slot.hasWaitingGame && (
-          <span className="self-start rounded-xl bg-warning-soft px-3 py-2 text-xs font-semibold text-warning-text">
-            {t('slots.waitingGame')}
-          </span>
-        )}
-      </span>
-      <span className="flex-1" />
-      {slot.originalPrice !== undefined && (
-        <span
-          className={cx('text-sm whitespace-nowrap line-through', !checked && 'text-secondary')}
-        >
-          {formatSomParts(slot.originalPrice).amount}
-        </span>
-      )}
-      <span className="text-md font-medium whitespace-nowrap">{formatMoney(price)}</span>
+      <span className="text-md font-semibold">{start}</span>
+      <span className={cx('text-xs', !checked && 'text-secondary')}>–{end}</span>
       {slot.discountPercent !== undefined && (
         <span
           className={cx(
-            'rounded-xs px-2 py-1 text-2xs font-bold',
+            'absolute -top-2 right-1.5 rounded-xs px-1.5 py-0.5 text-2xs font-bold',
             checked ? 'bg-on-accent text-accent' : 'bg-accent-soft text-link-text',
           )}
+          aria-hidden
         >
           -{slot.discountPercent}%
         </span>
       )}
-      {checked ? (
-        <CircleCheck size={22} aria-hidden />
-      ) : (
-        <span className="size-5 shrink-0 rounded-full border border-border" aria-hidden />
+      {slot.hasWaitingGame && (
+        <span
+          className="absolute top-1.5 left-1.5 size-2 rounded-full bg-warning-text"
+          aria-hidden
+        />
       )}
     </button>
   )
 }
 
 /**
- * The hours of one day from GET /api/stadiums/{id}/availability, each with
- * its own player price. Exactly one can be chosen (CLAUDE.md: one slot per
- * booking); unavailable hours are disabled.
+ * The hours of one day from GET /api/stadiums/{id}/availability, grouped into parts of the day
+ * (Ertalab · Kunduz · Kechqurun · Tun, each with how many are free) and shown three to a row.
+ * Exactly one can be chosen (CLAUDE.md: one slot per booking); unavailable hours are disabled.
+ * Each free hour has its own player price, shown for the chosen one in the booking bar.
  */
 export function SlotList({
   stadiumId,
@@ -226,6 +216,7 @@ export function SlotList({
   onSelect,
   onDateChange,
   lastDate,
+  initialStart,
 }: {
   stadiumId: string
   date: string
@@ -233,6 +224,8 @@ export function SlotList({
   onSelect: (slot: TimeSlot) => void
   onDateChange: (iso: string) => void
   lastDate: string
+  /** `"20:00"`: chosen as soon as the hours load, when it is free (the card's hour chips). */
+  initialStart?: string
 }) {
   const { t } = useTranslation()
   const availability = useQuery({
@@ -243,21 +236,42 @@ export function SlotList({
   const anyFree = slots.some((slot) => slot.available)
   const following = nextDate(date)
 
+  const parts = DAY_PARTS.map((part) => {
+    const inPart = slots.filter((slot) => dayPart(slot) === part)
+    return { part, slots: inPart, free: inPart.filter((slot) => slot.available).length }
+  }).filter((group) => group.slots.length > 0)
+  const [chosenPart, setChosenPart] = useState<{ date: string; part: DayPart } | null>(null)
+  const selectedPart = selected ? dayPart(selected) : undefined
+  const part =
+    (chosenPart?.date === date ? chosenPart.part : undefined) ??
+    selectedPart ??
+    parts.find((group) => group.free > 0)?.part ??
+    parts[0]?.part
+  const shown = parts.find((group) => group.part === part)?.slots ?? []
+
+  // The hour a card's chip asked for, once, when it is free.
+  const applied = useRef(false)
+  useEffect(() => {
+    if (applied.current || initialStart === undefined || !availability.data) return
+    applied.current = true
+    const slot = availability.data.slots.find(
+      (candidate) => candidate.available && candidate.startTime.slice(0, 5) === initialStart,
+    )
+    if (slot) onSelect(slot)
+  }, [availability.data, initialStart, onSelect])
+
   return (
-    <section className="flex flex-col gap-3" aria-labelledby={`slots-${date}`}>
-      <h3 id={`slots-${date}`} className="flex h-11 items-center text-title font-bold text-primary">
-        {dayTitle(date)}
-      </h3>
+    <section className="flex flex-col gap-3" aria-label={dayTitle(date)}>
       {availability.isPending ? (
-        <div role="status" aria-label={t('common.loading')} className="flex flex-col gap-3">
+        <div role="status" aria-label={t('common.loading')} className="grid grid-cols-3 gap-2">
           {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="h-13 rounded-xl bg-skeleton motion-safe:animate-pulse" />
+            <div key={i} className="h-15 rounded-xl bg-skeleton motion-safe:animate-pulse" />
           ))}
         </div>
       ) : availability.isError ? (
         <ErrorState onRetry={() => void availability.refetch()} />
       ) : !anyFree ? (
-        <Card className="flex flex-col items-center gap-3 p-6 text-center">
+        <div className="flex flex-col items-center gap-3 p-2 text-center">
           <span className="flex size-14 items-center justify-center rounded-full bg-bar text-secondary">
             <CalendarX size={26} aria-hidden />
           </span>
@@ -268,12 +282,57 @@ export function SlotList({
               {t('slots.seeDay', { day: dayTitle(following) })}
             </Button>
           )}
-        </Card>
+        </div>
       ) : (
         <>
-          <div role="radiogroup" aria-label={t('slots.time')} className="flex flex-col gap-3">
-            {slots.map((slot) => (
-              <SlotRow
+          {parts.length > 1 && (
+            <div
+              role="tablist"
+              aria-label={t('slots.dayPart')}
+              className="grid gap-1 rounded-xl border border-border bg-surface p-1"
+              style={{ gridTemplateColumns: `repeat(${parts.length}, minmax(0, 1fr))` }}
+            >
+              {parts.map((group) => {
+                const active = group.part === part
+                return (
+                  <button
+                    key={group.part}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      haptic.selection()
+                      setChosenPart({ date, part: group.part })
+                    }}
+                    className={cx(
+                      'flex min-h-12 flex-col items-center justify-center rounded-lg border px-1',
+                      active ? 'border-border bg-background' : 'border-transparent',
+                    )}
+                  >
+                    <span
+                      className={cx(
+                        'truncate text-sm font-semibold',
+                        active ? 'text-primary' : 'text-secondary',
+                      )}
+                    >
+                      {t(`slots.part.${group.part}`)}
+                    </span>
+                    <span
+                      className={cx(
+                        'text-2xs',
+                        active && group.free > 0 ? 'font-semibold text-link' : 'text-secondary',
+                      )}
+                    >
+                      {t('slots.partFree', { count: group.free })}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          <div role="radiogroup" aria-label={t('slots.time')} className="grid grid-cols-3 gap-2">
+            {shown.map((slot) => (
+              <SlotTile
                 key={slot.startTime}
                 slot={slot}
                 checked={selected?.startTime === slot.startTime}

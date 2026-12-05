@@ -7,7 +7,8 @@ import { createTeam, MY_TEAMS_KEY } from '../api/teams'
 import { BottomBar, Button, Header, Input, Screen, useToast } from '../components'
 import { useGoBack } from '../lib/useGoBack'
 import type { TeamLevel } from './level'
-import { TeamAvatar } from './TeamAvatar'
+import { initials } from '../profile/profile'
+import { TeamLevelBadge } from './TeamLevelBadge'
 import { TeamLevelCards } from './TeamLevelCards'
 
 /** The design's hint: 3–24 characters (the API allows up to 100). */
@@ -35,7 +36,8 @@ export function TeamCreatePage() {
     onSuccess: (team) => {
       toast.show(t('team.created'), 'success')
       void queryClient.invalidateQueries({ queryKey: MY_TEAMS_KEY })
-      navigate(`/team?team=${team.id}`, { replace: true })
+      // The next thing a new team needs is its players: the invite opens straight away.
+      navigate(`/team?team=${team.id}&invite=1`, { replace: true })
     },
     onError: (error) => toast.show(errorMessage(error), 'danger'),
   })
@@ -56,9 +58,19 @@ export function TeamCreatePage() {
         </BottomBar>
       }
     >
-      <p className="text-base text-secondary">{t('team.createIntro')}</p>
-      <div className="flex justify-center py-4">
-        <TeamAvatar name={trimmed || '?'} size="lg" />
+      <p className="text-base text-secondary">{`${t('team.createIntro')} ${t('team.createNext')}`}</p>
+      {/* A preview of the team card; its colour is the team's own, known once it exists. */}
+      <div className="flex flex-col items-center gap-2 py-4">
+        <span
+          aria-hidden
+          className="flex size-16 items-center justify-center rounded-full border-2 border-dashed border-border bg-surface text-xl font-bold text-primary"
+        >
+          {trimmed ? initials(trimmed) : '?'}
+        </span>
+        <span className="min-h-7 max-w-full text-xl leading-tight font-bold break-words text-primary">
+          {trimmed}
+        </span>
+        {level && <TeamLevelBadge level={level} />}
       </div>
       <Input
         label={t('team.name')}

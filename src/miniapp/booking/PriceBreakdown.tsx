@@ -14,6 +14,8 @@ export function PriceBreakdown({
   serviceFee,
   total,
   className,
+  title,
+  totalLabel,
 }: {
   /** "Maydon narxi", or "Maydon ulushi (yarmi)" for a team. */
   pitchLabel: string
@@ -21,6 +23,10 @@ export function PriceBreakdown({
   serviceFee: number
   total: number
   className?: string
+  /** The heading; "Narx tafsiloti" by default. */
+  title?: string
+  /** The last row's label; "Jami" by default. */
+  totalLabel?: string
 }) {
   const { t } = useTranslation()
   return (
@@ -34,7 +40,7 @@ export function PriceBreakdown({
         className="flex items-center gap-2 text-lg font-semibold text-primary"
       >
         <ReceiptText size={18} className="text-link" aria-hidden />
-        {t('checkout.breakdown')}
+        {title ?? t('checkout.breakdown')}
       </h2>
       <dl className="flex flex-col gap-2 text-base">
         <div className="flex justify-between gap-3">
@@ -46,7 +52,9 @@ export function PriceBreakdown({
           <dd className="text-primary tabular-nums">{formatMoney(serviceFee)}</dd>
         </div>
         <div className="flex justify-between gap-3 border-t border-border pt-2">
-          <dt className="text-md font-semibold text-primary">{t('checkout.total')}</dt>
+          <dt className="text-md font-semibold text-primary">
+            {totalLabel ?? t('checkout.total')}
+          </dt>
           <dd className="text-md font-bold text-primary tabular-nums">{formatMoney(total)}</dd>
         </div>
       </dl>

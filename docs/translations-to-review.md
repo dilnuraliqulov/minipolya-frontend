@@ -322,10 +322,11 @@ Placeholders such as `{{count}}` must stay as they are.
 | `bookings.past` | Oʻtgan | Прошедшие | Past |
 | `bookings.listLabel` | Bronlar | Брони | Bookings |
 | `bookings.emptyTitle` | Hali bronlar yoʻq | Броней пока нет | No bookings yet |
-| `bookings.emptyText` | Maydon tanlab, birinchi bronni qiling. | Выберите поле и сделайте первую бронь. | Pick a pitch and make your first booking. |
+| `bookings.emptyText` | Maydon tanlang, vaqtni belgilang va oʻyinni boshlang. | Выберите поле, назначьте время и начинайте игру. | Pick a pitch, set a time and start playing. |
+| `bookings.emptyUpcomingTitle` | Birinchi oʻyiningizni rejalashtiring! | Запланируйте свою первую игру! | Plan your first game! |
 | `bookings.emptyPastTitle` | Oʻtgan bronlar yoʻq | Прошедших броней нет | No past bookings |
 | `bookings.emptyPastText` | Oʻynab boʻlgan bronlaringiz shu yerda koʻrinadi. | Здесь появятся брони, по которым вы уже сыграли. | Bookings you have played will show here. |
-| `bookings.findPitch` | Maydon topish | Найти поле | Find a pitch |
+| `bookings.findPitch` | Maydon tanlash | Выбрать поле | Pick a pitch |
 | `bookings.more` | Yana koʻrsatish | Показать ещё | Show more |
 | `bookings.remainder` | Qoldiq: {{amount}} | Остаток: {{amount}} | Left to pay: {{amount}} |
 | `booked.headerTitle` | Bron | Бронь | Booking |
@@ -390,8 +391,8 @@ Placeholders such as `{{count}}` must stay as they are.
 | `games.teamGame` | Jamoa vs jamoa | Команда на команду | Team vs team |
 | `games.friendsGame` | Doʻstlar oʻyini | Игра с друзьями | Friends game |
 | `games.openGame` | Ochiq oʻyin | Открытая игра | Open game |
-| `team.emptyTitle` | Sizda hali jamoa yoʻq | У вас пока нет команды | You have no team yet |
-| `team.emptyText` | Jamoa yarating va boshqa jamoalar bilan oʻynang. | Создайте команду и играйте с другими командами. | Create a team and play against other teams. |
+| `team.emptyTitle` | Futbol jamoangizni tuzing! | Соберите свою футбольную команду! | Build your football team! |
+| `team.emptyText` | Doʻstlaringizni bir jamoaga toʻplang, raqib toping va maydonda kuch sinashing. | Объедините друзей в команду, найдите соперника и померьтесь силами на поле. | Bring your friends together, find an opponent and test yourselves on the pitch. |
 | `team.create` | Jamoa yaratish | Создать команду | Create a team |
 | `team.newTeam` | Yangi jamoa | Новая команда | New team |
 | `team.pick` | Jamoa | Команда | Team |
@@ -1025,7 +1026,6 @@ Placeholders such as `{{count}}` must stay as they are.
 | `team.leaveText` | «{{name}}» jamoasidan chiqasiz. Qaytish uchun sardordan havola soʻrang. | Вы выйдете из команды «{{name}}». Чтобы вернуться, попросите ссылку у капитана. | You will leave {{name}}. To come back, ask the captain for a link. |
 | `team.leaveConfirm` | Chiqish | Выйти | Leave |
 | `team.left` | Jamoadan chiqdingiz | Вы вышли из команды | You left the team |
-| `team.emptyHow` | Jamoa tuzasiz, raqib qidirasiz va maydon haqini ikki jamoa boʻlib boʻlasiz. | Создайте команду, найдите соперника и разделите стоимость поля на две команды. | Create a team, find an opponent, and split the pitch between the two sides. |
 | `chat.today` | Bugun | Сегодня | Today |
 | `chat.yesterday` | Kecha | Вчера | Yesterday |
 | `chat.newMessages` | Yangi xabarlar | Новые сообщения | New messages |
@@ -1093,6 +1093,117 @@ and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not
 | `owner.prices.receives` | Karta orqali toʻlanganda sizga tushadi: {{amount}} (ATMOS komissiyasidan keyin) | При оплате картой вы получите: {{amount}} (после комиссии ATMOS) | Paid by card, you receive: {{amount}} (after the ATMOS fee) |
 | `owner.wizard.playerPriceNote` | Oʻyinchilar aynan shu narxni koʻradi. Platformaning xizmat haqi ustiga alohida qoʻshiladi va sizdan olinmaydi; karta toʻlovida ATMOS komissiyasi sizning qismingizdan olinadi. | Игроки видят именно эту цену. Сервисный сбор платформы добавляется сверху отдельно и с вас не берётся; при оплате картой комиссия ATMOS удерживается из вашей части. | Players see exactly this price. The platform’s service fee is added on top separately and is not taken from you; on card payments ATMOS takes its fee from your part. |
 | `owner.terms.playerPays` | Oʻyinchi hozir toʻlaydi: {{amount}} (xizmat haqi ichida) | Игрок платит сейчас: {{amount}} (сервисный сбор внутри) | The player pays now: {{amount}} (service fee included) |
+| `booking.ended.byUser` | Bron bekor qilindi | Бронь отменена | Booking cancelled |
+| `booking.ended.byOwner` | Maydon egasi bronni bekor qildi | Владелец поля отменил бронь | The pitch owner cancelled the booking |
+| `booking.ended.opponentLeft` | Raqib jamoa chiqib ketdi, bron bekor qilindi | Команда соперника вышла, бронь отменена | The other team left, so the booking was cancelled |
+| `booking.ended.expired` | Toʻlov vaqtida kelmadi, bron muddati oʻtdi | Оплата не поступила вовремя, бронь истекла | Payment did not arrive in time, so the booking expired |
+| `booking.ended.at` | {{date}}, {{time}} | {{date}}, {{time}} | {{date}}, {{time}} |
+| `booking.ended.bookAgain` | Yangi bron qilish | Забронировать снова | Book again |
+| `booking.ended.otherPitch` | Boshqa maydon topish | Найти другое поле | Find another pitch |
+| `booking.ended.support` | Savolingiz bormi? Yordam xizmatiga yozing | Есть вопросы? Напишите в поддержку | Any questions? Write to support |
+| `booking.refund.title` | Pulni qaytarish | Возврат денег | Refund |
+| `booking.refund.refunded` | Qaytarildi | Возвращено | Refunded |
+| `booking.refund.refundedText` | Toʻlov qilingan kartangizga qaytarildi. | Деньги возвращены на карту, с которой вы платили. | The money has gone back to the card you paid with. |
+| `booking.refund.inProgress` | Jarayonda | В процессе | In progress |
+| `booking.refund.inProgressText` | Toʻlov qilingan kartangizga avtomatik qaytariladi. | Деньги автоматически вернутся на карту, с которой вы платили. | The money will go back to the card you paid with automatically. |
+| `booking.refund.failed` | Kechikmoqda | Задерживается | Delayed |
+| `booking.refund.failedText` | Qaytarishda muammo chiqdi. Biz uni hal qilamiz — savolingiz boʻlsa, yordam xizmatiga yozing. | При возврате возникла проблема. Мы её решим — если есть вопросы, напишите в поддержку. | Something went wrong with the refund. We will sort it out — if you have questions, write to support. |
+| `booking.refund.method` | Qaytarish usuli | Способ возврата | Refund method |
+| `booking.refund.card` | Bank kartasi | Банковская карта | Bank card |
+| `booking.refund.none` | Bu bron uchun toʻlov qaytarilmadi. | По этой брони деньги не возвращались. | Nothing was refunded for this booking. |
+| `home.challengePays` | Jamoangiz toʻlaydi | Ваша команда платит | Your team pays |
+| `home.challengeFrom` | {{amount}} dan | от {{amount}} | from {{amount}} |
+| `home.challengeView` | Koʻrish | Смотреть | View |
+| `team.menu` | Jamoa sozlamalari | Настройки команды | Team settings |
+| `team.you` | siz | вы | you |
+| `team.stats.members` | Aʼzolar | Участники | Members |
+| `team.find.title` | Raqib topish | Найти соперника | Find an opponent |
+| `team.find.announce` | Oʻyin eʼlon qilish | Объявить игру | Announce a game |
+| `team.find.announceText` | Maydon va vaqtni tanlang — raqib jamoa sizni topadi | Выберите поле и время — команда-соперник найдёт вас | Pick a pitch and a time — an opposing team will find you |
+| `team.find.accept` | Chaqiriqni qabul qilish | Принять вызов | Take a challenge |
+| `team.find.waiting` | Raqib izlayotganlar: {{count}} | Ищут соперника: {{count}} | Looking for an opponent: {{count}} |
+| `team.find.none` | Hozircha chaqiriq yoʻq | Пока вызовов нет | No challenges yet |
+| `team.find.hint` | Maydon va vaqtni tanlang, soʻng «Raqib jamoa qidiraman»ni bosing | Выберите поле и время, затем нажмите «Найду команду-соперника» | Pick a pitch and a time, then tap “Find an opposing team” |
+| `team.inviteRow.solo` | Hozircha jamoada faqat siz — doʻstlaringizni chaqiring | Пока в команде только вы — позовите друзей | For now it’s just you — invite your friends |
+| `team.empty.how` | Qanday ishlaydi? | Как это работает? | How does it work? |
+| `team.empty.step1` | Jamoa tuzing va doʻstlaringizni havola orqali taklif qiling | Создайте команду и пригласите друзей по ссылке | Create a team and invite your friends with a link |
+| `team.empty.step2` | Maydon va vaqtni tanlab raqib izlang yoki tayyor chaqiriqni qabul qiling | Выберите поле и время, чтобы найти соперника, или примите готовый вызов | Pick a pitch and a time to find an opponent, or take a challenge that’s already open |
+| `team.empty.step3` | Maydon narxini ikki jamoa boʻlishadi | Стоимость поля команды делят между собой | The two teams share the pitch price |
+| `team.empty.join` | Doʻstingiz jamoasiga qoʻshilmoqchimisiz? Sardordan taklif havolasini soʻrang. | Хотите вступить в команду друга? Попросите у капитана ссылку-приглашение. | Want to join a friend’s team? Ask the captain for the invite link. |
+| `team.createNext` | Keyin doʻstlaringizni havola orqali chaqirasiz. | Затем позовёте друзей по ссылке. | Then you’ll invite your friends with a link. |
+| `owner.wizard.intro.title` | Maydoningizni MiniPolyaʼga qoʻshing | Добавьте своё поле в MiniPolya | Add your pitch to MiniPolya |
+| `owner.wizard.intro.text` | Oʻyinchilar maydoningizni topadi, boʻsh soatlarni koʻradi va oldindan toʻlab band qiladi. | Игроки найдут ваше поле, увидят свободные часы и забронируют с предоплатой. | Players find your pitch, see the free hours and book them paid in advance. |
+| `owner.wizard.intro.restored` | Oldingi safar kiritganlaringiz saqlangan. Rasmlarni qayta tanlashingiz kerak boʻladi. | Введённое в прошлый раз сохранено. Фотографии нужно будет выбрать заново. | What you entered last time is saved. You will need to pick the photos again. |
+| `owner.wizard.intro.needTitle` | Tayyorlab qoʻying | Подготовьте | Have these ready |
+| `owner.wizard.intro.needPlace` | Maydon joyi va manzili | Место и адрес поля | Where the pitch is and its address |
+| `owner.wizard.intro.needPhotos` | Kamida 3 ta rasm | Не меньше 3 фотографий | At least 3 photos |
+| `owner.wizard.intro.needHours` | Ish vaqti va 1 soatlik narx | Часы работы и цену за час | Opening hours and the price per hour |
+| `owner.wizard.intro.duration` | Taxminan 5 daqiqa. Kiritganlaringiz shu telefonda saqlanib boradi. | Примерно 5 минут. Введённое сохраняется на этом телефоне. | About 5 minutes. What you type is kept on this phone as you go. |
+| `owner.wizard.intro.afterTitle` | Yuborganingizdan keyin | После отправки | After you send it |
+| `owner.wizard.intro.afterCheck` | Arizani tekshiramiz | Проверим заявку | We check the application |
+| `owner.wizard.intro.start` | Boshlash | Начать | Start |
+| `owner.wizard.intro.resume` | Davom ettirish | Продолжить | Continue |
+| `owner.wizard.intro.startOver` | Qaytadan boshlash | Начать заново | Start over |
+| `owner.wizard.phoneHint` | Administrator va oʻyinchilar shu raqamga qoʻngʻiroq qiladi | По этому номеру позвонят администратор и игроки | The administrator and players will call this number |
+| `owner.wizard.photoTips` | Yaxshi rasm: kunduzi, telefonni yotqizib, butun maydon koʻrinadigan qilib oling. Birinchi rasm muqova boʻladi, oʻyinchilar uni birinchi koʻradi. | Хорошее фото: днём, горизонтально, чтобы было видно всё поле. Первое фото станет обложкой — его игроки видят первым. | A good photo: in daylight, phone held sideways, the whole pitch in view. The first photo is the cover — players see it first. |
+| `owner.wizard.leaveTitle` | Chiqib ketasizmi? | Выйти? | Leave? |
+| `owner.wizard.leaveText` | Yozganlaringiz shu telefonda saqlanadi, lekin tanlangan rasmlarni qayta tanlashingiz kerak boʻladi. | Введённое сохранится на этом телефоне, но выбранные фотографии придётся выбрать заново. | What you typed stays on this phone, but you will need to pick the photos again. |
+| `owner.wizard.playerPriceNote` | Oʻyinchilar maydon narxini aynan shunday koʻradi. Platforma xizmat haqi oʻyinchidan alohida olinadi, sizning daromadingizdan emas. Karta orqali toʻlovda bank komissiyasi sizga tushadigan summadan ushlanadi. | Игроки видят цену поля именно такой. Сервисный сбор платформы берётся с игрока отдельно, а не из вашего дохода. При оплате картой банковская комиссия удерживается из суммы, которая приходит вам. | Players see the pitch price exactly as you set it. The platform’s service fee is charged to the player separately, not taken from your income. For card payments the bank fee is deducted from the amount you receive. |
+| `owner.wizard.stepCall` | Administrator sizga qoʻngʻiroq qiladi | Администратор вам позвонит | The administrator calls you |
+| `owner.wizard.stepContract` | Shartnoma tuzamiz | Заключаем договор | We sign a contract |
+| `owner.field.roof` | Usti | Крыша | Roof |
+| `owner.field.roofOpen` | Usti ochiq | Открытое | Open-air |
+| `owner.field.roofCovered` | Usti yopiq | Крытое | Covered |
+| `welcome.title` | Xush kelibsiz! | Добро пожаловать! | Welcome! |
+| `welcome.text` | Toshkentdagi mini-maydonlarni bir necha bosishda bron qiling. | Бронируйте мини-поля Ташкента в пару касаний. | Book mini pitches in Tashkent in a few taps. |
+| `welcome.bookTitle` | Maydon toping va bron qiling | Найдите поле и забронируйте | Find a pitch and book it |
+| `welcome.bookText` | Boʻsh soatlarni koʻring, kartangiz bilan toʻlang. | Смотрите свободные часы и платите картой. | See the free hours and pay by card. |
+| `welcome.teamTitle` | Jamoa bilan oʻynang | Играйте командой | Play as a team |
+| `welcome.teamText` | Jamoa tuzing, raqib toping, maydon narxini boʻlishing. | Соберите команду, найдите соперника, разделите стоимость поля. | Build a team, find an opponent, split the pitch price. |
+| `welcome.payTitle` | Xotirjam toʻlov | Спокойная оплата | Worry-free payment |
+| `welcome.payText` | Vaqtida bekor qilsangiz, pulingiz qaytariladi. | Отмените вовремя — деньги вернутся. | Cancel in time and your money comes back. |
+| `welcome.language` | Ilova tili | Язык приложения | App language |
+| `welcome.start` | Boshlash | Начать | Get started |
+| `team.captainYou` | Siz — jamoa sardori | Вы — капитан команды | You’re the team captain |
+| `team.heroGames` | {{count}} ta oʻyin oʻynagan | Сыграно игр: {{count}} | {{count}} games played |
+| `team.heroNoGames` | Birinchi oʻyin hali oldinda | Первая игра ещё впереди | The first game is still ahead |
+| `team.leaderCreatesGames` | Oʻyinlarni sardor {{name}} eʼlon qiladi. Oʻynamoqchi boʻlsangiz, unga ayting. | Игры объявляет капитан {{name}}. Хотите сыграть — скажите ему. | Games are announced by the captain, {{name}}. Want to play? Let them know. |
+| `team.leaderAccepts` | Eʼlonni faqat jamoa sardori qabul qila oladi. | Принять объявление может только капитан команды. | Only the team captain can accept an announcement. |
+| `team.challengesEmpty` | Hozircha raqib qidirayotgan jamoa yoʻq. | Сейчас никто не ищет соперника. | No team is looking for an opponent right now. |
+| `team.challengesEmptyLevel` | «{{level}}» darajasida hozircha eʼlon yoʻq. | Объявлений уровня «{{level}}» пока нет. | No announcements at {{level}} level yet. |
+| `team.challengesShowAll` | Barcha darajalarni koʻrish | Показать все уровни | Show all levels |
+| `team.find.announceText` | Maydon va vaqtni tanlang, narxni raqib bilan teng boʻlishasiz | Выберите поле и время — стоимость разделите с соперником поровну | Pick a pitch and a time — you split the price with your opponent |
+| `team.find.accept` | Eʼlonlardan tanlash | Выбрать из объявлений | Pick an announcement |
+| `team.find.waiting` | {{count}} ta jamoa raqib kutmoqda | Ждут соперника: {{count}} | {{count}} teams waiting for an opponent |
+| `team.find.none` | Hozircha yoʻq — birinchi boʻlib eʼlon qiling | Пока нет — объявите игру первыми | None yet — be the first to announce |
+| `team.empty.step2` | Maydon va vaqtni tanlab oʻyin eʼlon qiling yoki boshqa jamoa eʼlonini qabul qiling | Объявите игру, выбрав поле и время, или примите объявление другой команды | Announce a game by picking a pitch and a time, or accept another team’s announcement |
+| `team.levelBanner.title` | Jamoangiz darajasini belgilang | Укажите уровень команды | Set your team’s level |
+| `team.levelBanner.text` | Teng kuchli raqiblar eʼloningizni tezroq topadi. | Соперники вашего уровня быстрее найдут ваше объявление. | Opponents of your level will find your announcement sooner. |
+| `team.levelConfirm.text` | Kuchlar teng boʻlmasligi mumkin. Qabul qilsangiz, oʻyin baribir oʻtkaziladi. | Силы могут оказаться неравными. Если примете, игра всё равно состоится. | The sides may not be evenly matched. If you accept, the game still goes ahead. |
+| `team.deleteText` | «{{name}}» jamoasi va aʼzolar roʻyxati butunlay oʻchiriladi. Buni qaytarib boʻlmaydi. | Команда «{{name}}» и её состав будут удалены навсегда. Это нельзя отменить. | “{{name}}” and its member list will be deleted for good. This can’t be undone. |
+| `team.holdExplain` | Raqib topilguncha pul kartangizda vaqtincha bloklanadi, yechilmaydi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi. | Пока соперник не найден, деньги временно заблокированы на карте и не списываются. Присоединится соперник — спишутся, не найдётся — вернутся полностью. | Until an opponent is found, the money is only blocked on your card, not charged. It is charged when an opponent joins and released in full if none is found. |
+| `team.solo.title` | Jamoangizni toʻldiring | Соберите команду | Fill your team |
+| `team.solo.text` | Hozircha jamoada faqat siz. Havolani yuboring — doʻstlaringiz bir bosishda qoʻshiladi. | Пока в команде только вы. Отправьте ссылку — друзья присоединятся в одно касание. | For now it’s just you. Send the link — your friends join in one tap. |
+| `team.solo.action` | Doʻstlarni taklif qilish | Пригласить друзей | Invite friends |
+| `opponent.rules` | Raqib topilguncha pul kartangizda vaqtincha bloklanadi, maydon esa hali band qilinmaydi. Raqib qoʻshilsa, pul yechiladi va maydon band boʻladi. Topilmasa, pul toʻliq qaytariladi. | Пока соперник не найден, деньги временно заблокированы на карте, а поле ещё не бронируется. Присоединится соперник — деньги спишутся и поле забронируется. Не найдётся — деньги вернутся полностью. | Until an opponent is found, the money is blocked on your card and the pitch is not booked yet. When an opponent joins, the money is charged and the pitch is booked. If none is found, you get everything back. |
+| `accept.goneTitle` | Bu eʼlon endi mavjud emas | Это объявление больше недоступно | This announcement is no longer available |
+| `accept.goneText` | Boshqa jamoa qabul qilgan yoki eʼlon bekor qilingan. | Его уже приняла другая команда или его отменили. | Another team accepted it or it was cancelled. |
+| `team.roster` | Tarkib | Состав | Squad |
+| `team.ready.title` | Jamoani oʻyinga tayyorlang | Подготовьте команду к игре | Get your team ready to play |
+| `team.ready.text` | Uch qadam — va jamoangiz maydonga chiqadi. | Три шага — и ваша команда выходит на поле. | Three steps and your team is on the pitch. |
+| `team.ready.progress` | {{done}}/{{total}} | {{done}}/{{total}} | {{done}}/{{total}} |
+| `team.ready.done` | bajarildi | готово | done |
+| `team.ready.invite.title` | Doʻstlarni taklif qiling | Пригласите друзей | Invite your friends |
+| `team.ready.invite.text` | Havolani yuboring — ular bir bosishda qoʻshiladi. | Отправьте ссылку — они вступят в одно касание. | Send the link — they join with one tap. |
+| `team.ready.invite.action` | Taklif qilish | Пригласить | Invite |
+| `team.ready.level.title` | Darajani belgilang | Укажите уровень | Set your level |
+| `team.ready.level.text` | Teng kuchli raqiblar sizni tezroq topadi. | Равные по силе соперники найдут вас быстрее. | Teams of your strength will find you faster. |
+| `team.ready.level.action` | Darajani tanlash | Выбрать уровень | Choose level |
+| `team.ready.match.title` | Raqib toping | Найдите соперника | Find an opponent |
+| `team.ready.match.text` | Maydon va vaqtni tanlab oʻyin eʼlon qiling yoki pastdagi eʼlonlardan birini qabul qiling. | Выберите поле и время и объявите игру или примите одно из объявлений ниже. | Pick a pitch and a time and announce a game, or accept one of the announcements below. |
+| `team.ready.match.action` | Oʻyin eʼlon qilish | Объявить игру | Announce a game |
+| `team.inviteCard.title` | Oʻyinchi qoʻshish | Добавить игрока | Add a player |
+| `team.leaderCreatesGames` | Hozircha rejalashtirilgan oʻyin yoʻq. Oʻyinni sardor {{name}} eʼlon qiladi — eʼlon qilinsa, shu yerda koʻrinadi. | Запланированных игр пока нет. Игру объявляет капитан {{name}} — когда объявит, она появится здесь. | No game planned yet. Captain {{name}} announces games — once they do, it shows up here. |
 
 ## Phone from Telegram (2026-12-05)
 
@@ -1153,7 +1264,7 @@ longer true), `profile.lastNameRequired`.
 
 The invite sheet (share, copy, QR, renew with a confirm, members may share), the join screen
 and its errors, and the leader's notification. Uzbek from the brief where it gave the text.
-Removed: `team.inviteCard.*`, `team.join.later`. The bot's own texts (`team.invite`,
+Removed: `team.join.later` (`team.inviteCard.*` stays: the redesigned Jamoam uses it for the invite row under the members). The bot's own texts (`team.invite`,
 `team.invite_invalid`, `team.joined`, `button.join_team`) are in the backend's
 `bot_{uz,ru,en}.properties`.
 
