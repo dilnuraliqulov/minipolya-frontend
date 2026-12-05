@@ -1188,3 +1188,19 @@ and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not
 | `opponent.rules` | Raqib topilguncha pul kartangizda vaqtincha bloklanadi, maydon esa hali band qilinmaydi. Raqib qoʻshilsa, pul yechiladi va maydon band boʻladi. Topilmasa, pul toʻliq qaytariladi. | Пока соперник не найден, деньги временно заблокированы на карте, а поле ещё не бронируется. Присоединится соперник — деньги спишутся и поле забронируется. Не найдётся — деньги вернутся полностью. | Until an opponent is found, the money is blocked on your card and the pitch is not booked yet. When an opponent joins, the money is charged and the pitch is booked. If none is found, you get everything back. |
 | `accept.goneTitle` | Bu eʼlon endi mavjud emas | Это объявление больше недоступно | This announcement is no longer available |
 | `accept.goneText` | Boshqa jamoa qabul qilgan yoki eʼlon bekor qilingan. | Его уже приняла другая команда или его отменили. | Another team accepted it or it was cancelled. |
+| `team.roster` | Tarkib | Состав | Squad |
+| `team.ready.title` | Jamoani oʻyinga tayyorlang | Подготовьте команду к игре | Get your team ready to play |
+| `team.ready.text` | Uch qadam — va jamoangiz maydonga chiqadi. | Три шага — и ваша команда выходит на поле. | Three steps and your team is on the pitch. |
+| `team.ready.progress` | {{done}}/{{total}} | {{done}}/{{total}} | {{done}}/{{total}} |
+| `team.ready.done` | bajarildi | готово | done |
+| `team.ready.invite.title` | Doʻstlarni taklif qiling | Пригласите друзей | Invite your friends |
+| `team.ready.invite.text` | Havolani yuboring — ular bir bosishda qoʻshiladi. | Отправьте ссылку — они вступят в одно касание. | Send the link — they join with one tap. |
+| `team.ready.invite.action` | Taklif qilish | Пригласить | Invite |
+| `team.ready.level.title` | Darajani belgilang | Укажите уровень | Set your level |
+| `team.ready.level.text` | Teng kuchli raqiblar sizni tezroq topadi. | Равные по силе соперники найдут вас быстрее. | Teams of your strength will find you faster. |
+| `team.ready.level.action` | Darajani tanlash | Выбрать уровень | Choose level |
+| `team.ready.match.title` | Raqib toping | Найдите соперника | Find an opponent |
+| `team.ready.match.text` | Maydon va vaqtni tanlab oʻyin eʼlon qiling yoki pastdagi eʼlonlardan birini qabul qiling. | Выберите поле и время и объявите игру или примите одно из объявлений ниже. | Pick a pitch and a time and announce a game, or accept one of the announcements below. |
+| `team.ready.match.action` | Oʻyin eʼlon qilish | Объявить игру | Announce a game |
+| `team.inviteCard.title` | Oʻyinchi qoʻshish | Добавить игрока | Add a player |
+| `team.leaderCreatesGames` | Hozircha rejalashtirilgan oʻyin yoʻq. Oʻyinni sardor {{name}} eʼlon qiladi — eʼlon qilinsa, shu yerda koʻrinadi. | Запланированных игр пока нет. Игру объявляет капитан {{name}} — когда объявит, она появится здесь. | No game planned yet. Captain {{name}} announces games — once they do, it shows up here. |

@@ -77,11 +77,11 @@ describe('the challenge board filter', () => {
     stub()
     renderApp('/team')
 
-    const solo = await screen.findByRole('region', { name: 'Jamoangizni toʻldiring' })
-    fireEvent.click(within(solo).getByRole('button', { name: 'Doʻstlarni taklif qilish' }))
+    const steps = await screen.findByRole('region', { name: 'Jamoani oʻyinga tayyorlang' })
+    // The level is set, so inviting is the one step left before finding an opponent.
+    expect(within(steps).getByText('1/3')).toBeInTheDocument()
+    fireEvent.click(within(steps).getByRole('button', { name: 'Taklif qilish' }))
     expect(await screen.findByRole('dialog', { name: 'Taklif havolasi' })).toBeInTheDocument()
-    // The member list does not repeat the invitation while the card is up.
-    expect(screen.queryByText('Aʼzo taklif qilish')).not.toBeInTheDocument()
   })
 
   it('"Hammasi" asks for every level, with no level parameter at all', async () => {

@@ -646,11 +646,6 @@
         "text": "Turnir darajasi, kuchli jamoa"
       }
     },
-    "levelBanner": {
-      "title": "Jamoangiz darajasini belgilang",
-      "text": "Teng kuchli raqiblar eʼloningizni tezroq topadi.",
-      "action": "Belgilash"
-    },
     "levelSheet": {
       "title": "Jamoa darajasi",
       "save": "Saqlash"
@@ -667,18 +662,16 @@
     },
     "nextGame": {
       "title": "Keyingi oʻyin",
-      "opponent": "Raqib: {{name}}",
       "waiting": "Raqib kutilmoqda",
       "open": "Oʻyinga oʻtish"
     },
     "inviteCard": {
-      "title": "Aʼzo taklif qilish",
+      "title": "Oʻyinchi qoʻshish",
       "text": "Havolani yuboring — doʻstlaringiz bir bosishda qoʻshiladi."
     },
     "findOpponent": "Raqib qidirish",
-    "leaderCreatesGames": "Oʻyinlarni sardor {{name}} eʼlon qiladi. Oʻynamoqchi boʻlsangiz, unga ayting.",
+    "leaderCreatesGames": "Hozircha rejalashtirilgan oʻyin yoʻq. Oʻyinni sardor {{name}} eʼlon qiladi — eʼlon qilinsa, shu yerda koʻrinadi.",
     "captain": "Sardor: {{name}}",
-    "membersCount": "Aʼzolar ({{count}})",
     "leave": "Jamoadan chiqish",
     "leaveTitle": "Jamoadan chiqasizmi?",
     "leaveText": "«{{name}}» jamoasidan chiqasiz. Qaytish uchun sardordan havola soʻrang.",
@@ -710,10 +703,27 @@
     "heroNoGames": "Birinchi oʻyin hali oldinda",
     "challengesEmptyLevel": "«{{level}}» darajasida hozircha eʼlon yoʻq.",
     "challengesShowAll": "Barcha darajalarni koʻrish",
-    "solo": {
-      "title": "Jamoangizni toʻldiring",
-      "text": "Hozircha jamoada faqat siz. Havolani yuboring — doʻstlaringiz bir bosishda qoʻshiladi.",
-      "action": "Doʻstlarni taklif qilish"
+    "roster": "Tarkib",
+    "ready": {
+      "title": "Jamoani oʻyinga tayyorlang",
+      "text": "Uch qadam — va jamoangiz maydonga chiqadi.",
+      "progress": "{{done}}/{{total}}",
+      "done": "bajarildi",
+      "invite": {
+        "title": "Doʻstlarni taklif qiling",
+        "text": "Havolani yuboring — ular bir bosishda qoʻshiladi.",
+        "action": "Taklif qilish"
+      },
+      "level": {
+        "title": "Darajani belgilang",
+        "text": "Teng kuchli raqiblar sizni tezroq topadi.",
+        "action": "Darajani tanlash"
+      },
+      "match": {
+        "title": "Raqib toping",
+        "text": "Maydon va vaqtni tanlab oʻyin eʼlon qiling yoki pastdagi eʼlonlardan birini qabul qiling.",
+        "action": "Oʻyin eʼlon qilish"
+      }
     }
   },
   "game": {
