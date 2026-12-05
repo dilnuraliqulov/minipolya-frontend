@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installFakeXhr } from '../../test/fakeXhr'
 import type { OwnerStadium, OwnerStadiumDetail } from '../api/owner'
@@ -57,8 +57,7 @@ describe('Maydonim — Ish vaqti', () => {
     const { router } = renderApp('/owner/stadium', { session })
     fireEvent.click(await screen.findByRole('button', { name: /Ish vaqti/ }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/owner/stadium/s1/hours'))
-    const open = await screen.findByRole('group', { name: 'Ochilish' })
-    expect(within(open).getByText('08:00')).toBeInTheDocument()
+    expect(await screen.findByLabelText('Ochilish')).toHaveValue('8')
     fireEvent.change(screen.getByLabelText('Yopilish'), { target: { value: '22' } })
     expect(screen.getByText('Har kuni 08:00–22:00')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Saqlash' }))
@@ -142,7 +141,7 @@ describe('Maydonim — Ish vaqti', () => {
     const retry = await screen.findByRole('button', { name: 'Qayta urinish' })
     fail = false
     fireEvent.click(retry)
-    expect(await screen.findByRole('group', { name: 'Ochilish' })).toBeInTheDocument()
+    expect(await screen.findByLabelText('Ochilish')).toBeInTheDocument()
   })
 })
 

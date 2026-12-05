@@ -1,7 +1,18 @@
 import { mediaUrl } from '../../shared/api'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarX, CircleAlert, Clock, Info, Plus, SearchCheck, Store } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import {
+  CalendarX,
+  ChevronRight,
+  CircleAlert,
+  CirclePlus,
+  Clock,
+  CreditCard,
+  Info,
+  SearchCheck,
+  ShieldCheck,
+  Store,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { tashkentToday } from '../../shared/format'
@@ -370,7 +381,7 @@ function CheckoutForm({
         <>
           {holdLine}
           <Button haptic disabled={!card} onClick={pay}>
-            {t('checkout.pay', { amount: formatMoney(amount) })}
+            {t('checkout.payAndBook', { amount: formatMoney(amount) })}
           </Button>
         </>
       ) : state.kind === 'failed' ? (
@@ -395,9 +406,13 @@ function CheckoutForm({
       ) : (
         <>
           <PayNowLine amount={amount} />
-          <Button haptic disabled={!card || phone.busy} onClick={pay}>
-            {t('checkout.pay', { amount: formatMoney(amount) })}
+          <Button haptic disabled={!card} onClick={pay}>
+            {t('checkout.payAndBook', { amount: formatMoney(amount) })}
           </Button>
+          <p className="-mt-1 flex items-center justify-center gap-1.5 text-xs text-secondary">
+            <ShieldCheck size={14} aria-hidden />
+            {t('checkout.secure')}
+          </p>
         </>
       )}
     </BottomBar>
@@ -409,7 +424,9 @@ function CheckoutForm({
 
       {slot.serviceFee !== undefined && (
         <PriceBreakdown
-          pitchLabel={t('checkout.pitchPrice')}
+          title={t('checkout.breakdownTitle')}
+          pitchLabel={t('checkout.pitchRent')}
+          totalLabel={t('checkout.totalSum')}
           pitch={price}
           serviceFee={slot.serviceFee}
           total={total}
@@ -418,9 +435,10 @@ function CheckoutForm({
 
       <section className="flex flex-col gap-3" aria-labelledby="pay-type">
         <h2 id="pay-type" className="text-title font-bold text-primary">
-          {t('checkout.paymentType')}
+          {t('checkout.chooseMethod')}
         </h2>
         <PaymentOptions
+          detailed
           value={option}
           onChange={setOption}
           total={total}
@@ -433,29 +451,52 @@ function CheckoutForm({
 
       <section className="flex flex-col gap-3" aria-labelledby="pay-card">
         <h2 id="pay-card" className="text-title font-bold text-primary">
-          {t('checkout.card')}
+          {t('checkout.cardTitle')}
         </h2>
-        {cards.length > 0 && (
-          <div role="radiogroup" aria-labelledby="pay-card" className="flex flex-col gap-3">
-            {cards.map((c) => (
-              <CardRow
-                key={c.id}
-                card={c}
-                selected={c.id === card?.id}
-                invalid={declined !== null && c.id === triedCardId}
-                onSelect={() => {
-                  if (!locked) setCardId(c.id)
-                }}
-              />
-            ))}
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-3">
+          {cards.length > 0 ? (
+            <div role="radiogroup" aria-labelledby="pay-card" className="flex flex-col gap-3">
+              {cards.map((c) => (
+                <CardRow
+                  key={c.id}
+                  card={c}
+                  selected={c.id === card?.id}
+                  invalid={declined !== null && c.id === triedCardId}
+                  onSelect={() => {
+                    if (!locked) setCardId(c.id)
+                  }}
+                />
+              ))}
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={locked}
+              onClick={() => setAdding(true)}
+              className="flex min-h-14 w-full items-center gap-3 rounded-xl px-1 text-left disabled:opacity-60"
+            >
+              <CreditCard size={22} className="shrink-0 text-link" aria-hidden />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-md font-semibold text-primary">
+                  {t('checkout.addCardFirst')}
+                </span>
+                <span className="text-sm text-secondary">{t('checkout.cardKinds')}</span>
+              </span>
+              <ChevronRight size={18} className="shrink-0 text-secondary" aria-hidden />
+            </button>
+          )}
+          <div className="border-t border-border pt-1">
+            <Button
+              variant="ghost"
+              icon={CirclePlus}
+              block={false}
+              disabled={locked}
+              onClick={() => setAdding(true)}
+            >
+              {t('checkout.addNewCard')}
+            </Button>
           </div>
-        )}
-        <Button variant="ghost" icon={Plus} disabled={locked} onClick={() => setAdding(true)}>
-          {t('cards.add')}
-        </Button>
-        {cards.length === 0 && (
-          <p className="px-1 text-sm text-secondary">{t('checkout.addCardFirst')}</p>
-        )}
+        </div>
       </section>
 
       {declined && (
@@ -523,7 +564,7 @@ function Summary({
       : ''
   const rows: Array<[string, string]> = [
     [t('checkout.date'), dayTitle(realDate) + night],
-    [t('checkout.time'), slotLabel(slot)],
+    [t('checkout.gameTime'), slotLabel(slot)],
     [t('checkout.duration'), t('checkout.oneHour')],
   ]
   return (

@@ -134,7 +134,16 @@ describe('Maydon — the stadium page', () => {
     renderApp(`/stadiums/${ID}`)
     await screen.findByRole('heading', { level: 2, name: 'Bunyodkor Arena' })
     expect(screen.getByText('4.8')).toBeInTheDocument()
-    expect(screen.getByText('(12)')).toBeInTheDocument()
+    expect(screen.getByText('(12 ta sharh)')).toBeInTheDocument()
+  })
+
+  it('lists surface, format and covered/open under "Maydon haqida"', async () => {
+    stub({ [DETAIL]: makeDetail() })
+    renderApp(`/stadiums/${ID}`)
+    const about = await screen.findByRole('region', { name: 'Maydon haqida' })
+    expect(within(about).getByText('Qoplama').nextSibling).toHaveTextContent('Sunʼiy gazon')
+    expect(within(about).getByText('Format').nextSibling).toHaveTextContent('7×7')
+    expect(within(about).getByText('Yopiq / Ochiq').nextSibling).toHaveTextContent('Ochiq maydon')
   })
 
   it('hides the average when the stadium has no reviews', async () => {

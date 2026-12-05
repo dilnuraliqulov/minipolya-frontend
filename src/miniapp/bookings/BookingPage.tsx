@@ -28,12 +28,13 @@ import { useStadium } from '../stadiums/queries'
 import { openExternalLink } from '../telegram'
 import { BookingStatusBadge } from './BookingStatusBadge'
 import { CancelSheet } from './CancelSheet'
+import { EndedSection } from './EndedSection'
 import { PaymentSummary } from './PaymentSummary'
 import { PayRemainderSheet } from './PayRemainderSheet'
 import { RefundLine } from './RefundLine'
 import { ReviewSection } from './ReviewSection'
 import { useBooking } from './queries'
-import { bookingWhen, isAhead } from './when'
+import { bookingWhen, isAhead, isEnded } from './when'
 
 const CANCELLABLE = new Set(['pending', 'confirmed'])
 const LIVE = new Set(['confirmed', 'completed'])
@@ -146,7 +147,11 @@ function BookingContent({ booking }: { booking: Booking }) {
           }
         />
       )}
-      <Details booking={booking} stadium={stadium} />
+      {isEnded(booking) ? (
+        <EndedSection booking={booking} />
+      ) : (
+        <Details booking={booking} stadium={stadium} />
+      )}
 
       <PaymentSummary booking={booking}>
         {canPayPending && (
@@ -157,20 +162,6 @@ function BookingContent({ booking }: { booking: Booking }) {
           </Button>
         )}
       </PaymentSummary>
-
-      {booking.cancelledAt && (
-        <Card className="flex flex-col gap-1 p-4 text-sm text-secondary">
-          <p>
-            {t('booking.cancelledAt', {
-              date: formatLongDate(booking.cancelledAt),
-              time: formatTime(booking.cancelledAt),
-            })}
-          </p>
-          {booking.cancellationReason && (
-            <p>{t('booking.cancelReason', { reason: booking.cancellationReason })}</p>
-          )}
-        </Card>
-      )}
 
       {booking.status === 'completed' && <ReviewSection booking={booking} />}
 
@@ -256,6 +247,7 @@ function Head({ booking, stadium }: { booking: Booking; stadium?: StadiumDetail 
       <div className="flex min-w-0 flex-col items-start gap-1">
         <h2 className="w-full truncate text-2xl font-bold text-primary">{booking.stadiumName}</h2>
         {meta && <p className="text-sm text-secondary">{meta}</p>}
+        {isEnded(booking) && <p className="text-sm text-secondary">{bookingWhen(booking)}</p>}
         <BookingStatusBadge status={booking.status} />
       </div>
     </div>

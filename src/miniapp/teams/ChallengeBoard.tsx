@@ -1,15 +1,9 @@
-import { CalendarDays, MapPin } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Challenge } from '../api/games'
-import { Button, ButtonLink, Card, Chip, ErrorState, SkeletonList } from '../components'
-import { bookingWhen } from '../bookings/when'
-import { formatLabel } from '../stadiums/labels'
-import { challengePrice } from './challengePrice'
+import { Button, Chip, ErrorState, SkeletonList } from '../components'
+import { ChallengeCardWide } from './ChallengeCardWide'
 import { levelLabel, TEAM_LEVELS, type TeamLevel } from './level'
 import { useChallenges } from './queries'
-import { TeamAvatar } from './TeamAvatar'
-import { TeamLevelBadge } from './TeamLevelBadge'
 
 /**
  * "Raqib qidirayotgan jamoalar": the challenge board in the server's order.
@@ -68,12 +62,32 @@ export function ChallengeBoard({
       ) : board.isError ? (
         <ErrorState onRetry={() => void board.refetch()} />
       ) : challenges.length === 0 ? (
-        <p className="text-sm text-secondary">{t('team.challengesEmpty')}</p>
+        level === undefined ? (
+          <p className="text-sm text-secondary">{t('team.challengesEmpty')}</p>
+        ) : (
+          // Empty at one level is not empty everywhere: say which, and offer the rest.
+          <div className="flex flex-col items-start gap-1">
+            <p className="text-sm text-secondary">
+              {t('team.challengesEmptyLevel', { level: levelLabel(t, level) })}
+            </p>
+            <button
+              type="button"
+              onClick={() => setLevel(undefined)}
+              className="min-h-11 text-sm font-semibold text-link"
+            >
+              {t('team.challengesShowAll')}
+            </button>
+          </div>
+        )
       ) : (
         <>
-          {challenges.map((challenge) => (
-            <ChallengeCard key={challenge.gameId} challenge={challenge} acceptAs={acceptAs} />
-          ))}
+          <ul className="flex flex-col gap-3">
+            {challenges.map((challenge) => (
+              <li key={challenge.gameId}>
+                <ChallengeCardWide challenge={challenge} acceptAs={acceptAs} />
+              </li>
+            ))}
+          </ul>
           {board.hasNextPage && (
             <Button
               variant="secondary"
@@ -86,37 +100,5 @@ export function ChallengeBoard({
         </>
       )}
     </section>
-  )
-}
-
-function ChallengeCard({ challenge, acceptAs }: { challenge: Challenge; acceptAs?: string }) {
-  const { t } = useTranslation()
-  const name = challenge.waitingTeamName ?? t('team.anonymous')
-  const district = challenge.location?.district ?? challenge.stadiumDistrict
-  return (
-    <Card className="flex flex-col gap-3 p-4">
-      <div className="flex items-center gap-3">
-        <TeamAvatar name={name} id={challenge.waitingTeamId} size="sm" />
-        <p className="min-w-0 flex-1 truncate text-md font-semibold text-primary">{name}</p>
-        <TeamLevelBadge level={challenge.waitingTeamLevel} />
-      </div>
-      <p className="flex items-center gap-2 text-sm text-secondary">
-        <MapPin size={16} className="shrink-0 text-link" aria-hidden />
-        {`${challenge.stadiumName} · ${formatLabel(challenge.format)}`}
-      </p>
-      {district && (
-        <p className="pl-6 text-sm text-secondary">{t('stadium.districtName', { district })}</p>
-      )}
-      <p className="flex items-center gap-2 text-sm text-secondary">
-        <CalendarDays size={16} className="shrink-0 text-link" aria-hidden />
-        {bookingWhen(challenge)}
-      </p>
-      <p className="text-base font-semibold text-primary">{challengePrice(t, challenge)}</p>
-      {acceptAs && (
-        <ButtonLink to={`/challenges/${challenge.gameId}?team=${acceptAs}`}>
-          {t('team.accept')}
-        </ButtonLink>
-      )}
-    </Card>
   )
 }

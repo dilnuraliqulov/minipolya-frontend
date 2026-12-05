@@ -105,12 +105,29 @@ export function JoinTeamPage() {
         {t('common.retry')}
       </Button>,
     )
-  }
-  if (stop === 'other' || !team) {
-    return (
-      <Screen header={header} className="justify-center">
-        <ErrorState onRetry={() => void preview.refetch()} />
-      </Screen>
+  } else {
+    body = (
+      <>
+        <p className="text-center text-base text-secondary">{t('team.join.invited')}</p>
+        <Card className="flex flex-col items-center gap-3 p-6">
+          <TeamAvatar name={team.name} id={team.id} size="lg" />
+          <p className="text-center text-2xl leading-tight font-bold break-words text-primary">
+            {team.name}
+          </p>
+          {team.level && <TeamLevelBadge level={team.level} />}
+          <p className="text-center text-sm text-secondary">
+            {[
+              team.leaderName && t('team.join.leader', { name: team.leaderName }),
+              team.memberCount !== undefined && t('team.join.members', { count: team.memberCount }),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        </Card>
+        {join.isError && (
+          <p className="text-center text-sm text-danger-text">{errorMessage(join.error)}</p>
+        )}
+      </>
     )
   }
   if (join.isSuccess || stop === 'member' || preview.data?.isMember) {

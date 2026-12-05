@@ -172,8 +172,8 @@ describe('Oʻyinlarim — bookings', () => {
   it('has an empty state that leads to the pitches', async () => {
     stubApi({ 'GET /api/games/my': page([]), [LIST]: page([]) })
     const { router } = renderApp('/games')
-    expect(await screen.findByText('Hali bronlar yoʻq')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Maydon topish' }))
+    expect(await screen.findByText('Birinchi oʻyiningizni rejalashtiring!')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Maydon tanlash' }))
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'))
   })
 

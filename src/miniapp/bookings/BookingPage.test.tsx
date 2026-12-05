@@ -350,9 +350,67 @@ describe('Booking detail', () => {
     )
     renderApp('/bookings/b1')
     expect(await screen.findByText('Bekor qilingan')).toBeInTheDocument()
-    expect(screen.getByText('Bekor qilingan: 4-noyabr, 2026, 15:00')).toBeInTheDocument()
+    expect(screen.getByText('Bron bekor qilindi')).toBeInTheDocument()
+    expect(screen.getByText('4-noyabr, 2026, 15:00')).toBeInTheDocument()
     expect(screen.queryByText('Toʻliq toʻlangan')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Bronni bekor qilish' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Yangi bron qilish' })).toHaveAttribute(
+      'href',
+      `/stadiums/${STADIUM_ID}`,
+    )
+  })
+
+  it.each([
+    ['in_progress', 'Jarayonda', 'Toʻlov qilingan kartangizga avtomatik qaytariladi.'],
+    ['refunded', 'Qaytarildi', 'Toʻlov qilingan kartangizga qaytarildi.'],
+    ['failed', 'Kechikmoqda', /Qaytarishda muammo chiqdi/],
+  ])('shows where the refund stands: %s', async (refundState, badge, text) => {
+    stub(
+      makeBooking({
+        id: 'b1',
+        stadiumId: STADIUM_ID,
+        status: 'cancelled_by_user',
+        cancelledAt: '2026-11-04T10:00:00Z',
+        refundState,
+        refundTotal: 5_000_000,
+      }),
+    )
+    renderApp('/bookings/b1')
+    const refund = await screen.findByRole('region', { name: 'Pulni qaytarish' })
+    expect(within(refund).getByText(badge)).toBeInTheDocument()
+    expect(within(refund).getByText('50 000 soʻm')).toBeInTheDocument()
+    expect(within(refund).getByText(text)).toBeInTheDocument()
+    expect(within(refund).getByText('Bank kartasi')).toBeInTheDocument()
+  })
+
+  it('says nothing came back when a paid booking was cancelled without a refund', async () => {
+    stub(
+      makeBooking({
+        id: 'b1',
+        stadiumId: STADIUM_ID,
+        status: 'cancelled_by_user',
+        cancelledAt: '2026-11-04T10:00:00Z',
+      }),
+    )
+    renderApp('/bookings/b1')
+    expect(await screen.findByText('Bu bron uchun toʻlov qaytarilmadi.')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Pulni qaytarish' })).toBeNull()
+  })
+
+  it('sends the player to another pitch when the owner cancelled', async () => {
+    stub(
+      makeBooking({
+        id: 'b1',
+        stadiumId: STADIUM_ID,
+        status: 'cancelled_by_owner',
+        cancelledAt: '2026-11-04T10:00:00Z',
+        refundState: 'refunded',
+        refundTotal: 5_000_000,
+      }),
+    )
+    renderApp('/bookings/b1')
+    expect(await screen.findByText('Maydon egasi bronni bekor qildi')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Boshqa maydon topish' })).toHaveAttribute('href', '/')
   })
 
   it('shows an expired booking without actions', async () => {

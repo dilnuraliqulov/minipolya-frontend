@@ -109,8 +109,11 @@ describe('Raqib qidirish', () => {
       'GET /api/games/g7': jsonResponse(404, null, 'x'),
     })
     const { router } = renderApp(URL)
-    expect(await screen.findByRole('radio', { name: /Chilonzor Lions/ })).toBeChecked()
-    expect(screen.queryByRole('radio', { name: /Sergeli Atlas/ })).not.toBeInTheDocument()
+    // One team captained: it is simply the left side of "Chilonzor Lions vs ?", no choice asked.
+    expect(await screen.findByText('Chilonzor Lions')).toBeInTheDocument()
+    expect(screen.getByTestId('opponent-unknown')).toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup', { name: 'Qaysi jamoa bilan?' })).toBeNull()
+    expect(screen.queryByText('Sergeli Atlas')).not.toBeInTheDocument()
     // The team's own breakdown from the quote: its half of the pitch, the fee, the total.
     const breakdown = screen.getByRole('region', { name: 'Narx tafsiloti' })
     expect(within(breakdown).getByText('Maydon ulushi (yarmi)').nextSibling).toHaveTextContent(
@@ -121,7 +124,7 @@ describe('Raqib qidirish', () => {
     // The creating team is told plainly what a hold is.
     expect(
       screen.getByText(
-        'Raqib topilguncha pul kartangizda bloklanadi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi.',
+        'Raqib topilguncha pul kartangizda vaqtincha bloklanadi, yechilmaydi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi.',
       ),
     ).toBeInTheDocument()
     expect(screen.queryByText('Maydon narxi')).toBeNull()

@@ -71,10 +71,9 @@ waits on; the panel shows "Tez orada" for those until they ship.
 `src/miniapp/api/missing.ts` is the same list for the Mini App. Both lists
 hold only the entries of requests that are still open.
 
-R24, R25 and R31 are listed in `src/miniapp/api/missing.ts`; Bosh sahifa
-requests neither R24 nor R25 and shows no "Yaqin atrofda" or "Boʻsh maydonlar"
-section yet. R31 is the booking flow (Oʻyinlarim, booking detail): the screens
-hide the field until it ships. R27 was superseded by the per-slot
+R24 and R25 are listed in `src/miniapp/api/missing.ts`; Bosh sahifa
+requests neither and shows no "Yaqin atrofda" or "Boʻsh maydonlar" section
+yet. R31 shipped on backend branch `feature/start-banner` (under Done). R27 was superseded by the per-slot
 `depositAmount` / `remainderAmount`; R30 and R33 shipped (all under Done).
 
 ### R24 — Sort the stadium list by distance or rating
@@ -149,36 +148,6 @@ window; 400 for `freeOnly=true` without `date`.
 Medium — blocks the "Boʻsh maydonlar · N" section; the chosen date already
 travels to the stadium page.
 
-### R31 — Stadium photo, district and format on a booking
-
-**What's needed**
-A booking carries only `stadiumId` and `stadiumName`. The Oʻyinlarim list would
-need one `GET /api/stadiums/{id}` per card to show a photo, the district and
-the format.
-
-**Which screen needs it**
-Mini App player — Oʻyinlarim booking cards and the booking detail head.
-
-**Proposed endpoint**
-`GET /api/bookings` and `GET /api/bookings/{id}` — logged-in user, new
-response fields.
-
-Request — unchanged.
-
-Response — `BookingResponse`:
-
-| Field | Type | Notes |
-|---|---|---|
-| `stadiumCoverPhotoUrl` | string | optional; the stadium's first photo, as `coverPhotoUrl` on `StadiumResponse` |
-| `stadiumDistrict` | string | optional; one of the twelve district strings |
-| `stadiumFormat` | string | `5x5` \| `7x7` \| `9x9` \| `11x11` |
-
-Error cases — none new.
-
-**Priority**
-Low — the list shows the logo mark instead of a photo; the detail page fetches
-the stadium.
-
 ### R34 — Refuse a second remainder charge while one is processing
 
 **What's needed**
@@ -235,6 +204,36 @@ High — guards against double holds and double charges.
 In the order they were asked for, by priority. Each entry keeps its original contract; **Shipped as** notes
 where the backend differs from it — the backend is what counts, and
 `docs/api-reference.md` documents it.
+
+### R31 — Stadium photo, district and format on a booking _(shipped on backend `feature/start-banner`, not merged yet)_
+
+**What's needed**
+A booking carries only `stadiumId` and `stadiumName`. The Oʻyinlarim list would
+need one `GET /api/stadiums/{id}` per card to show a photo, the district and
+the format.
+
+**Which screen needs it**
+Mini App player — Oʻyinlarim booking cards and the booking detail head.
+
+**Proposed endpoint**
+`GET /api/bookings` and `GET /api/bookings/{id}` — logged-in user, new
+response fields.
+
+Request — unchanged.
+
+Response — `BookingResponse`:
+
+| Field | Type | Notes |
+|---|---|---|
+| `stadiumCoverPhotoUrl` | string | optional; the stadium's first photo, as `coverPhotoUrl` on `StadiumResponse` |
+| `stadiumDistrict` | string | optional; one of the twelve district strings |
+| `stadiumFormat` | string | `5x5` \| `7x7` \| `9x9` \| `11x11` |
+
+Error cases — none new.
+
+**Priority**
+Low — the list shows the logo mark instead of a photo; the detail page fetches
+the stadium.
 
 ### R33 — A team game's price before it is created _(shipped in `f9ac033`)_
 

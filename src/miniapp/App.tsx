@@ -2,7 +2,8 @@ import { createBrowserRouter, RouterProvider } from 'react-router'
 import { ToastProvider } from './components/ToastProvider'
 import { routes } from './routes'
 import { getStartParam } from './telegram'
-import { consumeStartRoute } from './telegram/startRoute'
+import { startRoute } from './telegram/startRoute'
+import { WelcomeGate } from './welcome/Welcome'
 
 // A launch from an invite link (startapp=team_<code>) opens its screen first — once per launch.
 const start = consumeStartRoute(getStartParam())
@@ -13,7 +14,9 @@ const router = createBrowserRouter(routes)
 export function App() {
   return (
     <ToastProvider>
-      <RouterProvider router={router} />
+      <WelcomeGate>
+        <RouterProvider router={router} />
+      </WelcomeGate>
     </ToastProvider>
   )
 }

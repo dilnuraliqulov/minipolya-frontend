@@ -94,7 +94,15 @@ describe('buildInviteLink', () => {
     expect(() => buildInviteLink('x'.repeat(513))).toThrow()
   })
 
-  it('fails loudly when the bot username or app name is not configured', () => {
+  it('falls back to the bot deep link without an app name', () => {
+    vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', 'MiniPolyaBot')
+    vi.stubEnv('VITE_TELEGRAM_APP_NAME', '')
+    expect(buildInviteLink('team_abc-1')).toBe('https://t.me/MiniPolyaBot?start=team_abc-1')
+    // /start takes 64 characters at most.
+    expect(() => buildInviteLink('x'.repeat(65))).toThrow('VITE_TELEGRAM_APP_NAME')
+  })
+
+  it('fails loudly when the bot username is not configured', () => {
     vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', '')
     vi.stubEnv('VITE_TELEGRAM_APP_NAME', 'app')
     expect(() => buildInviteLink('x')).toThrow('VITE_TELEGRAM_BOT_USERNAME')

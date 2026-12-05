@@ -1,23 +1,35 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import type { ReactElement } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import '../i18n'
-import { makeStadium } from '../test/stadiums'
+import { stubApi } from '../test/api'
+import { makeSlot, makeStadium } from '../test/stadiums'
 import { StadiumCardCompact } from './StadiumCardCompact'
+
+function withQuery(ui: ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+}
 
 function renderCard(props: Partial<Parameters<typeof StadiumCardCompact>[0]> = {}) {
   const onOpen = vi.fn()
-  render(<StadiumCardCompact stadium={makeStadium()} onOpen={onOpen} {...props} />)
+  render(withQuery(<StadiumCardCompact stadium={makeStadium()} onOpen={onOpen} {...props} />))
   return { onOpen }
 }
 
+afterEach(() => vi.unstubAllGlobals())
+
 describe('StadiumCardCompact', () => {
-  it('shows the free hours for the chosen day', () => {
+  it('shows the free-hour count for the chosen day on the photo', () => {
     renderCard({ stadium: makeStadium({ freeSlotsCount: 5 }), day: 'Bugun' })
-    expect(screen.getByText('Bugun 5 ta boʻsh vaqt')).toBeInTheDocument()
+    expect(screen.getByText('5 ta boʻsh vaqt')).toBeInTheDocument()
+    expect(screen.getByText('Bugun boʻsh vaqtlar')).toBeInTheDocument()
   })
 
   it('is muted when the day is full', () => {
     renderCard({ stadium: makeStadium({ freeSlotsCount: 0 }), day: 'Bugun' })
+    expect(screen.getByText('Boʻsh vaqt yoʻq')).toBeInTheDocument()
     expect(screen.getByText('Bu kunga boʻsh vaqt yoʻq').className).toContain('text-secondary')
   })
 
@@ -26,12 +38,43 @@ describe('StadiumCardCompact', () => {
     expect(screen.queryByText(/boʻsh vaqt/)).toBeNull()
   })
 
+  it('lists the first three free hours of the day, then "+N ta"', async () => {
+    stubApi({
+      'GET /api/stadiums/s1/availability': {
+        stadiumId: 's1',
+        stadiumName: 'Bunyodkor Arena',
+        date: '2026-12-04',
+        slots: [
+          makeSlot('18:00', { available: false, status: 'booked' }),
+          makeSlot('19:00'),
+          makeSlot('20:00'),
+          makeSlot('21:00'),
+          makeSlot('22:00'),
+        ],
+      },
+    })
+    const onOpenAt = vi.fn()
+    renderCard({
+      stadium: makeStadium({ id: 's1', freeSlotsCount: 4 }),
+      day: 'Bugun',
+      date: '2026-12-04',
+      onOpenAt,
+    })
+    fireEvent.click(await screen.findByRole('button', { name: '20:00 ga band qilish' }))
+    expect(onOpenAt).toHaveBeenCalledWith('20:00')
+    expect(screen.getByRole('button', { name: '19:00 ga band qilish' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '18:00 ga band qilish' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '22:00 ga band qilish' })).toBeNull()
+    expect(screen.getByRole('button', { name: '+1 ta' })).toBeInTheDocument()
+  })
+
   it('shows one price from pricePerHour', () => {
     renderCard()
     expect(screen.getAllByText(/\d{3} \d{3}/)).toHaveLength(1)
-    expect(screen.getByText('155 000 soʻm')).toBeInTheDocument()
-    expect(screen.getByText('/soat')).toBeInTheDocument()
-    expect(screen.getByText('Chilonzor · 7×7 · Sunʼiy gazon')).toBeInTheDocument()
+    expect(screen.getByText('155 000')).toBeInTheDocument()
+    expect(screen.getByText('soʻm/soat')).toBeInTheDocument()
+    expect(screen.getByText('Chilonzor')).toBeInTheDocument()
+    expect(screen.getByText('7×7 · Sunʼiy gazon')).toBeInTheDocument()
   })
 
   it('image is lazy and fades in', () => {

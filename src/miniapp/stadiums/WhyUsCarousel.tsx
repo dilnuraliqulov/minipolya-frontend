@@ -64,7 +64,7 @@ export function WhyUsCarousel({ onDismiss }: { onDismiss: () => void }) {
     <section
       aria-roledescription={t('home.whyUs.roledescription')}
       aria-label={t('home.whyUs.label')}
-      className="relative flex flex-col gap-2 rounded-2xl bg-accent-soft py-3"
+      className="relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-link/15 bg-accent-soft pt-3.5 pb-3"
     >
       <div
         ref={track}
@@ -79,14 +79,16 @@ export function WhyUsCarousel({ onDismiss }: { onDismiss: () => void }) {
           <div
             key={key}
             role="group"
-            className="flex w-full shrink-0 snap-center items-start gap-3 pr-11 pl-3"
+            className="flex w-full shrink-0 snap-center items-start gap-3 pr-11 pl-3.5"
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background text-link">
-              <Icon size={20} aria-hidden />
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-on-accent shadow-sm">
+              <Icon size={22} aria-hidden />
             </span>
             <div className="flex min-w-0 flex-col gap-0.5">
-              <p className="text-md font-bold text-primary">{t(`home.whyUs.${key}.title`)}</p>
-              <p className="text-sm text-primary">{t(`home.whyUs.${key}.text`)}</p>
+              <p className="text-md leading-snug font-bold text-primary">
+                {t(`home.whyUs.${key}.title`)}
+              </p>
+              <p className="text-sm leading-snug text-primary/85">{t(`home.whyUs.${key}.text`)}</p>
             </div>
           </div>
         ))}
@@ -98,7 +100,7 @@ export function WhyUsCarousel({ onDismiss }: { onDismiss: () => void }) {
             data-active={i === index}
             className={cx(
               'h-1.5 rounded-full transition-[width] motion-reduce:transition-none',
-              i === index ? 'w-4 bg-accent' : 'w-1.5 bg-secondary/40',
+              i === index ? 'w-5 bg-link' : 'w-1.5 bg-link/30',
             )}
           />
         ))}
@@ -107,7 +109,7 @@ export function WhyUsCarousel({ onDismiss }: { onDismiss: () => void }) {
         type="button"
         onClick={onDismiss}
         aria-label={t('home.whyUs.close')}
-        className="absolute top-0 right-0 flex size-11 items-center justify-center text-secondary"
+        className="absolute top-0.5 right-0.5 flex size-11 items-center justify-center text-secondary"
       >
         <X size={16} aria-hidden />
       </button>

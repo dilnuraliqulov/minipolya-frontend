@@ -61,6 +61,29 @@ describe('the challenge board filter', () => {
     expect(api.queries('GET /api/games/challenges').at(-1)).toMatchObject({ level: 'orta' })
   })
 
+  it('empty at the viewer’s level says which level, and offers every level', async () => {
+    const api = stub({ 'GET /api/games/challenges': page([]) })
+    renderApp('/team')
+
+    expect(await screen.findByText('«Oʻrta» darajasida hozircha eʼlon yoʻq.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Barcha darajalarni koʻrish' }))
+    await waitFor(() =>
+      expect(api.queries('GET /api/games/challenges').at(-1)).not.toHaveProperty('level'),
+    )
+    expect(await screen.findByText('Hozircha raqib qidirayotgan jamoa yoʻq.')).toBeInTheDocument()
+  })
+
+  it('a captain alone in the team is asked first to invite friends', async () => {
+    stub()
+    renderApp('/team')
+
+    const steps = await screen.findByRole('region', { name: 'Jamoani oʻyinga tayyorlang' })
+    // The level is set, so inviting is the one step left before finding an opponent.
+    expect(within(steps).getByText('1/3')).toBeInTheDocument()
+    fireEvent.click(within(steps).getByRole('button', { name: 'Taklif qilish' }))
+    expect(await screen.findByRole('dialog', { name: 'Taklif havolasi' })).toBeInTheDocument()
+  })
+
   it('"Hammasi" asks for every level, with no level parameter at all', async () => {
     const api = stub()
     renderApp('/team')

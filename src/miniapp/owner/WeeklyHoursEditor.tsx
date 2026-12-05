@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { Switch, cx } from '../components'
 import { haptic } from '../telegram'
 import { SelectField } from './SelectField'
-import { HourStepper } from './StadiumFields'
 import {
   closingLabel,
   closingOptions,
@@ -61,7 +60,11 @@ export function WeeklyHoursEditor({
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="radiogroup" aria-label={t('owner.hours.mode')} className="flex gap-2">
+      <div
+        role="radiogroup"
+        aria-label={t('owner.hours.mode')}
+        className="flex gap-1 rounded-xl bg-surface p-1"
+      >
         {(
           [
             ['same', t('owner.hours.modeSame')],
@@ -84,8 +87,8 @@ export function WeeklyHoursEditor({
                 if (mode === 'same') setUniform(open, close)
               }}
               className={cx(
-                'min-h-11 flex-1 rounded-xl px-3 text-sm font-medium',
-                checked ? 'bg-accent text-on-accent' : 'bg-surface text-primary',
+                'min-h-11 min-w-0 flex-1 rounded-lg px-2 text-sm font-medium transition-colors',
+                checked ? 'bg-accent-soft font-semibold text-link-text' : 'text-secondary',
               )}
             >
               {label}
@@ -95,11 +98,15 @@ export function WeeklyHoursEditor({
       </div>
 
       {uniform ? (
-        <div className="flex gap-3">
-          <HourStepper
+        <div className="grid grid-cols-2 gap-3">
+          <SelectField
             label={t('owner.wizard.open')}
-            value={open}
-            onChange={(next) => setUniform(next, close)}
+            value={String(open)}
+            onChange={(next) => setUniform(Number(next), close)}
+            options={Array.from({ length: 24 }, (_, hour) => ({
+              value: String(hour),
+              label: hourLabel(hour),
+            }))}
           />
           <SelectField
             label={t('owner.wizard.close')}

@@ -1,15 +1,15 @@
-import { CalendarDays } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { Challenge } from '../api/games'
-import { bookingWhen } from '../bookings/when'
-import { challengePrice } from './challengePrice'
-import { TeamAvatar } from './TeamAvatar'
-import { TeamLevelBadge } from './TeamLevelBadge'
+import { formatMoney } from '../format'
+import { MatchBanner, Matchup } from './MatchPoster'
+import { matchWhen } from './matchWhen'
 
 /**
- * Bosh sahifa → a team looking for an opponent: "TeamA vs ?", deliberately not
- * shaped like a pitch card. The whole card opens the challenge.
+ * A team looking for an opponent, as a match poster: the pitch's photo with when and where,
+ * then the waiting team against an empty "?" side, then what the joining team pays
+ * (straight from the API: `amountToPayNow`, "… dan" when it may also pay in full) and the way
+ * in — "Qabul qilish" for a captain, "Koʻrish" otherwise. The whole card opens the challenge.
  */
 export function ChallengeCardWide({
   challenge,
@@ -20,52 +20,43 @@ export function ChallengeCardWide({
   acceptAs?: string
 }) {
   const { t } = useTranslation()
-  const team = challenge.waitingTeamName ?? t('team.anonymous')
-  const district = challenge.location?.district ?? challenge.stadiumDistrict
+  const amount = formatMoney(challenge.amountToPayNow)
+  const orFull =
+    challenge.fullAmount !== undefined && challenge.fullAmount > challenge.amountToPayNow
   const to = `/challenges/${challenge.gameId}${acceptAs ? `?team=${acceptAs}` : ''}`
+
   return (
     <Link
       to={to}
-      className="relative flex h-full flex-col gap-3 rounded-3xl border border-border bg-background p-4"
+      className="flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-background"
     >
-      <span className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 flex-1 items-center gap-2">
-          <TeamAvatar name={team} id={challenge.waitingTeamId} size="sm" />
-          <span className="truncate text-md font-semibold text-primary">{team}</span>
-        </span>
-        <span className="shrink-0 text-xs font-bold text-secondary">{t('home.vs')}</span>
-        <span className="flex flex-1 justify-end">
-          <span
-            data-testid="opponent-unknown"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-secondary text-base font-bold text-secondary"
-          >
-            <span aria-hidden>?</span>
-            <span className="sr-only">{t('home.opponentWanted')}</span>
+      <MatchBanner
+        photoUrl={challenge.location?.coverPhotoUrl ?? challenge.stadiumPhotoUrl}
+        when={matchWhen(t, challenge.startsAt, challenge.endsAt)}
+        format={challenge.format}
+        stadiumName={challenge.stadiumName}
+        district={challenge.location?.district ?? challenge.stadiumDistrict}
+      />
+      <span className="px-4 pt-4">
+        <Matchup
+          left={{
+            name: challenge.waitingTeamName ?? t('team.anonymous'),
+            id: challenge.waitingTeamId,
+            level: challenge.waitingTeamLevel,
+          }}
+        />
+      </span>
+      <span className="mt-auto flex items-center justify-between gap-3 p-4">
+        <span className="flex min-w-0 flex-col">
+          <span className="text-xs text-secondary">{t('home.challengePays')}</span>
+          <span className="text-lg font-bold text-primary tabular-nums">
+            {orFull ? t('home.challengeFrom', { amount }) : amount}
           </span>
         </span>
-      </span>
-      {challenge.waitingTeamLevel && (
-        <span className="flex">
-          <TeamLevelBadge level={challenge.waitingTeamLevel} />
-        </span>
-      )}
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate text-base font-semibold text-primary">
-          {challenge.stadiumName}
-        </span>
-        {district && (
-          <span className="truncate text-sm text-secondary">
-            {t('stadium.districtName', { district })}
-          </span>
-        )}
-      </span>
-      <span className="flex">
-        <span className="flex min-w-0 items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-primary">
-          <CalendarDays size={14} className="shrink-0 text-secondary" aria-hidden />
-          <span className="truncate">{bookingWhen(challenge)}</span>
+        <span className="flex h-10 shrink-0 items-center rounded-full bg-accent px-4 text-sm font-semibold text-on-accent">
+          {acceptAs ? t('team.accept') : t('home.challengeView')}
         </span>
       </span>
-      <span className="text-sm font-semibold text-primary">{challengePrice(t, challenge)}</span>
     </Link>
   )
 }
