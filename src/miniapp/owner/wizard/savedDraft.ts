@@ -1,3 +1,4 @@
+import { FORMATS } from '../../api/stadiums'
 import { STEPS, type Draft, type Step } from './draft'
 
 /**
@@ -29,7 +30,16 @@ export function loadDraft(): SavedDraft | null {
     ) {
       return null
     }
-    return { draft, step: saved.step as Step }
+    // A draft kept before hybrid turf and 9x9 were withdrawn must not bring them back: a new
+    // pitch offers neither, so those choices fall back to the wizard's defaults.
+    return {
+      draft: {
+        ...draft,
+        surface: draft.surface === 'hybrid' ? 'artificial' : draft.surface,
+        format: (FORMATS as readonly string[]).includes(draft.format) ? draft.format : '7x7',
+      },
+      step: saved.step as Step,
+    }
   } catch {
     return null
   }
