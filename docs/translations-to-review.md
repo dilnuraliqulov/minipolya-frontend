@@ -1131,3 +1131,23 @@ and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not
 | `team.empty.step3` | Maydon narxini ikki jamoa boʻlishadi | Стоимость поля команды делят между собой | The two teams share the pitch price |
 | `team.empty.join` | Doʻstingiz jamoasiga qoʻshilmoqchimisiz? Sardordan taklif havolasini soʻrang. | Хотите вступить в команду друга? Попросите у капитана ссылку-приглашение. | Want to join a friend’s team? Ask the captain for the invite link. |
 | `team.createNext` | Keyin doʻstlaringizni havola orqali chaqirasiz. | Затем позовёте друзей по ссылке. | Then you’ll invite your friends with a link. |
+| `owner.wizard.intro.title` | Maydoningizni MiniPolyaʼga qoʻshing | Добавьте своё поле в MiniPolya | Add your pitch to MiniPolya |
+| `owner.wizard.intro.text` | Oʻyinchilar maydoningizni topadi, boʻsh soatlarni koʻradi va oldindan toʻlab band qiladi. | Игроки найдут ваше поле, увидят свободные часы и забронируют с предоплатой. | Players find your pitch, see the free hours and book them paid in advance. |
+| `owner.wizard.intro.restored` | Oldingi safar kiritganlaringiz saqlangan. Rasmlarni qayta tanlashingiz kerak boʻladi. | Введённое в прошлый раз сохранено. Фотографии нужно будет выбрать заново. | What you entered last time is saved. You will need to pick the photos again. |
+| `owner.wizard.intro.needTitle` | Tayyorlab qoʻying | Подготовьте | Have these ready |
+| `owner.wizard.intro.needPlace` | Maydon joyi va manzili | Место и адрес поля | Where the pitch is and its address |
+| `owner.wizard.intro.needPhotos` | Kamida 3 ta rasm | Не меньше 3 фотографий | At least 3 photos |
+| `owner.wizard.intro.needHours` | Ish vaqti va 1 soatlik narx | Часы работы и цену за час | Opening hours and the price per hour |
+| `owner.wizard.intro.duration` | Taxminan 5 daqiqa. Kiritganlaringiz shu telefonda saqlanib boradi. | Примерно 5 минут. Введённое сохраняется на этом телефоне. | About 5 minutes. What you type is kept on this phone as you go. |
+| `owner.wizard.intro.afterTitle` | Yuborganingizdan keyin | После отправки | After you send it |
+| `owner.wizard.intro.afterCheck` | Arizani tekshiramiz | Проверим заявку | We check the application |
+| `owner.wizard.intro.start` | Boshlash | Начать | Start |
+| `owner.wizard.intro.resume` | Davom ettirish | Продолжить | Continue |
+| `owner.wizard.intro.startOver` | Qaytadan boshlash | Начать заново | Start over |
+| `owner.wizard.phoneHint` | Administrator va oʻyinchilar shu raqamga qoʻngʻiroq qiladi | По этому номеру позвонят администратор и игроки | The administrator and players will call this number |
+| `owner.wizard.photoTips` | Yaxshi rasm: kunduzi, telefonni yotqizib, butun maydon koʻrinadigan qilib oling. Birinchi rasm muqova boʻladi, oʻyinchilar uni birinchi koʻradi. | Хорошее фото: днём, горизонтально, чтобы было видно всё поле. Первое фото станет обложкой — его игроки видят первым. | A good photo: in daylight, phone held sideways, the whole pitch in view. The first photo is the cover — players see it first. |
+| `owner.wizard.leaveTitle` | Chiqib ketasizmi? | Выйти? | Leave? |
+| `owner.wizard.leaveText` | Yozganlaringiz shu telefonda saqlanadi, lekin tanlangan rasmlarni qayta tanlashingiz kerak boʻladi. | Введённое сохранится на этом телефоне, но выбранные фотографии придётся выбрать заново. | What you typed stays on this phone, but you will need to pick the photos again. |
+| `owner.wizard.playerPriceNote` | Oʻyinchilar maydon narxini aynan shunday koʻradi. Platforma xizmat haqi oʻyinchidan alohida olinadi, sizning daromadingizdan emas. Karta orqali toʻlovda bank komissiyasi sizga tushadigan summadan ushlanadi. | Игроки видят цену поля именно такой. Сервисный сбор платформы берётся с игрока отдельно, а не из вашего дохода. При оплате картой банковская комиссия удерживается из суммы, которая приходит вам. | Players see the pitch price exactly as you set it. The platform’s service fee is charged to the player separately, not taken from your income. For card payments the bank fee is deducted from the amount you receive. |
+| `owner.wizard.stepCall` | Administrator sizga qoʻngʻiroq qiladi | Администратор вам позвонит | The administrator calls you |
+| `owner.wizard.stepContract` | Shartnoma tuzamiz | Заключаем договор | We sign a contract |

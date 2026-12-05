@@ -91,6 +91,7 @@ export function BasicsStep({ draft, dispatch, errors }: StepProps) {
       <SurfaceField value={draft.surface} onChange={(surface) => set(dispatch, { surface })} />
       <PhoneField
         value={draft.phone}
+        hint={t('owner.wizard.phoneHint')}
         error={errors.phone}
         onChange={(phone) => set(dispatch, { phone })}
       />
@@ -133,19 +134,23 @@ export function LocationStep({ draft, dispatch, errors }: StepProps) {
 }
 
 export function PhotosStep({ draft, dispatch, errors }: StepProps) {
+  const { t } = useTranslation()
   return (
-    <PhotoPicker
-      photos={draft.photos.map((p) => ({ key: p.key, file: p.file }))}
-      error={errors.photos}
-      onAdd={(files) =>
-        dispatch({
-          type: 'addPhotos',
-          photos: files.map((file) => ({ key: newUploadKey(), file })),
-        })
-      }
-      onRemove={(key) => dispatch({ type: 'removePhoto', key })}
-      onMove={(from, to) => dispatch({ type: 'movePhoto', from, to })}
-    />
+    <>
+      <PhotoPicker
+        photos={draft.photos.map((p) => ({ key: p.key, file: p.file }))}
+        error={errors.photos}
+        onAdd={(files) =>
+          dispatch({
+            type: 'addPhotos',
+            photos: files.map((file) => ({ key: newUploadKey(), file })),
+          })
+        }
+        onRemove={(key) => dispatch({ type: 'removePhoto', key })}
+        onMove={(from, to) => dispatch({ type: 'movePhoto', from, to })}
+      />
+      <Note>{t('owner.wizard.photoTips')}</Note>
+    </>
   )
 }
 
