@@ -1360,5 +1360,17 @@
     "title": "Share your phone number",
     "send": "Send via Telegram",
     "type": "Type it in"
+  },
+  "welcome": {
+    "title": "Welcome!",
+    "text": "Book mini pitches in Tashkent in a few taps.",
+    "bookTitle": "Find a pitch and book it",
+    "bookText": "See the free hours and pay by card.",
+    "teamTitle": "Play as a team",
+    "teamText": "Build a team, find an opponent, split the pitch price.",
+    "payTitle": "Worry-free payment",
+    "payText": "Cancel in time and your money comes back.",
+    "language": "App language",
+    "start": "Get started"
   }
 }

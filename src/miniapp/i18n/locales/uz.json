@@ -1360,5 +1360,17 @@
     "title": "Telefon raqamingizni ulashing",
     "send": "Telegram orqali yuborish",
     "type": "Raqamni kiritish"
+  },
+  "welcome": {
+    "title": "Xush kelibsiz!",
+    "text": "Toshkentdagi mini-maydonlarni bir necha bosishda bron qiling.",
+    "bookTitle": "Maydon toping va bron qiling",
+    "bookText": "Boʻsh soatlarni koʻring, kartangiz bilan toʻlang.",
+    "teamTitle": "Jamoa bilan oʻynang",
+    "teamText": "Jamoa tuzing, raqib toping, maydon narxini boʻlishing.",
+    "payTitle": "Xotirjam toʻlov",
+    "payText": "Vaqtida bekor qilsangiz, pulingiz qaytariladi.",
+    "language": "Ilova tili",
+    "start": "Boshlash"
   }
 }

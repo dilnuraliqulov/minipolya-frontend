@@ -1154,3 +1154,13 @@ and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not
 | `owner.field.roof` | Usti | Крыша | Roof |
 | `owner.field.roofOpen` | Usti ochiq | Открытое | Open-air |
 | `owner.field.roofCovered` | Usti yopiq | Крытое | Covered |
+| `welcome.title` | Xush kelibsiz! | Добро пожаловать! | Welcome! |
+| `welcome.text` | Toshkentdagi mini-maydonlarni bir necha bosishda bron qiling. | Бронируйте мини-поля Ташкента в пару касаний. | Book mini pitches in Tashkent in a few taps. |
+| `welcome.bookTitle` | Maydon toping va bron qiling | Найдите поле и забронируйте | Find a pitch and book it |
+| `welcome.bookText` | Boʻsh soatlarni koʻring, kartangiz bilan toʻlang. | Смотрите свободные часы и платите картой. | See the free hours and pay by card. |
+| `welcome.teamTitle` | Jamoa bilan oʻynang | Играйте командой | Play as a team |
+| `welcome.teamText` | Jamoa tuzing, raqib toping, maydon narxini boʻlishing. | Соберите команду, найдите соперника, разделите стоимость поля. | Build a team, find an opponent, split the pitch price. |
+| `welcome.payTitle` | Xotirjam toʻlov | Спокойная оплата | Worry-free payment |
+| `welcome.payText` | Vaqtida bekor qilsangiz, pulingiz qaytariladi. | Отмените вовремя — деньги вернутся. | Cancel in time and your money comes back. |
+| `welcome.language` | Ilova tili | Язык приложения | App language |
+| `welcome.start` | Boshlash | Начать | Get started |
