@@ -187,6 +187,8 @@ function TeamContent({ team }: { team: TeamDetail }) {
   const [removing, setRemoving] = useState<TeamMember | null>(null)
   const [leaving, setLeaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  // A captain alone in the team: inviting friends comes before anything else.
+  const solo = isLeader && team.members.length < 2
   const nameOf = (member: TeamMember) => member.userName ?? t('team.anonymous')
   const fromMenu = (open: () => void) => () => {
     setMenu(false)
@@ -197,29 +199,58 @@ function TeamContent({ team }: { team: TeamDetail }) {
     <>
       <TeamHero team={team} isLeader={isLeader} onMenu={() => setMenu(true)} />
 
+      {/* The next game is the most pressing thing on the page; it leads. */}
+      {team.upcomingGame && <TeamNextGameCard game={team.upcomingGame} />}
+
       {isLeader && !team.level && (
         <button
           type="button"
           onClick={() => setLevelling(true)}
-          className="flex min-h-11 flex-col gap-1 rounded-xl border border-warning-text bg-warning-soft p-4 text-left"
+          className="flex min-h-11 items-center gap-3 rounded-2xl bg-accent-soft p-4 text-left active:opacity-90"
         >
-          <span className="text-base font-semibold text-warning-text">
-            {t('team.levelBanner.title')}
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background text-link">
+            <Gauge size={20} aria-hidden />
           </span>
-          <span className="text-sm text-warning-text">{t('team.levelBanner.text')}</span>
-          <span className="pt-1 text-sm font-semibold text-warning-text underline">
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-base font-semibold text-primary">
+              {t('team.levelBanner.title')}
+            </span>
+            <span className="text-sm text-secondary">{t('team.levelBanner.text')}</span>
+          </span>
+          <span className="shrink-0 text-sm font-semibold text-link-text">
             {t('team.levelBanner.action')}
           </span>
         </button>
       )}
 
-      {team.upcomingGame && <TeamNextGameCard game={team.upcomingGame} />}
+      {solo && (
+        <section
+          aria-labelledby="solo-title"
+          className="flex flex-col gap-3 rounded-2xl border border-link/15 bg-accent-soft p-4"
+        >
+          <div className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-on-accent">
+              <UserPlus size={20} aria-hidden />
+            </span>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h3 id="solo-title" className="text-md font-bold text-primary">
+                {t('team.solo.title')}
+              </h3>
+              <p className="text-sm text-secondary">{t('team.solo.text')}</p>
+            </div>
+          </div>
+          <Button haptic onClick={() => setInviting(true)}>
+            {t('team.solo.action')}
+          </Button>
+        </section>
+      )}
 
       {isLeader ? (
         <FindOpponent />
       ) : (
-        <p className="rounded-xl bg-surface p-3 text-sm text-secondary">
-          {t('team.leaderCreatesGames')}
+        <p className="flex items-start gap-2 rounded-xl bg-surface p-3 text-sm text-secondary">
+          <Crown size={16} className="mt-0.5 shrink-0 text-warning-text" aria-hidden />
+          {t('team.leaderCreatesGames', { name: team.leaderName ?? t('team.anonymous') })}
         </p>
       )}
 
@@ -252,7 +283,7 @@ function TeamContent({ team }: { team: TeamDetail }) {
               </li>
             ))}
           </ul>
-          {isLeader && (
+          {isLeader && !solo && (
             <button
               type="button"
               onClick={() => setInviting(true)}
@@ -265,9 +296,7 @@ function TeamContent({ team }: { team: TeamDetail }) {
                 <span className="text-base font-semibold text-link">
                   {t('team.inviteCard.title')}
                 </span>
-                <span className="text-sm text-secondary">
-                  {team.members.length < 2 ? t('team.inviteRow.solo') : t('team.inviteCard.text')}
-                </span>
+                <span className="text-sm text-secondary">{t('team.inviteCard.text')}</span>
               </span>
             </button>
           )}
@@ -334,9 +363,10 @@ function TeamContent({ team }: { team: TeamDetail }) {
 }
 
 /**
- * The team at a glance: its colour and name in full, its level, who captains it, and the two
- * figures the API sends — members and games played (`gamesPlayed`, never counted here). The
- * rarely used settings sit behind ⋯ rather than at the bottom of the page.
+ * The team at a glance, in one compact row: its colour, its name in full, its level and who
+ * captains it, then the members and the games played (`gamesPlayed`, never counted here). A
+ * team with no game yet reads "the first game is still ahead" rather than a bare 0. The
+ * rarely used settings sit behind ⋯.
  */
 function TeamHero({
   team,
@@ -348,46 +378,39 @@ function TeamHero({
   onMenu: () => void
 }) {
   const { t } = useTranslation()
-  const captain = isLeader ? t('team.you') : (team.leaderName ?? t('team.anonymous'))
+  const captain = isLeader
+    ? t('team.captainYou')
+    : t('team.captain', { name: team.leaderName ?? t('team.anonymous') })
+  const facts = [
+    t('team.memberCount', { count: team.members.length }),
+    team.gamesPlayed === undefined
+      ? null
+      : team.gamesPlayed === 0
+        ? t('team.heroNoGames')
+        : t('team.heroGames', { count: team.gamesPlayed }),
+  ].filter((fact) => fact !== null)
   return (
-    <Card className="relative flex flex-col items-center gap-2 p-5 pb-0 text-center">
+    <Card className="flex items-start gap-3 p-4 pr-1">
+      <TeamAvatar name={team.name} id={team.id} size="lg" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
+        <h2 className="text-2xl leading-tight font-bold break-words text-primary">{team.name}</h2>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {team.level && <TeamLevelBadge level={team.level} />}
+          <span className="flex items-center gap-1 text-sm text-secondary">
+            <Crown size={14} className="text-warning-text" aria-hidden />
+            {captain}
+          </span>
+        </div>
+        <p className="text-sm text-secondary">{facts.join(' · ')}</p>
+      </div>
       <button
         type="button"
         aria-label={t('team.menu')}
         onClick={onMenu}
-        className="absolute top-2 right-2 flex size-11 items-center justify-center rounded-full text-secondary active:bg-hover"
+        className="-mt-2 flex size-11 shrink-0 items-center justify-center rounded-full text-secondary active:bg-hover"
       >
         <Ellipsis size={22} aria-hidden />
       </button>
-      <TeamAvatar name={team.name} id={team.id} size="lg" />
-      <h2 className="px-8 text-2xl leading-tight font-bold break-words text-primary">
-        {team.name}
-      </h2>
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {team.level && <TeamLevelBadge level={team.level} />}
-        <span className="flex items-center gap-1 text-sm text-secondary">
-          <Crown size={14} className="text-warning-text" aria-hidden />
-          {t('team.captain', { name: captain })}
-        </span>
-      </div>
-      <dl
-        className={cx(
-          'mt-3 grid w-full divide-x divide-border border-t border-border',
-          team.gamesPlayed === undefined ? 'grid-cols-1' : 'grid-cols-2',
-        )}
-      >
-        <div className="flex flex-col-reverse items-center gap-0.5 py-3">
-          <dt className="text-xs text-secondary">{t('team.stats.members')}</dt>
-          <dd className="text-xl font-bold text-primary tabular-nums">{team.members.length}</dd>
-        </div>
-        {/* Only a figure the API sent: no count of played games, no column. */}
-        {team.gamesPlayed !== undefined && (
-          <div className="flex flex-col-reverse items-center gap-0.5 py-3">
-            <dt className="text-xs text-secondary">{t('team.stats.played')}</dt>
-            <dd className="text-xl font-bold text-primary tabular-nums">{team.gamesPlayed}</dd>
-          </div>
-        )}
-      </dl>
     </Card>
   )
 }

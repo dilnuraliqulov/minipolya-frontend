@@ -62,7 +62,23 @@ export function ChallengeBoard({
       ) : board.isError ? (
         <ErrorState onRetry={() => void board.refetch()} />
       ) : challenges.length === 0 ? (
-        <p className="text-sm text-secondary">{t('team.challengesEmpty')}</p>
+        level === undefined ? (
+          <p className="text-sm text-secondary">{t('team.challengesEmpty')}</p>
+        ) : (
+          // Empty at one level is not empty everywhere: say which, and offer the rest.
+          <div className="flex flex-col items-start gap-1">
+            <p className="text-sm text-secondary">
+              {t('team.challengesEmptyLevel', { level: levelLabel(t, level) })}
+            </p>
+            <button
+              type="button"
+              onClick={() => setLevel(undefined)}
+              className="min-h-11 text-sm font-semibold text-link"
+            >
+              {t('team.challengesShowAll')}
+            </button>
+          </div>
+        )
       ) : (
         <>
           <ul className="flex flex-col gap-3">

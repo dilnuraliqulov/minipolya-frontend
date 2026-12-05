@@ -78,7 +78,7 @@ describe('Jamoam', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Chilonzor Lions' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Sardor: siz')).toBeInTheDocument()
+    expect(screen.getByText('Siz — jamoa sardori')).toBeInTheDocument()
     const members = await screen.findByRole('list', { name: 'Aʼzolar' })
     expect(within(members).getByText('Bobur')).toBeInTheDocument()
     expect(within(members).getAllByText('Sardor')).toHaveLength(1)
@@ -89,7 +89,7 @@ describe('Jamoam', () => {
       'href',
       '/challenges/g1?team=t1',
     )
-    expect(within(board).queryByText('Chaqiriqlarni jamoa sardori qabul qiladi.')).toBeNull()
+    expect(within(board).queryByText('Eʼlonni faqat jamoa sardori qabul qila oladi.')).toBeNull()
   })
 
   it('switches teams; a member sees no accept, remove or delete', async () => {
@@ -101,7 +101,7 @@ describe('Jamoam', () => {
     ).toBeInTheDocument()
     expect(await screen.findByText('Yunusobod United')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Qabul qilish/ })).not.toBeInTheDocument()
-    expect(screen.getByText('Chaqiriqlarni jamoa sardori qabul qiladi.')).toBeInTheDocument()
+    expect(screen.getByText('Eʼlonni faqat jamoa sardori qabul qila oladi.')).toBeInTheDocument()
     expect(screen.getByText('Sardor: Bobur')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /amallar/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Jamoani oʻchirish' })).not.toBeInTheDocument()
@@ -187,7 +187,7 @@ describe('Jamoam', () => {
     await screen.findByRole('heading', { level: 2, name: 'Chilonzor Lions' })
     // The badge, not the board's filter chip of the same name.
     expect(screen.getByText('Oʻrta', { selector: 'span' })).toBeInTheDocument()
-    expect(screen.getByText('Sardor: siz')).toBeInTheDocument()
+    expect(screen.getByText('Siz — jamoa sardori')).toBeInTheDocument()
   })
 
   it('asks the captain of a team with no level to set one', async () => {
@@ -263,8 +263,14 @@ describe('Jamoam', () => {
     stub({ 'GET /api/teams/t1': { ...lions, gamesPlayed: 4 } })
     renderApp('/team')
 
-    expect(await screen.findByText('Oʻynalgan oʻyinlar')).toBeInTheDocument()
-    expect(screen.getByText('4')).toBeInTheDocument()
+    expect(await screen.findByText('2 aʼzo · 4 ta oʻyin oʻynagan')).toBeInTheDocument()
+  })
+
+  it('a team with no game yet looks ahead instead of showing 0', async () => {
+    stub({ 'GET /api/teams/t1': { ...lions, gamesPlayed: 0 } })
+    renderApp('/team')
+
+    expect(await screen.findByText('2 aʼzo · Birinchi oʻyin hali oldinda')).toBeInTheDocument()
   })
 
   it('shows no stats at all when the API counted nothing', async () => {
@@ -272,7 +278,8 @@ describe('Jamoam', () => {
     renderApp('/team')
 
     await screen.findByRole('heading', { level: 2, name: 'Chilonzor Lions' })
-    expect(screen.queryByText('Oʻynalgan oʻyinlar')).not.toBeInTheDocument()
+    expect(screen.getByText('2 aʼzo')).toBeInTheDocument()
+    expect(screen.queryByText(/oʻyin/)).not.toBeInTheDocument()
   })
 
   // ---- The captain's actions, and a member's ----
@@ -282,7 +289,7 @@ describe('Jamoam', () => {
     const { router } = renderApp('/team')
 
     const find = await screen.findByRole('region', { name: 'Raqib topish' })
-    expect(await within(find).findByText('Raqib izlayotganlar: 1')).toBeInTheDocument()
+    expect(await within(find).findByText('1 ta jamoa raqib kutmoqda')).toBeInTheDocument()
     fireEvent.click(within(find).getByRole('button', { name: /Oʻyin eʼlon qilish/ }))
     // Announcing starts at the pitches: the stadium page then offers the opponent search.
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'))
@@ -293,7 +300,11 @@ describe('Jamoam', () => {
     stub()
     renderApp('/team')
     fireEvent.click(await screen.findByRole('tab', { name: 'Sergeli Atlas' }))
-    expect(await screen.findByText('Oʻyinlarni faqat sardor yaratadi')).toBeInTheDocument()
+    expect(
+      await screen.findByText(
+        'Oʻyinlarni sardor Bobur eʼlon qiladi. Oʻynamoqchi boʻlsangiz, unga ayting.',
+      ),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Raqib topish' })).not.toBeInTheDocument()
   })
 

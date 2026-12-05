@@ -1164,3 +1164,27 @@ and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not
 | `welcome.payText` | Vaqtida bekor qilsangiz, pulingiz qaytariladi. | Отмените вовремя — деньги вернутся. | Cancel in time and your money comes back. |
 | `welcome.language` | Ilova tili | Язык приложения | App language |
 | `welcome.start` | Boshlash | Начать | Get started |
+| `team.captainYou` | Siz — jamoa sardori | Вы — капитан команды | You’re the team captain |
+| `team.heroGames` | {{count}} ta oʻyin oʻynagan | Сыграно игр: {{count}} | {{count}} games played |
+| `team.heroNoGames` | Birinchi oʻyin hali oldinda | Первая игра ещё впереди | The first game is still ahead |
+| `team.leaderCreatesGames` | Oʻyinlarni sardor {{name}} eʼlon qiladi. Oʻynamoqchi boʻlsangiz, unga ayting. | Игры объявляет капитан {{name}}. Хотите сыграть — скажите ему. | Games are announced by the captain, {{name}}. Want to play? Let them know. |
+| `team.leaderAccepts` | Eʼlonni faqat jamoa sardori qabul qila oladi. | Принять объявление может только капитан команды. | Only the team captain can accept an announcement. |
+| `team.challengesEmpty` | Hozircha raqib qidirayotgan jamoa yoʻq. | Сейчас никто не ищет соперника. | No team is looking for an opponent right now. |
+| `team.challengesEmptyLevel` | «{{level}}» darajasida hozircha eʼlon yoʻq. | Объявлений уровня «{{level}}» пока нет. | No announcements at {{level}} level yet. |
+| `team.challengesShowAll` | Barcha darajalarni koʻrish | Показать все уровни | Show all levels |
+| `team.find.announceText` | Maydon va vaqtni tanlang, narxni raqib bilan teng boʻlishasiz | Выберите поле и время — стоимость разделите с соперником поровну | Pick a pitch and a time — you split the price with your opponent |
+| `team.find.accept` | Eʼlonlardan tanlash | Выбрать из объявлений | Pick an announcement |
+| `team.find.waiting` | {{count}} ta jamoa raqib kutmoqda | Ждут соперника: {{count}} | {{count}} teams waiting for an opponent |
+| `team.find.none` | Hozircha yoʻq — birinchi boʻlib eʼlon qiling | Пока нет — объявите игру первыми | None yet — be the first to announce |
+| `team.empty.step2` | Maydon va vaqtni tanlab oʻyin eʼlon qiling yoki boshqa jamoa eʼlonini qabul qiling | Объявите игру, выбрав поле и время, или примите объявление другой команды | Announce a game by picking a pitch and a time, or accept another team’s announcement |
+| `team.levelBanner.title` | Jamoangiz darajasini belgilang | Укажите уровень команды | Set your team’s level |
+| `team.levelBanner.text` | Teng kuchli raqiblar eʼloningizni tezroq topadi. | Соперники вашего уровня быстрее найдут ваше объявление. | Opponents of your level will find your announcement sooner. |
+| `team.levelConfirm.text` | Kuchlar teng boʻlmasligi mumkin. Qabul qilsangiz, oʻyin baribir oʻtkaziladi. | Силы могут оказаться неравными. Если примете, игра всё равно состоится. | The sides may not be evenly matched. If you accept, the game still goes ahead. |
+| `team.deleteText` | «{{name}}» jamoasi va aʼzolar roʻyxati butunlay oʻchiriladi. Buni qaytarib boʻlmaydi. | Команда «{{name}}» и её состав будут удалены навсегда. Это нельзя отменить. | “{{name}}” and its member list will be deleted for good. This can’t be undone. |
+| `team.holdExplain` | Raqib topilguncha pul kartangizda vaqtincha bloklanadi, yechilmaydi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi. | Пока соперник не найден, деньги временно заблокированы на карте и не списываются. Присоединится соперник — спишутся, не найдётся — вернутся полностью. | Until an opponent is found, the money is only blocked on your card, not charged. It is charged when an opponent joins and released in full if none is found. |
+| `team.solo.title` | Jamoangizni toʻldiring | Соберите команду | Fill your team |
+| `team.solo.text` | Hozircha jamoada faqat siz. Havolani yuboring — doʻstlaringiz bir bosishda qoʻshiladi. | Пока в команде только вы. Отправьте ссылку — друзья присоединятся в одно касание. | For now it’s just you. Send the link — your friends join in one tap. |
+| `team.solo.action` | Doʻstlarni taklif qilish | Пригласить друзей | Invite friends |
+| `opponent.rules` | Raqib topilguncha pul kartangizda vaqtincha bloklanadi, maydon esa hali band qilinmaydi. Raqib qoʻshilsa, pul yechiladi va maydon band boʻladi. Topilmasa, pul toʻliq qaytariladi. | Пока соперник не найден, деньги временно заблокированы на карте, а поле ещё не бронируется. Присоединится соперник — деньги спишутся и поле забронируется. Не найдётся — деньги вернутся полностью. | Until an opponent is found, the money is blocked on your card and the pitch is not booked yet. When an opponent joins, the money is charged and the pitch is booked. If none is found, you get everything back. |
+| `accept.goneTitle` | Bu eʼlon endi mavjud emas | Это объявление больше недоступно | This announcement is no longer available |
+| `accept.goneText` | Boshqa jamoa qabul qilgan yoki eʼlon bekor qilingan. | Его уже приняла другая команда или его отменили. | Another team accepted it or it was cancelled. |

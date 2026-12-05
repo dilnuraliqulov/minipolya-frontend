@@ -124,7 +124,7 @@ describe('Raqib qidirish', () => {
     // The creating team is told plainly what a hold is.
     expect(
       screen.getByText(
-        'Raqib topilguncha pul kartangizda bloklanadi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi.',
+        'Raqib topilguncha pul kartangizda vaqtincha bloklanadi, yechilmaydi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi.',
       ),
     ).toBeInTheDocument()
     expect(screen.queryByText('Maydon narxi')).toBeNull()

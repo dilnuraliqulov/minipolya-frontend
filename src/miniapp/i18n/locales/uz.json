@@ -585,13 +585,13 @@
     "removed": "Aʼzo chiqarildi",
     "delete": "Jamoani oʻchirish",
     "deleteTitle": "Jamoani oʻchirasizmi?",
-    "deleteText": "{{name}} va uning aʼzolari roʻyxati oʻchiriladi.",
+    "deleteText": "«{{name}}» jamoasi va aʼzolar roʻyxati butunlay oʻchiriladi. Buni qaytarib boʻlmaydi.",
     "deleteConfirm": "Oʻchirish",
     "deleted": "Jamoa oʻchirildi",
     "cancel": "Bekor qilish",
     "challenges": "Raqib qidirayotgan jamoalar",
     "challengesEmpty": "Hozircha raqib qidirayotgan jamoa yoʻq.",
-    "leaderAccepts": "Chaqiriqlarni jamoa sardori qabul qiladi.",
+    "leaderAccepts": "Eʼlonni faqat jamoa sardori qabul qila oladi.",
     "payNow": "Jamoangiz toʻlaydi: {{amount}}",
     "payFrom": "Jamoangiz toʻlaydi: {{amount}} dan",
     "accept": "Qabul qilish",
@@ -648,7 +648,7 @@
     },
     "levelBanner": {
       "title": "Jamoangiz darajasini belgilang",
-      "text": "Shunda raqiblar sizga mos jamoani tezroq topadi.",
+      "text": "Teng kuchli raqiblar eʼloningizni tezroq topadi.",
       "action": "Belgilash"
     },
     "levelSheet": {
@@ -662,7 +662,7 @@
     },
     "levelConfirm": {
       "title": "Bu jamoa {{level}} darajada. Davom etasizmi?",
-      "text": "Darajalar har xil, lekin oʻyin baribir oʻtkaziladi.",
+      "text": "Kuchlar teng boʻlmasligi mumkin. Qabul qilsangiz, oʻyin baribir oʻtkaziladi.",
       "continue": "Davom etish"
     },
     "nextGame": {
@@ -676,42 +676,45 @@
       "text": "Havolani yuboring — doʻstlaringiz bir bosishda qoʻshiladi."
     },
     "findOpponent": "Raqib qidirish",
-    "leaderCreatesGames": "Oʻyinlarni faqat sardor yaratadi",
+    "leaderCreatesGames": "Oʻyinlarni sardor {{name}} eʼlon qiladi. Oʻynamoqchi boʻlsangiz, unga ayting.",
     "captain": "Sardor: {{name}}",
     "membersCount": "Aʼzolar ({{count}})",
-    "stats": {
-      "played": "Oʻynalgan oʻyinlar",
-      "members": "Aʼzolar"
-    },
     "leave": "Jamoadan chiqish",
     "leaveTitle": "Jamoadan chiqasizmi?",
     "leaveText": "«{{name}}» jamoasidan chiqasiz. Qaytish uchun sardordan havola soʻrang.",
     "leaveConfirm": "Chiqish",
     "left": "Jamoadan chiqdingiz",
     "pitchShare": "Maydon ulushi (yarmi)",
-    "holdExplain": "Raqib topilguncha pul kartangizda bloklanadi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi.",
+    "holdExplain": "Raqib topilguncha pul kartangizda vaqtincha bloklanadi, yechilmaydi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi.",
     "menu": "Jamoa sozlamalari",
     "you": "siz",
     "find": {
       "title": "Raqib topish",
       "announce": "Oʻyin eʼlon qilish",
-      "announceText": "Maydon va vaqtni tanlang — raqib jamoa sizni topadi",
-      "accept": "Chaqiriqni qabul qilish",
-      "waiting": "Raqib izlayotganlar: {{count}}",
-      "none": "Hozircha chaqiriq yoʻq",
+      "announceText": "Maydon va vaqtni tanlang, narxni raqib bilan teng boʻlishasiz",
+      "accept": "Eʼlonlardan tanlash",
+      "waiting": "{{count}} ta jamoa raqib kutmoqda",
+      "none": "Hozircha yoʻq — birinchi boʻlib eʼlon qiling",
       "hint": "Maydon va vaqtni tanlang, soʻng «Raqib jamoa qidiraman»ni bosing"
-    },
-    "inviteRow": {
-      "solo": "Hozircha jamoada faqat siz — doʻstlaringizni chaqiring"
     },
     "empty": {
       "how": "Qanday ishlaydi?",
       "step1": "Jamoa tuzing va doʻstlaringizni havola orqali taklif qiling",
-      "step2": "Maydon va vaqtni tanlab raqib izlang yoki tayyor chaqiriqni qabul qiling",
+      "step2": "Maydon va vaqtni tanlab oʻyin eʼlon qiling yoki boshqa jamoa eʼlonini qabul qiling",
       "step3": "Maydon narxini ikki jamoa boʻlishadi",
       "join": "Doʻstingiz jamoasiga qoʻshilmoqchimisiz? Sardordan taklif havolasini soʻrang."
     },
-    "createNext": "Keyin doʻstlaringizni havola orqali chaqirasiz."
+    "createNext": "Keyin doʻstlaringizni havola orqali chaqirasiz.",
+    "captainYou": "Siz — jamoa sardori",
+    "heroGames": "{{count}} ta oʻyin oʻynagan",
+    "heroNoGames": "Birinchi oʻyin hali oldinda",
+    "challengesEmptyLevel": "«{{level}}» darajasida hozircha eʼlon yoʻq.",
+    "challengesShowAll": "Barcha darajalarni koʻrish",
+    "solo": {
+      "title": "Jamoangizni toʻldiring",
+      "text": "Hozircha jamoada faqat siz. Havolani yuboring — doʻstlaringiz bir bosishda qoʻshiladi.",
+      "action": "Doʻstlarni taklif qilish"
+    }
   },
   "game": {
     "title": "Oʻyin",
@@ -761,8 +764,8 @@
     "rule": "Oʻyin boshlanishiga 3 soatdan kam qolganda qabul qilib boʻlmaydi.",
     "submit": "Toʻlash va qabul qilish · {{amount}}",
     "done": "Raqib qabul qilindi — maydon band qilindi",
-    "goneTitle": "Bu chaqiriq endi mavjud emas",
-    "goneText": "Boshqa jamoa qabul qilgan yoki chaqiriq bekor qilingan.",
+    "goneTitle": "Bu eʼlon endi mavjud emas",
+    "goneText": "Boshqa jamoa qabul qilgan yoki eʼlon bekor qilingan.",
     "slotTakenTitle": "Bu vaqt band boʻlib qoldi",
     "tooLateTitle": "Oʻyinga 3 soatdan kam qoldi",
     "backToTeam": "Jamoamga qaytish",
@@ -782,7 +785,7 @@
   "opponent": {
     "title": "Raqib qidirish",
     "whichTeam": "Qaysi jamoa bilan?",
-    "rules": "Raqib topilguncha kartangizda summa band qilinadi, maydon esa band qilinmaydi. Raqib topilmasa, pul toʻliq qaytariladi.",
+    "rules": "Raqib topilguncha pul kartangizda vaqtincha bloklanadi, maydon esa hali band qilinmaydi. Raqib qoʻshilsa, pul yechiladi va maydon band boʻladi. Topilmasa, pul toʻliq qaytariladi.",
     "submit": "Raqib qidirishni boshlash · {{amount}}",
     "started": "Raqib qidirish boshlandi",
     "noLedTeam": "Raqib qidirish uchun jamoa sardori boʻlishingiz kerak."

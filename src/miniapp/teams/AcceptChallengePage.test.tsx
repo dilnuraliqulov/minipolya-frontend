@@ -160,7 +160,7 @@ describe('Raqibni qabul qilish', () => {
   it('says the challenge is gone when the quote says it is no longer open', async () => {
     stub({ [QUOTE]: jsonResponse(400, null, 'Game is not open for joining') })
     renderApp(URL)
-    expect(await screen.findByText('Bu chaqiriq endi mavjud emas')).toBeInTheDocument()
+    expect(await screen.findByText('Bu eʼlon endi mavjud emas')).toBeInTheDocument()
   })
 
   it('retries a quote that failed to load', async () => {
@@ -283,7 +283,7 @@ describe('Raqibni qabul qilish', () => {
     renderApp(URL)
     await screen.findByRole('radio', { name: /•••• 1234/ })
     fireEvent.click(screen.getByRole('button', { name: /Toʻlash va qabul qilish/ }))
-    expect(await screen.findByText('Bu chaqiriq endi mavjud emas')).toBeInTheDocument()
+    expect(await screen.findByText('Bu eʼlon endi mavjud emas')).toBeInTheDocument()
   })
 
   it('tells a member that only the captain accepts, with no pay button', async () => {
@@ -324,7 +324,7 @@ describe('Raqibni qabul qilish', () => {
   it('says the challenge is gone when it is not on the board', async () => {
     stub({ 'GET /api/games/challenges': page([]) })
     renderApp(URL)
-    expect(await screen.findByText('Bu chaqiriq endi mavjud emas')).toBeInTheDocument()
+    expect(await screen.findByText('Bu eʼlon endi mavjud emas')).toBeInTheDocument()
   })
 
   it('shows the error state and retries', async () => {
