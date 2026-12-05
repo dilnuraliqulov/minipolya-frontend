@@ -883,7 +883,10 @@
       "districtPlaceholder": "Выберите район",
       "counter": "{{count}}/{{max}}",
       "addressPlaceholder": "Например: улица Бунёдкор, 12",
-      "namePlaceholder": "Например: Chilonzor Sport Maydoni"
+      "namePlaceholder": "Например: Chilonzor Sport Maydoni",
+      "roof": "Крыша",
+      "roofOpen": "Открытое",
+      "roofCovered": "Крытое"
     },
     "prices": {
       "title": "Цены",

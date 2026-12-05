@@ -883,7 +883,10 @@
       "districtPlaceholder": "Tumanni tanlang",
       "counter": "{{count}}/{{max}}",
       "addressPlaceholder": "Masalan: Bunyodkor koʻchasi 12",
-      "namePlaceholder": "Masalan: Chilonzor Sport Maydoni"
+      "namePlaceholder": "Masalan: Chilonzor Sport Maydoni",
+      "roof": "Usti",
+      "roofOpen": "Usti ochiq",
+      "roofCovered": "Usti yopiq"
     },
     "prices": {
       "title": "Narxlar",

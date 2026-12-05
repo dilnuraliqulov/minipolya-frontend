@@ -1151,3 +1151,6 @@ and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not
 | `owner.wizard.playerPriceNote` | Oʻyinchilar maydon narxini aynan shunday koʻradi. Platforma xizmat haqi oʻyinchidan alohida olinadi, sizning daromadingizdan emas. Karta orqali toʻlovda bank komissiyasi sizga tushadigan summadan ushlanadi. | Игроки видят цену поля именно такой. Сервисный сбор платформы берётся с игрока отдельно, а не из вашего дохода. При оплате картой банковская комиссия удерживается из суммы, которая приходит вам. | Players see the pitch price exactly as you set it. The platform’s service fee is charged to the player separately, not taken from your income. For card payments the bank fee is deducted from the amount you receive. |
 | `owner.wizard.stepCall` | Administrator sizga qoʻngʻiroq qiladi | Администратор вам позвонит | The administrator calls you |
 | `owner.wizard.stepContract` | Shartnoma tuzamiz | Заключаем договор | We sign a contract |
+| `owner.field.roof` | Usti | Крыша | Roof |
+| `owner.field.roofOpen` | Usti ochiq | Открытое | Open-air |
+| `owner.field.roofCovered` | Usti yopiq | Крытое | Covered |

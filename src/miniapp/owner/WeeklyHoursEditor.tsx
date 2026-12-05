@@ -88,7 +88,7 @@ export function WeeklyHoursEditor({
               }}
               className={cx(
                 'min-h-11 min-w-0 flex-1 rounded-lg px-2 text-sm font-medium transition-colors',
-                checked ? 'bg-background text-primary shadow-sm' : 'text-secondary',
+                checked ? 'bg-accent-soft font-semibold text-link-text' : 'text-secondary',
               )}
             >
               {label}

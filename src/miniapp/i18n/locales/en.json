@@ -883,7 +883,10 @@
       "districtPlaceholder": "Choose a district",
       "counter": "{{count}}/{{max}}",
       "addressPlaceholder": "For example: 12 Bunyodkor street",
-      "namePlaceholder": "For example: Chilonzor Sport Maydoni"
+      "namePlaceholder": "For example: Chilonzor Sport Maydoni",
+      "roof": "Roof",
+      "roofOpen": "Open-air",
+      "roofCovered": "Covered"
     },
     "prices": {
       "title": "Prices",

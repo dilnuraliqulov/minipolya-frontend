@@ -49,7 +49,7 @@ export function Segmented<T extends string>({
               }}
               className={cx(
                 'min-h-11 min-w-0 flex-1 rounded-lg px-2 text-sm font-medium transition-colors',
-                checked ? 'bg-background text-primary shadow-sm' : 'text-secondary',
+                checked ? 'bg-accent-soft font-semibold text-link-text' : 'text-secondary',
               )}
             >
               {option.label}
@@ -86,10 +86,36 @@ export function SurfaceField({
       label={t('owner.field.surface')}
       value={value}
       onChange={onChange}
-      options={(['artificial', 'natural', 'hybrid'] as const).map((s) => ({
+      // Hybrid is no longer offered (owners did not know it); a pitch saved as hybrid keeps it.
+      options={(value === 'hybrid'
+        ? (['artificial', 'natural', 'hybrid'] as const)
+        : (['artificial', 'natural'] as const)
+      ).map((s) => ({
         value: s,
         label: t(SURFACE_KEYS[s]),
       }))}
+    />
+  )
+}
+
+/** Open-air or covered: `amenities.covered`, asked with the basics. */
+export function CoveredField({
+  value,
+  onChange,
+}: {
+  value: boolean
+  onChange: (covered: boolean) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <Segmented
+      label={t('owner.field.roof')}
+      value={value ? 'covered' : 'open'}
+      onChange={(v) => onChange(v === 'covered')}
+      options={[
+        { value: 'open', label: t('owner.field.roofOpen') },
+        { value: 'covered', label: t('owner.field.roofCovered') },
+      ]}
     />
   )
 }
@@ -255,14 +281,17 @@ export function DescriptionField({
 export function FacilityChips({
   value,
   onChange,
+  omit = [],
 }: {
   value: Amenities
   onChange: (next: Amenities) => void
+  /** Facilities asked elsewhere on the screen (the wizard asks `covered` with the basics). */
+  omit?: ReadonlyArray<keyof Amenities>
 }) {
   const { t } = useTranslation()
   return (
     <ul className="flex flex-wrap gap-2" aria-label={t('owner.section.facilities')}>
-      {FACILITIES.map(({ key, icon: Icon, label }) => {
+      {FACILITIES.filter(({ key }) => !omit.includes(key)).map(({ key, icon: Icon, label }) => {
         const on = value[key]
         return (
           <li key={key}>

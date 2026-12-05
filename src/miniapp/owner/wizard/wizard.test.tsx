@@ -271,6 +271,23 @@ describe('Maydon qoʻshish — the wizard', () => {
     expect(api.calls('POST /api/owner/stadiums')).toHaveLength(1)
   })
 
+  it('asks open-air or covered with the basics, and no longer offers hybrid turf', async () => {
+    const api = stub()
+    installFakeXhr((): FakeXhrReply => ({ data: { id: 'p', url: '/x.jpg', position: 0 } }))
+    renderApp('/owner/new', { session: readySession(owner) })
+    await begin()
+    expect(screen.queryByRole('radio', { name: 'Gibrid gazon' })).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: 'Usti yopiq' }))
+    await fillToReview()
+    expect(screen.getByText('Usti yopiq')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Tekshiruvga yuborish' }))
+    await waitFor(() =>
+      expect(api.calls('POST /api/owner/stadiums')[0]).toMatchObject({
+        amenities: { covered: true, parking: true },
+      }),
+    )
+  })
+
   it('opens on an intro: what it gives, what to have ready, what happens next', async () => {
     stub()
     renderApp('/owner/new', { session: readySession(owner) })
