@@ -155,6 +155,28 @@ describe('Jamoam', () => {
     expect(api.calls('POST /api/teams/t1/invite/regenerate')).toHaveLength(1)
   })
 
+  it('for the leader "Raqib qidirish" is primary, and so is inviting while the team is small', async () => {
+    stub()
+    renderApp('/team')
+    const invite = await screen.findByRole('button', { name: 'Doʻstlarni taklif qilish' })
+    // Two members: inviting is the most useful thing to do.
+    expect(invite).toHaveClass('bg-accent')
+    expect(screen.getByRole('link', { name: 'Raqib qidirish' })).toHaveClass('bg-accent')
+  })
+
+  it('from five members on, inviting steps back to a secondary button', async () => {
+    const members = [
+      { userId: ME, userName: 'Test User', role: 'leader' },
+      ...[2, 3, 4, 5].map((n) => ({ userId: `u${n}`, userName: `Player ${n}`, role: 'member' })),
+    ]
+    stub({ 'GET /api/teams/t1': { ...lions, members } })
+    renderApp('/team')
+    const invite = await screen.findByRole('button', { name: 'Doʻstlarni taklif qilish' })
+    expect(invite).not.toHaveClass('bg-accent')
+    expect(invite).toHaveClass('border-border')
+    expect(screen.getByRole('link', { name: 'Raqib qidirish' })).toHaveClass('bg-accent')
+  })
+
   it('the leader lets members share the link', async () => {
     vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', 'minipolya_bot')
     vi.stubEnv('VITE_TELEGRAM_APP_NAME', 'app')

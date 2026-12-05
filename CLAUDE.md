@@ -536,7 +536,8 @@ the backend decides whether the code is good. The invite sheet (`teams/InviteShe
 Telegram's share sheet (`t.me/share/url`), copy, a QR code (`components/QrCode` over
 `lib/qr.ts`, our own encoder checked module for module against python-qrcode — no QR
 library), and for the leader "Havolani yangilash" behind a confirm and the "members may
-share" switch. The join screen (`teams/JoinTeamPage.tsx`) branches on the error `code`
+share" switch. On the team page "Raqib qidirish" is the leader's primary button; "Doʻstlarni
+taklif qilish" is primary too while the team has fewer than 5 members, secondary after. The join screen (`teams/JoinTeamPage.tsx`) branches on the error `code`
 (`INVITE_INVALID`, `ALREADY_MEMBER`, `TOO_MANY_ATTEMPTS`, offline). No phone is needed to join.
 Fullscreen is requested on android/ios 8.0+, and `disableVerticalSwipes` from
 7.7. `--tg-safe-*` is the device inset only; `--tg-content-top` is the height

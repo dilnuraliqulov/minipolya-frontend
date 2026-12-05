@@ -37,6 +37,10 @@ import { TeamLevelSheet } from './TeamLevelSheet'
 import { TeamNextGameCard } from './TeamNextGameCard'
 
 /** Jamoam: the player's teams, their next game, their members and the challenge board. */
+
+/** "Doʻstlarni taklif qilish" is a primary button while the team has fewer members than this. */
+const INVITE_PRIMARY_BELOW = 5
+
 export function TeamPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -129,6 +133,8 @@ function TeamContent({ team }: { team: TeamDetail }) {
   const isLeader = team.leaderId === me.id
   // Members share the link too when the leader allows it; only the leader renews it.
   const canInvite = isLeader || team.membersCanInvite === true
+  // Inviting is the most useful thing a small team can do; past that it steps back.
+  const inviteIsPrimary = team.members.length < INVITE_PRIMARY_BELOW
   const [inviting, setInviting] = useState(false)
   const [levelling, setLevelling] = useState(false)
   const [acting, setActing] = useState<TeamMember | null>(null)
@@ -176,15 +182,18 @@ function TeamContent({ team }: { team: TeamDetail }) {
       {team.upcomingGame && <TeamNextGameCard game={team.upcomingGame} />}
 
       {canInvite && (
-        <Button haptic icon={UserPlus} onClick={() => setInviting(true)}>
+        <Button
+          haptic
+          icon={UserPlus}
+          variant={inviteIsPrimary ? 'primary' : 'secondary'}
+          onClick={() => setInviting(true)}
+        >
           {t('team.invite')}
         </Button>
       )}
 
       {isLeader ? (
-        <ButtonLink to="/opponent" variant="secondary">
-          {t('team.findOpponent')}
-        </ButtonLink>
+        <ButtonLink to="/opponent">{t('team.findOpponent')}</ButtonLink>
       ) : (
         <p className="text-sm text-secondary">{t('team.leaderCreatesGames')}</p>
       )}
