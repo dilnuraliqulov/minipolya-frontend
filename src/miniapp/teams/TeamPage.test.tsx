@@ -119,7 +119,7 @@ describe('Jamoam', () => {
     })
     renderApp('/team')
     fireEvent.click(await screen.findByRole('button', { name: /Oʻyinchi qoʻshish/ }))
-    const sheet = await screen.findByRole('dialog', { name: 'Taklif havolasi' })
+    const sheet = await screen.findByRole('dialog', { name: 'Doʻstlarni taklif qilish' })
     const link = 'https://t.me/minipolya_bot/app?startapp=team_abc123'
     expect(await within(sheet).findByText(link)).toBeInTheDocument()
 
@@ -156,28 +156,6 @@ describe('Jamoam', () => {
     expect(api.calls('POST /api/teams/t1/invite/regenerate')).toHaveLength(1)
   })
 
-  it('for the leader "Raqib qidirish" is primary, and so is inviting while the team is small', async () => {
-    stub()
-    renderApp('/team')
-    const invite = await screen.findByRole('button', { name: 'Doʻstlarni taklif qilish' })
-    // Two members: inviting is the most useful thing to do.
-    expect(invite).toHaveClass('bg-accent')
-    expect(screen.getByRole('link', { name: 'Raqib qidirish' })).toHaveClass('bg-accent')
-  })
-
-  it('from five members on, inviting steps back to a secondary button', async () => {
-    const members = [
-      { userId: ME, userName: 'Test User', role: 'leader' },
-      ...[2, 3, 4, 5].map((n) => ({ userId: `u${n}`, userName: `Player ${n}`, role: 'member' })),
-    ]
-    stub({ 'GET /api/teams/t1': { ...lions, members } })
-    renderApp('/team')
-    const invite = await screen.findByRole('button', { name: 'Doʻstlarni taklif qilish' })
-    expect(invite).not.toHaveClass('bg-accent')
-    expect(invite).toHaveClass('border-border')
-    expect(screen.getByRole('link', { name: 'Raqib qidirish' })).toHaveClass('bg-accent')
-  })
-
   it('the leader lets members share the link', async () => {
     vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', 'minipolya_bot')
     vi.stubEnv('VITE_TELEGRAM_APP_NAME', 'app')
@@ -186,7 +164,7 @@ describe('Jamoam', () => {
       'PATCH /api/teams/t1': (body: unknown) => ({ ...lions, ...(body as object) }),
     })
     renderApp('/team')
-    fireEvent.click(await screen.findByRole('button', { name: 'Doʻstlarni taklif qilish' }))
+    fireEvent.click(await screen.findByRole('button', { name: /Oʻyinchi qoʻshish/ }))
     const sheet = await screen.findByRole('dialog', { name: 'Doʻstlarni taklif qilish' })
     const toggle = await within(sheet).findByRole('switch', {
       name: 'Aʼzolar ham taklif qila oladi',
@@ -203,6 +181,26 @@ describe('Jamoam', () => {
     renderApp('/team')
     await screen.findByRole('heading', { level: 2, name: 'Sergeli Atlas' })
     expect(screen.queryByRole('button', { name: /Oʻyinchi qoʻshish/ })).not.toBeInTheDocument()
+  })
+
+  it('a member of a team that allows it shares the link, but cannot renew it', async () => {
+    vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', 'minipolya_bot')
+    vi.stubEnv('VITE_TELEGRAM_APP_NAME', 'app')
+    stub({
+      'GET /api/teams/me': [{ id: 't2', name: 'Sergeli Atlas' }],
+      'GET /api/teams/t2': { ...atlas, membersCanInvite: true },
+      'GET /api/teams/t2/invite': { code: 'xyz789' },
+    })
+    renderApp('/team')
+    fireEvent.click(await screen.findByRole('button', { name: /Oʻyinchi qoʻshish/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Doʻstlarni taklif qilish' })
+    expect(
+      await within(sheet).findByText('https://t.me/minipolya_bot/app?startapp=team_xyz789'),
+    ).toBeInTheDocument()
+    expect(
+      within(sheet).queryByRole('button', { name: 'Havolani yangilash' }),
+    ).not.toBeInTheDocument()
+    expect(within(sheet).queryByRole('switch')).not.toBeInTheDocument()
   })
 
   it('removes a member after confirming', async () => {
@@ -452,7 +450,7 @@ describe('Jamoa yaratish', () => {
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/team'))
     expect(router.state.location.search).toBe('?team=t7&invite=1')
     // A new team's next step: its invite opens by itself.
-    expect(await screen.findByRole('dialog', { name: 'Taklif havolasi' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Doʻstlarni taklif qilish' })).toBeInTheDocument()
     expect(api.calls('POST /api/teams')).toEqual([{ name: 'Yangi Arslonlar', level: 'orta' }])
     expect(await screen.findByText('Jamoa yaratildi')).toBeInTheDocument()
   })

@@ -27,8 +27,9 @@ export function buildInviteLink(param: string): string {
 }
 
 /**
- * A team's invite link: `https://t.me/<bot>/<app>?startapp=team_<code>`. Null when the bot
- * or app name is not configured (or the code cannot be a start parameter).
+ * A team's invite link: `https://t.me/<bot>/<app>?startapp=team_<code>`, or the bot's own
+ * `?start=team_<code>` without an app name (see buildInviteLink). Null when the bot name is
+ * not configured or the code cannot be a start parameter.
  */
 export function teamInviteLink(code: string): string | null {
   try {

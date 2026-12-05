@@ -230,6 +230,7 @@ function Opponent({ params }: { params: CheckoutParams }) {
   )
   return (
     <Screen header={header} footer={footer}>
+      {phone.sheet}
       <Card className="overflow-hidden p-0">
         <MatchBanner
           photoUrl={[...stadium.data.photos].sort((x, y) => x.position - y.position)[0]?.url}

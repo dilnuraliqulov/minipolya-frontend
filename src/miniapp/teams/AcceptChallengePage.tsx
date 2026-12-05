@@ -45,6 +45,7 @@ import { useChallenges, useLedTeams } from './queries'
 import { LocationCard } from '../map/LocationCard'
 import { MatchBanner, Matchup } from './MatchPoster'
 import { matchWhen } from './matchWhen'
+import { usePhoneGate } from '../phone/usePhoneGate'
 import { chosenAmount, chosenOption, quoteChoice } from './teamQuote'
 import { TeamPaymentChoice } from './TeamPaymentChoice'
 import { PayNowLine } from '../booking/PriceBreakdown'
@@ -343,6 +344,7 @@ function AcceptForm({
   )
   return (
     <Screen header={header} footer={footer}>
+      {phone.sheet}
       <Card className="overflow-hidden p-0">
         <MatchBanner
           photoUrl={challenge.location?.coverPhotoUrl ?? challenge.stadiumPhotoUrl}

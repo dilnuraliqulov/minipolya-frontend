@@ -460,13 +460,13 @@
     "past": "Oʻtgan",
     "listLabel": "Bronlar",
     "emptyTitle": "Hali bronlar yoʻq",
-    "emptyUpcomingTitle": "Birinchi oʻyiningizni rejalashtiring!",
     "emptyText": "Maydon tanlang, vaqtni belgilang va oʻyinni boshlang.",
     "emptyPastTitle": "Oʻtgan bronlar yoʻq",
     "emptyPastText": "Oʻynab boʻlgan bronlaringiz shu yerda koʻrinadi.",
     "findPitch": "Maydon tanlash",
     "more": "Yana koʻrsatish",
-    "workingNight": "({{weekday}} kechasi)"
+    "workingNight": "({{weekday}} kechasi)",
+    "emptyUpcomingTitle": "Birinchi oʻyiningizni rejalashtiring!"
   },
   "booked": {
     "headerTitle": "Bron",
@@ -676,10 +676,6 @@
       "waiting": "Raqib kutilmoqda",
       "open": "Oʻyinga oʻtish"
     },
-    "inviteCard": {
-      "title": "Oʻyinchi qoʻshish",
-      "text": "Havolani yuboring — doʻstlaringiz bir bosishda qoʻshiladi."
-    },
     "findOpponent": "Raqib qidirish",
     "leaderCreatesGames": "Hozircha rejalashtirilgan oʻyin yoʻq. Oʻyinni sardor {{name}} eʼlon qiladi — eʼlon qilinsa, shu yerda koʻrinadi.",
     "captain": "Sardor: {{name}}",
@@ -690,6 +686,10 @@
     "left": "Jamoadan chiqdingiz",
     "pitchShare": "Maydon ulushi (yarmi)",
     "holdExplain": "Raqib topilguncha pul kartangizda vaqtincha bloklanadi, yechilmaydi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi.",
+    "inviteCard": {
+      "title": "Oʻyinchi qoʻshish",
+      "text": "Havolani yuboring — doʻstlaringiz bir bosishda qoʻshiladi."
+    },
     "menu": "Jamoa sozlamalari",
     "you": "siz",
     "find": {
@@ -1372,10 +1372,40 @@
       }
     }
   },
-  "phoneBanner": {
-    "title": "Telefon raqamingizni ulashing",
-    "send": "Telegram orqali yuborish",
-    "type": "Raqamni kiritish"
+  "phone": {
+    "introTitle": "Telefon raqamingiz kerak",
+    "introText": "Bron uchun raqamingiz kerak. Maydon egasi siz bilan bogʻlanadi.",
+    "private": "Raqamingiz boshqa oʻyinchilarga koʻrinmaydi.",
+    "shareAndContinue": "Raqamni ulashish va davom etish",
+    "later": "Keyinroq",
+    "verifyingTitle": "Raqam tasdiqlanmoqda…",
+    "verifyingText": "Bir necha soniya kuting.",
+    "cancelledTitle": "Raqamsiz bron qilib boʻlmaydi",
+    "cancelledText": "Maydon egasi oʻyin haqida siz bilan bogʻlanishi uchun kerak. Raqamingiz boshqa oʻyinchilarga koʻrinmaydi.",
+    "retry": "Qayta urinish",
+    "shareInBot": "Botda ulashish",
+    "waitingTitle": "Raqam hali kelmadi",
+    "stepBot": "Botga oʻting",
+    "stepShare": "«Raqamni ulashish» tugmasini bosing",
+    "stepReturn": "Ilovaga qayting",
+    "blockedHint": "Botni bloklagan boʻlsangiz, avval uni blokdan chiqaring.",
+    "toBot": "Botga oʻtish",
+    "check": "Tekshirish",
+    "offlineTitle": "Internet aloqasi yoʻq",
+    "offlineText": "Aloqani tekshirib, qayta urinib koʻring.",
+    "inUseTitle": "Bu raqam boshqa hisobga ulangan",
+    "inUseText": "Bu raqam bilan boshqa hisob ochilgan. Yordam xizmatiga yozing.",
+    "inUseSupport": "Yordam: {{support}}",
+    "writeSupport": "Yordamga yozish",
+    "close": "Yopish",
+    "updated": "Raqam yangilandi",
+    "checkoutNote": "Bron uchun raqamingiz kerak. Maydon egasi siz bilan bogʻlanadi.",
+    "verified": "Telegram orqali tasdiqlangan",
+    "notVerified": "Tasdiqlanmagan — qayta ulashing",
+    "none": "Raqam ulanmagan",
+    "pageText": "Raqam faqat Telegram orqali ulanadi, qoʻlda kiritilmaydi. Uni bron qilgan maydon egasi koʻradi, boshqa oʻyinchilar koʻrmaydi.",
+    "shareButton": "Raqamni ulashish",
+    "updateButton": "Raqamni yangilash"
   },
   "welcome": {
     "title": "Xush kelibsiz!",

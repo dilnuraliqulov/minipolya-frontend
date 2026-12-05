@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Store,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { tashkentToday } from '../../shared/format'
@@ -406,7 +406,7 @@ function CheckoutForm({
       ) : (
         <>
           <PayNowLine amount={amount} />
-          <Button haptic disabled={!card} onClick={pay}>
+          <Button haptic disabled={!card || phone.busy} onClick={pay}>
             {t('checkout.payAndBook', { amount: formatMoney(amount) })}
           </Button>
           <p className="-mt-1 flex items-center justify-center gap-1.5 text-xs text-secondary">

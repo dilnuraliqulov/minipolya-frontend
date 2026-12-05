@@ -460,13 +460,13 @@
     "past": "Past",
     "listLabel": "Bookings",
     "emptyTitle": "No bookings yet",
-    "emptyUpcomingTitle": "Plan your first game!",
     "emptyText": "Pick a pitch, set a time and start playing.",
     "emptyPastTitle": "No past bookings",
     "emptyPastText": "Bookings you have played will show here.",
     "findPitch": "Pick a pitch",
     "more": "Show more",
-    "workingNight": "({{weekday}} night)"
+    "workingNight": "({{weekday}} night)",
+    "emptyUpcomingTitle": "Plan your first game!"
   },
   "booked": {
     "headerTitle": "Booking",
@@ -676,10 +676,6 @@
       "waiting": "Waiting for an opponent",
       "open": "Open the game"
     },
-    "inviteCard": {
-      "title": "Add a player",
-      "text": "Send the link — your friends join in one tap."
-    },
     "findOpponent": "Find an opponent",
     "leaderCreatesGames": "No game planned yet. Captain {{name}} announces games — once they do, it shows up here.",
     "captain": "Captain: {{name}}",
@@ -690,6 +686,10 @@
     "left": "You left the team",
     "pitchShare": "Pitch share (half)",
     "holdExplain": "Until an opponent is found, the money is only blocked on your card, not charged. It is charged when an opponent joins and released in full if none is found.",
+    "inviteCard": {
+      "title": "Add a player",
+      "text": "Send the link — your friends join in one tap."
+    },
     "menu": "Team settings",
     "you": "you",
     "find": {
@@ -1372,10 +1372,40 @@
       }
     }
   },
-  "phoneBanner": {
-    "title": "Share your phone number",
-    "send": "Send via Telegram",
-    "type": "Type it in"
+  "phone": {
+    "introTitle": "We need your phone number",
+    "introText": "Bookings need your number. The pitch owner will contact you.",
+    "private": "Other players never see your number.",
+    "shareAndContinue": "Share number and continue",
+    "later": "Later",
+    "verifyingTitle": "Confirming your number…",
+    "verifyingText": "This takes a few seconds.",
+    "cancelledTitle": "You can't book without a number",
+    "cancelledText": "The pitch owner needs it to reach you about the game. Other players never see your number.",
+    "retry": "Try again",
+    "shareInBot": "Share in the bot",
+    "waitingTitle": "Your number hasn't arrived yet",
+    "stepBot": "Go to the bot",
+    "stepShare": "Tap «Share my number»",
+    "stepReturn": "Come back to the app",
+    "blockedHint": "If you blocked the bot, unblock it first.",
+    "toBot": "Go to the bot",
+    "check": "Check",
+    "offlineTitle": "No internet connection",
+    "offlineText": "Check your connection and try again.",
+    "inUseTitle": "This number is linked to another account",
+    "inUseText": "Another account already uses this number. Please contact support.",
+    "inUseSupport": "Support: {{support}}",
+    "writeSupport": "Contact support",
+    "close": "Close",
+    "updated": "Number updated",
+    "checkoutNote": "Bookings need your number. The pitch owner will contact you.",
+    "verified": "Confirmed through Telegram",
+    "notVerified": "Not confirmed — share it again",
+    "none": "No number linked",
+    "pageText": "Your number is linked only through Telegram and can't be typed in. The owner of a pitch you book sees it; other players don't.",
+    "shareButton": "Share my number",
+    "updateButton": "Update number"
   },
   "welcome": {
     "title": "Welcome!",
