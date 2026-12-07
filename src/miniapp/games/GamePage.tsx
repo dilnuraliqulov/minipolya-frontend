@@ -1,14 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import {
-  CalendarDays,
-  ChevronRight,
-  Hourglass,
-  Info,
-  MapPin,
-  MessageCircle,
-  ReceiptText,
-  SearchX,
-} from 'lucide-react'
+import { ChevronRight, Hourglass, Info, MessageCircle, ReceiptText, SearchX } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
@@ -45,6 +36,7 @@ import {
 import { formatLongDate, formatMoney } from '../format'
 import { useGoBack } from '../lib/useGoBack'
 import { LocationCard } from '../map/LocationCard'
+import { MatchBanner, Matchup } from '../teams/MatchPoster'
 import { TeamAvatar } from '../teams/TeamAvatar'
 import { TeamLevelBadge } from '../teams/TeamLevelBadge'
 import { useTeam } from '../teams/queries'
@@ -113,31 +105,31 @@ function GameContent({ game }: { game: GameDetail }) {
     !joining && CANCELLABLE.has(game.status) && teams.some((x) => x.leaderId === me.id)
   const badge = gameStatusBadge(game.status)
   const [a, b] = teams
+  const side = (team: GameTeam) => ({
+    name: team.teamName ?? t('team.anonymous'),
+    id: team.teamId,
+    level: team.teamLevel,
+  })
 
   return (
     <>
-      {/* The API lists only teams still in the game: none once it is cancelled. */}
-      {a && (
-        <div className="flex items-center justify-center gap-4 py-2">
-          <Side team={a} />
-          <span className="text-md font-semibold text-secondary">{t('game.vs')}</span>
-          <Side team={b} />
-        </div>
-      )}
-      <div className="flex justify-center">
+      <div className="flex">
         <Badge tone={badge.tone}>{badge.labelKey ? t(badge.labelKey) : badge.raw}</Badge>
       </div>
 
-      <Card className="flex flex-col gap-3 p-4">
-        <p className="flex items-center gap-3 text-base text-primary">
-          <CalendarDays size={18} className="shrink-0 text-link" aria-hidden />
-          {bookingWhen(game)}
-        </p>
-        {game.stadiumName && !game.location && (
-          <p className="flex items-center gap-3 text-base text-primary">
-            <MapPin size={18} className="shrink-0 text-link" aria-hidden />
-            {game.stadiumName}
-          </p>
+      {/* The match poster: the pitch with when, then the two sides (or the free place). */}
+      <Card className="overflow-hidden p-0">
+        <MatchBanner
+          photoUrl={game.location?.coverPhotoUrl}
+          when={bookingWhen(game)}
+          stadiumName={game.stadiumName ?? ''}
+          district={game.location?.district}
+        />
+        {/* The API lists only teams still in the game: none once it is cancelled. */}
+        {a && (
+          <div className="p-4">
+            <Matchup left={side(a)} right={b && side(b)} />
+          </div>
         )}
       </Card>
 
@@ -229,24 +221,6 @@ function GameContent({ game }: { game: GameDetail }) {
         <CancelGameSheet game={game} team={myTeam} onClose={() => setSheet(null)} />
       )}
     </>
-  )
-}
-
-function Side({ team }: { team?: GameTeam }) {
-  const { t } = useTranslation()
-  const name = team?.teamName ?? (team ? t('team.anonymous') : t('game.waitingOpponent'))
-  return (
-    <div className="flex w-28 flex-col items-center gap-2 text-center">
-      {team ? (
-        <TeamAvatar name={name} id={team.teamId} />
-      ) : (
-        <span className="flex size-12 items-center justify-center rounded-full border-2 border-dashed border-border text-lg text-secondary">
-          ?
-        </span>
-      )}
-      <span className="line-clamp-2 text-sm font-semibold text-primary">{name}</span>
-      <TeamLevelBadge level={team?.teamLevel} />
-    </div>
   )
 }
 
