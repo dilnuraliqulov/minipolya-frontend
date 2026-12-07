@@ -76,9 +76,9 @@ interface Side {
 /** One side of the match-up: the team's colour, its whole name and its level. */
 function TeamSide({ side }: { side: Side }) {
   return (
-    <span className="flex min-w-0 flex-col items-center gap-1.5 text-center">
-      <TeamAvatar name={side.name} id={side.id} size="md" />
-      <span className="line-clamp-2 text-base leading-tight font-semibold break-words text-primary">
+    <span className="flex min-w-0 flex-col items-center gap-2 text-center">
+      <TeamAvatar name={side.name} id={side.id} size="lg" />
+      <span className="line-clamp-2 text-lg leading-tight font-bold break-words text-primary">
         {side.name}
       </span>
       {side.level && <TeamLevelBadge level={side.level} />}
@@ -87,11 +87,14 @@ function TeamSide({ side }: { side: Side }) {
 }
 
 /** The free place: a dashed circle with "?". */
-function OpenPlace() {
+function OpenPlace({ size = 'md' }: { size?: 'md' | 'lg' }) {
   return (
     <span
       data-testid="opponent-unknown"
-      className="flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-link bg-accent-soft text-xl font-bold text-link"
+      className={cx(
+        'flex shrink-0 items-center justify-center rounded-full border-2 border-dashed border-link bg-accent-soft font-bold text-link',
+        size === 'md' ? 'size-12 text-xl' : 'size-16 text-3xl',
+      )}
     >
       ?
     </span>
@@ -136,14 +139,14 @@ export function Matchup({
   return (
     <span className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
       <TeamSide side={left} />
-      <span className="flex h-12 items-center text-sm font-extrabold tracking-caps text-secondary uppercase">
+      <span className="flex h-16 items-center text-3xl font-extrabold tracking-display text-secondary uppercase">
         {t('home.vs')}
       </span>
       {right ? (
         <TeamSide side={right} />
       ) : (
-        <span className="flex min-w-0 flex-col items-center gap-1.5 text-center">
-          <OpenPlace />
+        <span className="flex min-w-0 flex-col items-center gap-2 text-center">
+          <OpenPlace size="lg" />
           <span className="text-sm leading-tight text-secondary">{t('home.opponentWanted')}</span>
         </span>
       )}
