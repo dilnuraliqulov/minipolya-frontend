@@ -211,6 +211,7 @@ const joinQuote = {
 const cards = [
   {
     id: '018f3a2c-0000-7000-8000-0000000000f1',
+    cardType: 'uzcard',
     maskedNumber: '8600 •••• •••• 1234',
     expiry: '12/29',
     isDefault: true,
