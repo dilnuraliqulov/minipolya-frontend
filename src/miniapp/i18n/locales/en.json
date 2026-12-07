@@ -699,7 +699,7 @@
     },
     "createNext": "Then you’ll invite your friends with a link.",
     "captainYou": "You’re the team captain",
-    "heroGames": "{{count}} games played",
+    "stats": { "label": "Team stats", "games": "Games", "members": "Players" },
     "heroNoGames": "The first game is still ahead",
     "challengesEmptyLevel": "No announcements at {{level}} level yet.",
     "challengesShowAll": "Show all levels",

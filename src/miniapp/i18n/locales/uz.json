@@ -699,7 +699,7 @@
     },
     "createNext": "Keyin doʻstlaringizni havola orqali chaqirasiz.",
     "captainYou": "Siz — jamoa sardori",
-    "heroGames": "{{count}} ta oʻyin oʻynagan",
+    "stats": { "label": "Jamoa koʻrsatkichlari", "games": "Oʻyin", "members": "Aʼzo" },
     "heroNoGames": "Birinchi oʻyin hali oldinda",
     "challengesEmptyLevel": "«{{level}}» darajasida hozircha eʼlon yoʻq.",
     "challengesShowAll": "Barcha darajalarni koʻrish",

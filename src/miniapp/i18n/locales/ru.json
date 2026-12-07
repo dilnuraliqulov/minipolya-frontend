@@ -699,7 +699,7 @@
     },
     "createNext": "Затем позовёте друзей по ссылке.",
     "captainYou": "Вы — капитан команды",
-    "heroGames": "Сыграно игр: {{count}}",
+    "stats": { "label": "Показатели команды", "games": "Игры", "members": "Игроки" },
     "heroNoGames": "Первая игра ещё впереди",
     "challengesEmptyLevel": "Объявлений уровня «{{level}}» пока нет.",
     "challengesShowAll": "Показать все уровни",

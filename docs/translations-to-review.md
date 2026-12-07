@@ -1204,3 +1204,6 @@ and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not
 | `team.ready.match.action` | Oʻyin eʼlon qilish | Объявить игру | Announce a game |
 | `team.inviteCard.title` | Oʻyinchi qoʻshish | Добавить игрока | Add a player |
 | `team.leaderCreatesGames` | Hozircha rejalashtirilgan oʻyin yoʻq. Oʻyinni sardor {{name}} eʼlon qiladi — eʼlon qilinsa, shu yerda koʻrinadi. | Запланированных игр пока нет. Игру объявляет капитан {{name}} — когда объявит, она появится здесь. | No game planned yet. Captain {{name}} announces games — once they do, it shows up here. |
+| `team.stats.label` | Jamoa koʻrsatkichlari | Показатели команды | Team stats |
+| `team.stats.games` | Oʻyin | Игры | Games |
+| `team.stats.members` | Aʼzo | Игроки | Players |

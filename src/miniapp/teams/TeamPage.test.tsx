@@ -268,7 +268,9 @@ describe('Jamoam', () => {
     stub({ 'GET /api/teams/t1': { ...lions, gamesPlayed: 4 } })
     renderApp('/team')
 
-    expect(await screen.findByText('4 ta oʻyin oʻynagan')).toBeInTheDocument()
+    const list = await screen.findByLabelText('Jamoa koʻrsatkichlari')
+    expect(within(list).getByText('Oʻyin').nextSibling).toHaveTextContent('4')
+    expect(within(list).getByText('Aʼzo').nextSibling).toHaveTextContent('2')
   })
 
   it('a team with no game yet looks ahead instead of showing 0', async () => {
@@ -284,7 +286,9 @@ describe('Jamoam', () => {
 
     await screen.findByRole('heading', { level: 2, name: 'Chilonzor Lions' })
     expect(screen.getByText('2 aʼzo')).toBeInTheDocument()
-    expect(screen.queryByText(/oʻyin oʻynagan|Birinchi oʻyin/)).not.toBeInTheDocument()
+    const list = screen.getByLabelText('Jamoa koʻrsatkichlari')
+    expect(within(list).getByText('Oʻyin').nextSibling).toHaveTextContent('—')
+    expect(screen.queryByText(/Birinchi oʻyin/)).not.toBeInTheDocument()
   })
 
   // ---- The captain's actions, and a member's ----

@@ -15,7 +15,7 @@ export function TeamAvatar({
   name: string
   /** The team's id: the same team is the same colour everywhere. */
   id?: string
-  size?: 'xs' | 'sm' | 'md' | 'lg'
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 }) {
   return (
     <span
@@ -27,6 +27,7 @@ export function TeamAvatar({
         size === 'sm' && 'size-8 text-xs',
         size === 'md' && 'size-12 text-base',
         size === 'lg' && 'size-16 text-xl',
+        size === 'xl' && 'size-20 text-3xl',
       )}
     >
       {initials(name)}

@@ -346,10 +346,10 @@ function TeamContent({ team }: { team: TeamDetail }) {
 }
 
 /**
- * The team at a glance, set straight on the page rather than in a card: its colour, its
- * name in full, its level and who captains it, and the games played (`gamesPlayed`, never
- * counted here). A team with no game yet reads "the first game is still ahead" rather than
- * a bare 0. The rarely used settings sit behind ⋯.
+ * The team at a glance, in one card: its colour, its name in full, its level and who
+ * captains it, then two figures — games played (`gamesPlayed`, never counted here; "—"
+ * when the API sent none) and the squad size. A team with no game yet also reads "the
+ * first game is still ahead". The rarely used settings sit behind ⋯.
  */
 function TeamHero({
   team,
@@ -364,35 +364,46 @@ function TeamHero({
   const captain = isLeader
     ? t('team.captainYou')
     : t('team.captain', { name: team.leaderName ?? t('team.anonymous') })
-  const games =
-    team.gamesPlayed === undefined
-      ? null
-      : team.gamesPlayed === 0
-        ? t('team.heroNoGames')
-        : t('team.heroGames', { count: team.gamesPlayed })
+  const stats = [
+    { label: t('team.stats.games'), value: team.gamesPlayed ?? '—' },
+    { label: t('team.stats.members'), value: team.members.length },
+  ]
   return (
-    <div className="flex items-center gap-4">
-      <TeamAvatar name={team.name} id={team.id} size="lg" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+    <section className="relative flex flex-col items-center gap-4 rounded-3xl border border-border bg-background px-4 pt-6 pb-4">
+      <button
+        type="button"
+        aria-label={t('team.menu')}
+        onClick={onMenu}
+        className="absolute top-2 right-2 flex size-11 items-center justify-center rounded-full text-secondary active:bg-hover"
+      >
+        <Ellipsis size={22} aria-hidden />
+      </button>
+      <TeamAvatar name={team.name} id={team.id} size="xl" />
+      <div className="flex max-w-full flex-col items-center gap-1.5 text-center">
         <h2 className="text-3xl leading-tight font-bold break-words text-primary">{team.name}</h2>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
           {team.level && <TeamLevelBadge level={team.level} />}
           <span className="flex items-center gap-1 text-sm text-secondary">
             <Crown size={14} className="text-warning-text" aria-hidden />
             {captain}
           </span>
         </div>
-        {games && <p className="text-sm text-secondary">{games}</p>}
+        {team.gamesPlayed === 0 && (
+          <p className="text-sm text-secondary">{t('team.heroNoGames')}</p>
+        )}
       </div>
-      <button
-        type="button"
-        aria-label={t('team.menu')}
-        onClick={onMenu}
-        className="-mr-2 flex size-11 shrink-0 items-center justify-center self-start rounded-full text-secondary active:bg-hover"
-      >
-        <Ellipsis size={22} aria-hidden />
-      </button>
-    </div>
+      <dl aria-label={t('team.stats.label')} className="grid w-full grid-cols-2 gap-2">
+        {stats.map((stat) => (
+          <div
+            key={stat.label}
+            className="flex flex-col-reverse items-center gap-0.5 rounded-2xl bg-surface px-3 py-3"
+          >
+            <dt className="text-sm text-secondary">{stat.label}</dt>
+            <dd className="text-2xl font-bold text-primary tabular-nums">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   )
 }
 
