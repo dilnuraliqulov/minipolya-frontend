@@ -1,4 +1,4 @@
-import { ArrowRight, Handshake, LandPlot, Pencil, Plus } from 'lucide-react'
+import { ArrowRight, Handshake, Pencil, Plus } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -108,9 +108,7 @@ function OwnerModeCard({ user }: { user: User }) {
       <PitchArt />
       <div className="flex items-center gap-4">
         <div className="relative shrink-0" aria-hidden>
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-accent text-on-accent shadow-md">
-            <LandPlot size={30} />
-          </div>
+          <OwnerTile />
           {state === 'none' && (
             <span className="absolute -right-1.5 -bottom-1.5 flex size-7 items-center justify-center rounded-full bg-success-fill text-on-accent ring-3 ring-background">
               <Plus size={16} strokeWidth={3} />
@@ -172,6 +170,32 @@ function OwnerModeCard({ user }: { user: User }) {
         </>
       )}
     </section>
+  )
+}
+
+/**
+ * The owner card's mark: a pitch seen from above, white on a deep brand gradient, with a
+ * glassy sheen across the top, a light inner edge and a soft blue glow beneath.
+ */
+function OwnerTile() {
+  return (
+    <div className="relative flex size-16 items-center justify-center overflow-hidden rounded-2xl bg-linear-145 from-accent-bright via-accent to-accent-deep text-on-accent shadow-glow inset-ring-1 inset-ring-on-accent/25">
+      <span className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-on-accent/30 to-on-accent/0" />
+      <svg
+        className="relative size-10 drop-shadow-sm"
+        viewBox="0 0 36 36"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect x="4" y="7" width="28" height="22" rx="3" strokeWidth="2.2" />
+        <path d="M18 7v22" strokeWidth="1.8" />
+        <circle cx="18" cy="18" r="4" strokeWidth="1.8" />
+        <path d="M4 13h4.5v10H4M32 13h-4.5v10H32" strokeWidth="1.8" />
+        <circle cx="18" cy="18" r="0.9" fill="currentColor" stroke="none" />
+      </svg>
+    </div>
   )
 }
 

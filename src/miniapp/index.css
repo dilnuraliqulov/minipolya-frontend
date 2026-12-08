@@ -42,6 +42,11 @@
   --on-accent: #ffffff;
   --link: #2563eb;
 
+  /* The owner tile's brand gradient, light to deep (the same in both themes). */
+  --accent-bright: #3b82f6;
+  --accent-deep: #1e3a8a;
+  --accent-glow: #2563eb66;
+
   --success: #16a34a;
   --success-soft: #dcfce7;
   --warning: #d97706;
@@ -96,6 +101,10 @@
   /* Header, bottom navigation, bottom bars and sheets (p3-bg). */
   --color-bar: var(--bar-bg);
   --color-image-overlay: var(--image-overlay);
+  --color-accent-bright: var(--accent-bright);
+  --color-accent-deep: var(--accent-deep);
+  /* A soft brand-blue glow under the owner tile. */
+  --shadow-glow: 0 10px 24px -8px var(--accent-glow);
 }
 
 @theme {
