@@ -1,63 +1,53 @@
-# MiniPolya frontend: npm builds both apps, Caddy serves the result.
+# syntax=docker/dockerfile:1
+#
+# MiniPolya web image: npm builds both apps, Caddy serves the result.
+#
+#   ghcr.io/dilnuraliqulov/minipolya-web:<sha-xxxxxxx | staging | vX.Y.Z | prod>
+#
+# Built ONCE per main commit by .github/workflows/publish.yml and run unchanged on staging
+# and prod: nothing environment-specific is compiled in. The bot, the Mini App name, the
+# support account, the Yandex key and the environment arrive as container environment
+# variables, and docker/entrypoint.sh writes them into /srv/runtime-config.js at start
+# (docs/deployment.md). The Caddyfile on the servers is minipolyaBackend's deploy/Caddyfile,
+# mounted over this image's fallback copy.
 #
 # The two apps are one Vite build (index.html → Mini App, admin.html → admin panel), so one
-# image carries both. Built by the backend repository's deploy/docker-compose.yml with this
-# repository as the context; the Caddyfile is NOT baked in — compose mounts it, so the
-# routing and the headers can be changed and reloaded without rebuilding the bundle.
-#
-# Both stages are multi-architecture: the same file builds on a t4g (ARM) and a t3 (x86).
+# image carries both. linux/amd64 is what CI publishes; the Dockerfile itself also builds on
+# ARM.
 
 # ---------------------------------------------------------------------------------------
-# Stage 1 — build. Node, the whole node_modules tree and the TypeScript compiler live only
-# here. Nothing from this stage reaches the server image except dist/.
+# Stage 1 — build. Node, node_modules and the TypeScript compiler live only here. Nothing
+# from this stage reaches the server image except dist/.
 # ---------------------------------------------------------------------------------------
 FROM node:22-bookworm-slim AS build
 
 WORKDIR /build
 
-# The lockfile first, in its own layer: a change to the source re-uses the installed tree.
-# `npm ci` (not `npm install`) installs exactly what package-lock.json pins and fails if the
-# two disagree, so the server builds the same dependency versions you tested against.
-COPY package.json package-lock.json ./
-# Playwright is a devDependency used only by `npm run e2e` (the admin layout
-# overflow check). `npm ci` here installs devDependencies too, so without this
-# every image build would download a Chromium nobody runs — slow, and broken on
-# a builder with no network access to Playwright's CDN.
+# Playwright is a devDependency used only by `npm run e2e`; without this every build would
+# download a Chromium nobody runs.
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
-RUN npm ci
+
+# The lockfile first, in its own layer: a change to the source re-uses the installed tree.
+# `npm ci` installs exactly what package-lock.json pins. The cache mount keeps npm's download
+# cache between local builds (CI's layer cache, type=gha, keeps the layer itself).
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --no-audit --no-fund
 
 COPY . .
 
-# Everything VITE_* is read at BUILD time and inlined into the public bundle, so each one
-# has to be a build argument rather than a container environment variable — and each one is
-# public by definition. Never add a secret here: it would be readable in the JavaScript.
-#
-# VITE_API_URL is deliberately EMPTY: Caddy serves these files and the API on one origin, so
-# the apps call /api on their own origin. That is what lets the backend have no public
-# address and no CORS at all.
-ARG VITE_API_URL=""
-ARG VITE_YANDEX_MAPS_API_KEY=""
-ARG VITE_TELEGRAM_BOT_USERNAME=""
-ARG VITE_TELEGRAM_APP_NAME=""
-ARG VITE_TELEGRAM_SUPPORT_USERNAME=""
+# A .env file must never reach the build: Vite would inline its VITE_* values into the public
+# bundle. .dockerignore keeps them out; this fails the build if that ever stops working.
+RUN if find . -maxdepth 3 -name '.env*' -not -path './node_modules/*' | grep -q .; then \
+      echo "A .env file is in the build context — check .dockerignore." >&2; exit 1; \
+    fi
 
-ENV VITE_API_URL=$VITE_API_URL \
-    VITE_YANDEX_MAPS_API_KEY=$VITE_YANDEX_MAPS_API_KEY \
-    VITE_TELEGRAM_BOT_USERNAME=$VITE_TELEGRAM_BOT_USERNAME \
-    VITE_TELEGRAM_APP_NAME=$VITE_TELEGRAM_APP_NAME \
-    VITE_TELEGRAM_SUPPORT_USERNAME=$VITE_TELEGRAM_SUPPORT_USERNAME
-
-# VITE_DEV_LOGIN_KEY is NOT an argument and is NOT set. The dev sign-in picker is behind
-# `import.meta.env.DEV ? lazy(...) : null` in AuthGate, so Rollup drops it from a production
-# build whatever the variable says — but leaving the key out as well means there is nothing
-# to leak even if that guard were ever weakened. NODE_ENV=production is what makes
-# import.meta.env.DEV false.
-ENV NODE_ENV=production
-
-# tsc -b && vite build. The ceiling keeps Node from growing past what a 2 GB server can give
-# it: without it V8 sizes its heap from the host's RAM, and the build is the one moment this
-# server is short of memory (that is also what the swap file in DEPLOYMENT-AWS.md is for).
-ENV NODE_OPTIONS=--max-old-space-size=1024
+# VITE_API_URL stays empty: the API is always /api on the same origin (Caddy forwards it).
+# NODE_ENV=production makes import.meta.env.DEV false, which drops the dev sign-in picker
+# and the .env.local fallback of the runtime config from the bundle.
+ENV NODE_ENV=production \
+    VITE_API_URL="" \
+    NODE_OPTIONS=--max-old-space-size=1024
 RUN npm run build
 
 # ---------------------------------------------------------------------------------------
@@ -65,10 +55,27 @@ RUN npm run build
 # ---------------------------------------------------------------------------------------
 FROM caddy:2.10-alpine AS runtime
 
-# Where the Caddyfile's `root` points. Caddy's own image runs as root so it can bind 80 and
-# 443 and write the certificates it fetches; the files it serves are read-only to it.
 COPY --from=build --chown=root:root --chmod=444 /build/dist /srv
+COPY --chmod=444 docker/Caddyfile /etc/caddy/Caddyfile
+COPY --chmod=555 docker/entrypoint.sh /usr/local/bin/minipolya-entrypoint
 
-# Caddy's default config is replaced by the mounted Caddyfile (see deploy/docker-compose.yml);
-# this is only the fallback for `docker run` without a mount.
+# The build's identity, last so a new commit re-uses every layer above. GIT_SHA (the full
+# sha) and BUILD_TIME (ISO-8601 UTC) reach the apps through runtime-config.js (`commit`,
+# `built`) and the registry through the labels; auto-update and release.yml read
+# org.opencontainers.image.revision.
+ARG GIT_SHA=unknown
+ARG BUILD_TIME=unknown
+ENV GIT_SHA=$GIT_SHA \
+    BUILD_TIME=$BUILD_TIME
+LABEL org.opencontainers.image.title="minipolya-web" \
+      org.opencontainers.image.description="MiniPolya Mini App + admin panel, served by Caddy" \
+      org.opencontainers.image.source="https://github.com/dilnuraliqulov/minipolya-frontend" \
+      org.opencontainers.image.revision=$GIT_SHA \
+      org.opencontainers.image.created=$BUILD_TIME
+
 EXPOSE 80 443
+
+# Writes /srv/runtime-config.js from the environment (refuses to start without APP_ENV and
+# SITE_HOST), then runs Caddy with the Caddyfile compose mounts at this path.
+ENTRYPOINT ["/usr/local/bin/minipolya-entrypoint"]
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
