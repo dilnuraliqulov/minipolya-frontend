@@ -177,6 +177,26 @@ describe('Oʻyinlarim — bookings', () => {
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'))
   })
 
+  it('with games but no bookings, says only that there are no bookings', async () => {
+    stubApi({
+      'GET /api/games/my': page([
+        {
+          id: 'g1',
+          type: 'team_vs_team',
+          status: 'confirmed',
+          stadiumName: 'Bunyodkor Arena',
+          startsAt: '2026-11-06T15:00:00Z',
+          endsAt: '2026-11-06T16:00:00Z',
+          isPublic: true,
+        },
+      ]),
+      [LIST]: page([]),
+    })
+    renderApp('/games')
+    expect(await screen.findByText('Hali bronlar yoʻq')).toBeInTheDocument()
+    expect(screen.queryByText('Birinchi oʻyiningizni rejalashtiring!')).not.toBeInTheDocument()
+  })
+
   it('shows the error state and retries', async () => {
     let fail = true
     stubApi({
