@@ -8,8 +8,10 @@ import { LogoMark } from './LogoMark'
 
 interface HeaderProps {
   title: string
-  /** The logo mark (24px) before the title — tab roots. */
+  /** The logo mark (24px) before the title — the home tab. */
   brand?: boolean
+  /** A large 30px title — the other tab roots. Telegram fullscreen keeps its centred title. */
+  large?: boolean
   /** Back navigation. Inside Telegram this drives Telegram's own BackButton. */
   onBack?: () => void
   /** A 44px action on the right; in Telegram fullscreen, a row under the title. */
@@ -23,7 +25,7 @@ interface HeaderProps {
  * (`--tg-content-top` high, 102px clear of each pill) and the action moves
  * to a 44px row below it. The bottom line shows once the page has scrolled.
  */
-export function Header({ title, brand = false, onBack, action }: HeaderProps) {
+export function Header({ title, brand = false, large = false, onBack, action }: HeaderProps) {
   const { t } = useTranslation()
   const scrolled = useScrolled()
   const telegramDrawsBack = useBackButton(onBack ?? null)
@@ -50,7 +52,8 @@ export function Header({ title, brand = false, onBack, action }: HeaderProps) {
       )}
       <div
         className={cx(
-          'col-start-2 row-start-1 flex h-14 min-w-0 items-center gap-2 pr-4',
+          'col-start-2 row-start-1 flex min-w-0 items-center gap-2 pr-4',
+          large ? 'h-16' : 'h-14',
           ownBack ? 'pl-1' : 'pl-4',
           'tg-fullscreen:col-start-1 tg-fullscreen:h-(--tg-content-top) tg-fullscreen:justify-center tg-fullscreen:px-[102px]',
         )}
@@ -58,7 +61,8 @@ export function Header({ title, brand = false, onBack, action }: HeaderProps) {
         {brand && <LogoMark size={24} />}
         <h1
           className={cx(
-            'min-w-0 flex-1 truncate text-title font-bold text-primary',
+            'min-w-0 flex-1 truncate font-bold text-primary',
+            large ? 'text-5xl tracking-display' : 'text-title',
             'tg-fullscreen:flex-initial tg-fullscreen:text-center tg-fullscreen:text-xl tg-fullscreen:font-semibold',
           )}
         >

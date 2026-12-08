@@ -71,6 +71,7 @@ export function StadiumsPage() {
 
   return (
     <TabScreen
+      brand
       title={firstName ? t('home.greeting', { name: firstName }) : t('app.name')}
       action={fullscreen ? undefined : <NotificationBell />}
     >

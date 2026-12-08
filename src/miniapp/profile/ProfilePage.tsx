@@ -1,4 +1,4 @@
-import { ArrowRight, Handshake, LandPlot, Plus } from 'lucide-react'
+import { ArrowRight, Handshake, LandPlot, Pencil, Plus } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -16,6 +16,7 @@ export function ProfilePage() {
   const { t } = useTranslation()
   const session = useSession()
   const me = useMe()
+  const navigate = useNavigate()
 
   useEffect(() => {
     // The backend authorises by the token's role flags; re-login if they moved.
@@ -23,7 +24,19 @@ export function ProfilePage() {
   }, [me.data, session])
 
   return (
-    <TabScreen title={t('tabs.profile')}>
+    <TabScreen
+      title={t('tabs.profile')}
+      action={
+        <button
+          type="button"
+          aria-label={t('profile.personal')}
+          onClick={() => navigate('/profile/personal')}
+          className="flex size-11 items-center justify-center rounded-full text-link active:bg-hover"
+        >
+          <Pencil size={22} aria-hidden />
+        </button>
+      }
+    >
       {me.isPending ? (
         <SkeletonList />
       ) : me.isError ? (
