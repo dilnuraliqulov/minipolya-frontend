@@ -76,11 +76,11 @@ describe('Oʻyinlarim — bookings', () => {
     expect(within(third!).queryByText('Qolgan summa')).not.toBeInTheDocument()
   })
 
-  it('opens on Kelgusi and asks the server for ?when=upcoming', async () => {
+  it('opens on Kelayotgan and asks the server for ?when=upcoming', async () => {
     const api = stubApi({ 'GET /api/games/my': page([]), [LIST]: page([confirmed]) })
     renderApp('/games')
     await screen.findByText('Bunyodkor Arena')
-    expect(screen.getByRole('tab', { name: 'Kelgusi' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Kelayotgan' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Oʻtgan' })).toHaveAttribute('aria-selected', 'false')
     expect(api.queries(LIST).map((q) => q.when)).toEqual(['upcoming'])
   })
@@ -100,7 +100,7 @@ describe('Oʻyinlarim — bookings', () => {
     expect(screen.queryByText('Bunyodkor Arena')).toBeNull()
     expect(router.state.location.search).toBe('?tab=past')
     expect(api.queries(LIST).at(-1)?.when).toBe('past')
-    fireEvent.click(screen.getByRole('tab', { name: 'Kelgusi' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Kelayotgan' }))
     expect(await screen.findByText('Bunyodkor Arena')).toBeInTheDocument()
     expect(router.state.location.search).toBe('')
   })

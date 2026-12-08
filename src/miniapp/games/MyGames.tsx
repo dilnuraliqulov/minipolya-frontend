@@ -19,7 +19,7 @@ const TYPE_KEYS = {
 
 /**
  * Oʻyinlarim's "Oʻyinlar" section: the games the player is in, for the same
- * Kelgusi / Oʻtgan tab as the bookings (split by the server), in the server's
+ * Kelayotgan / Oʻtgan tab as the bookings (split by the server), in the server's
  * order. Hidden while empty, so the bookings stay the main content.
  */
 export function MyGames({ when }: { when: BookingsWhen }) {

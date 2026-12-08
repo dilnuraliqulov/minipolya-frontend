@@ -12,7 +12,7 @@ import { useBookings } from './queries'
 const TABS: BookingsWhen[] = ['upcoming', 'past']
 
 /**
- * Oʻyinlarim — the player's bookings, Kelgusi / Oʻtgan split by the server
+ * Oʻyinlarim — the player's bookings, Kelayotgan / Oʻtgan split by the server
  * (R29, `?when=`), each in the server's order. The tab lives in the URL
  * (`?tab=past`), so coming back from a booking keeps it. Games come first,
  * from their own endpoint (no client merge).

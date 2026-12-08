@@ -317,7 +317,7 @@ Placeholders such as `{{count}}` must stay as they are.
 | `bookings.status.completed` | Oʻtkazilgan | Состоялась | Completed |
 | `bookings.status.expired` | Muddati oʻtgan | Истекла | Expired |
 | `bookings.status.cancelled` | Bekor qilingan | Отменена | Cancelled |
-| `bookings.upcoming` | Kelgusi | Предстоящие | Upcoming |
+| `bookings.upcoming` | Kelayotgan | Предстоящие | Upcoming |
 | `bookings.past` | Oʻtgan | Прошедшие | Past |
 | `bookings.listLabel` | Bronlar | Брони | Bookings |
 | `bookings.emptyTitle` | Hali bronlar yoʻq | Броней пока нет | No bookings yet |
