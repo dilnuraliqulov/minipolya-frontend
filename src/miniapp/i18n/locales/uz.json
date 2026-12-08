@@ -190,9 +190,8 @@
     "version": "MiniPolya v{{version}} · Telegram ilovasi",
     "versionOwner": "MiniPolya v{{version}} · Ega rejimi",
     "ownerCard": {
-      "noneTitle": "Maydoningizni yangi mijozlarga taniting!",
-      "noneText": "Maydoningizni MiniPolyaʼga qoʻshing va onlayn bronlar orqali yangi mijozlarni jalb qiling.",
-      "partners": "MiniPolya hamkorlari uchun",
+      "noneTitle": "Maydoningiz bormi?",
+      "noneText": "MiniPolyaʼga joylang va koʻproq mijozlar toping.",
       "reviewText": "Koʻrib chiqilmoqda. Tez orada siz bilan bogʻlanamiz.",
       "enter": "Boshqaruvga oʻtish",
       "count": "{{count}} ta maydon",

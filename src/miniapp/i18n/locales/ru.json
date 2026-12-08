@@ -190,9 +190,8 @@
     "version": "MiniPolya v{{version}} · приложение в Telegram",
     "versionOwner": "MiniPolya v{{version}} · режим владельца",
     "ownerCard": {
-      "noneTitle": "Откройте своё поле новым клиентам!",
-      "noneText": "Добавьте поле в MiniPolya и привлекайте новых клиентов через онлайн-бронирование.",
-      "partners": "Для партнёров MiniPolya",
+      "noneTitle": "У вас есть поле?",
+      "noneText": "Разместите его в MiniPolya и находите больше клиентов.",
       "reviewText": "На проверке. Скоро мы с вами свяжемся.",
       "enter": "Перейти к управлению",
       "count": "Полей: {{count}}",

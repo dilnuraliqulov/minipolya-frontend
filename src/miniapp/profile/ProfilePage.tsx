@@ -1,4 +1,4 @@
-import { ArrowRight, Handshake, Pencil } from 'lucide-react'
+import { ArrowRight, Pencil } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -7,6 +7,7 @@ import { useSession } from '../auth/sessionContext'
 import { Button, Card, cx, ErrorState, SkeletonBlock, SkeletonList } from '../components'
 import { TabScreen } from '../layout/TabScreen'
 import ownerTile from './owner-tile.webp'
+import pitchPhoto from './pitch-photo.webp'
 import { initials, ownerState } from './profile'
 import { AccountSection, AppSection, AppVersion } from './ProfileSections'
 import { useMe, useOwnerStadiums } from './queries'
@@ -100,6 +101,34 @@ function OwnerModeCard({ user }: { user: User }) {
   /** The pitches owner mode runs: approved, or blocked by the platform. */
   const running = stadiums.data.filter((s) => s.status === 'approved' || s.status === 'blocked')
   const blocked = running.filter((s) => s.status === 'blocked').length
+  if (state === 'none') {
+    return (
+      <section
+        className="flex flex-col gap-4 rounded-3xl border border-border bg-background p-5"
+        aria-label={t('profile.ownerMode')}
+      >
+        <div className="flex items-center gap-4">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <h2 className="text-4xl leading-tight font-bold break-words text-primary">
+              {t('profile.ownerCard.noneTitle')}
+            </h2>
+            <p className="text-md text-secondary">{t('profile.ownerCard.noneText')}</p>
+          </div>
+          <img
+            src={pitchPhoto}
+            alt=""
+            width={120}
+            height={98}
+            className="h-[98px] w-[120px] shrink-0 rounded-2xl object-cover"
+          />
+        </div>
+        <Button haptic onClick={() => navigate('/owner/new')}>
+          {t('owner.wizard.title')}
+          <ArrowRight size={20} aria-hidden />
+        </Button>
+      </section>
+    )
+  }
   return (
     <section
       className="relative isolate flex flex-col gap-4 overflow-hidden rounded-3xl border border-accent/40 bg-linear-to-br from-accent-soft to-background p-5"
@@ -135,24 +164,9 @@ function OwnerModeCard({ user }: { user: User }) {
             </h2>
           </div>
         ) : (
-          <h2 className="text-xl leading-snug font-bold text-primary">
-            {state === 'none' ? t('profile.ownerCard.noneTitle') : t('profile.ownerMode')}
-          </h2>
+          <h2 className="text-xl leading-snug font-bold text-primary">{t('profile.ownerMode')}</h2>
         )}
       </div>
-      {state === 'none' && (
-        <>
-          <p className="flex w-fit items-center gap-2 rounded-full bg-success-soft px-3 py-1.5 text-sm font-semibold text-success-text">
-            <Handshake size={16} aria-hidden />
-            {t('profile.ownerCard.partners')}
-          </p>
-          <p className="text-base text-secondary">{t('profile.ownerCard.noneText')}</p>
-          <Button haptic onClick={() => navigate('/owner/new')}>
-            {t('owner.wizard.title')}
-            <ArrowRight size={20} aria-hidden />
-          </Button>
-        </>
-      )}
       {state === 'review' && (
         <p className="text-base text-secondary">{t('profile.ownerCard.reviewText')}</p>
       )}

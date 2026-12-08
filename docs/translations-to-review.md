@@ -1302,9 +1302,8 @@ Removed: `team.join.later` (`team.inviteCard.*` stays: the redesigned Jamoam use
 | `team.stats.label` | Jamoa koʻrsatkichlari | Показатели команды | Team stats |
 | `team.stats.games` | Oʻyin | Игры | Games |
 | `team.stats.members` | Aʼzo | Игроки | Players |
-| `profile.ownerCard.noneTitle` | Maydoningizni yangi mijozlarga taniting! | Откройте своё поле новым клиентам! | Bring new customers to your pitch! |
-| `profile.ownerCard.noneText` | Maydoningizni MiniPolyaʼga qoʻshing va onlayn bronlar orqali yangi mijozlarni jalb qiling. | Добавьте поле в MiniPolya и привлекайте новых клиентов через онлайн-бронирование. | Add your pitch to MiniPolya and win new customers through online bookings. |
-| `profile.ownerCard.partners` | MiniPolya hamkorlari uchun | Для партнёров MiniPolya | For MiniPolya partners |
+| `profile.ownerCard.noneTitle` | Maydoningiz bormi? | У вас есть поле? | Own a pitch? |
+| `profile.ownerCard.noneText` | MiniPolyaʼga joylang va koʻproq mijozlar toping. | Разместите его в MiniPolya и находите больше клиентов. | List it on MiniPolya and find more customers. |
 | `profile.ownerCard.enter` | Boshqaruvga oʻtish | Перейти к управлению | Open management |
 | `profile.ownerCard.count` | {{count}} ta maydon | Полей: {{count}} | {{count}} pitches |
 | `profile.ownerCard.someBlocked` | {{count}} tasi bloklangan | Заблокировано: {{count}} | {{count}} blocked |

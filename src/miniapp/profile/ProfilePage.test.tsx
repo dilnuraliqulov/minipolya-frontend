@@ -64,10 +64,10 @@ describe('Profil', () => {
     expect(await screen.findByText('Aziz Karimov')).toBeInTheDocument()
   })
 
-  it('Ega rejimi, no stadium: "Maydoningizni yangi mijozlarga taniting!" opens the add-stadium wizard', async () => {
+  it('Ega rejimi, no stadium: "Maydoningiz bormi?" opens the add-stadium wizard', async () => {
     stubApi({ 'GET /api/users/me': player, 'GET /api/owner/stadiums': [] })
     renderApp('/profile')
-    expect(await screen.findByText('Maydoningizni yangi mijozlarga taniting!')).toBeInTheDocument()
+    expect(await screen.findByText('Maydoningiz bormi?')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Maydon qoʻshish' }))
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Maydon qoʻshish' }),
@@ -80,7 +80,7 @@ describe('Profil', () => {
       'GET /api/owner/stadiums': [{ id: 's1', name: 'Old', status: 'rejected' }],
     })
     renderApp('/profile')
-    expect(await screen.findByText('Maydoningizni yangi mijozlarga taniting!')).toBeInTheDocument()
+    expect(await screen.findByText('Maydoningiz bormi?')).toBeInTheDocument()
   })
 
   it('Ega rejimi, stadium under review: says so, no button', async () => {
@@ -147,7 +147,7 @@ describe('Profil', () => {
     await screen.findByText('Aziz Karimov')
     fail = false
     fireEvent.click(await screen.findByRole('button', { name: 'Qayta urinish' }))
-    expect(await screen.findByText('Maydoningizni yangi mijozlarga taniting!')).toBeInTheDocument()
+    expect(await screen.findByText('Maydoningiz bormi?')).toBeInTheDocument()
   })
 
   it('changes the language through PATCH /users/me and switches the app', async () => {

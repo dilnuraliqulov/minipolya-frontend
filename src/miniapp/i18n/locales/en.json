@@ -190,9 +190,8 @@
     "version": "MiniPolya v{{version}} · Telegram app",
     "versionOwner": "MiniPolya v{{version}} · Owner mode",
     "ownerCard": {
-      "noneTitle": "Bring new customers to your pitch!",
-      "noneText": "Add your pitch to MiniPolya and win new customers through online bookings.",
-      "partners": "For MiniPolya partners",
+      "noneTitle": "Own a pitch?",
+      "noneText": "List it on MiniPolya and find more customers.",
       "reviewText": "Under review. We will contact you soon.",
       "enter": "Open management",
       "count": "{{count}} pitches",
