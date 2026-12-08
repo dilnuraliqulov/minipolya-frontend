@@ -59,10 +59,10 @@ describe('Profil', () => {
     expect(await screen.findByText('Aziz Karimov')).toBeInTheDocument()
   })
 
-  it('Ega rejimi, no stadium: "Maydoningiz bormi?" opens the add-stadium wizard', async () => {
+  it('Ega rejimi, no stadium: "Maydoningizni yangi mijozlarga taniting!" opens the add-stadium wizard', async () => {
     stubApi({ 'GET /api/users/me': player, 'GET /api/owner/stadiums': [] })
     renderApp('/profile')
-    expect(await screen.findByText('Maydoningiz bormi?')).toBeInTheDocument()
+    expect(await screen.findByText('Maydoningizni yangi mijozlarga taniting!')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Maydon qoʻshish' }))
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Maydon qoʻshish' }),
@@ -75,7 +75,7 @@ describe('Profil', () => {
       'GET /api/owner/stadiums': [{ id: 's1', name: 'Old', status: 'rejected' }],
     })
     renderApp('/profile')
-    expect(await screen.findByText('Maydoningiz bormi?')).toBeInTheDocument()
+    expect(await screen.findByText('Maydoningizni yangi mijozlarga taniting!')).toBeInTheDocument()
   })
 
   it('Ega rejimi, stadium under review: says so, no button', async () => {
@@ -87,17 +87,47 @@ describe('Profil', () => {
     expect(
       await screen.findByText('Koʻrib chiqilmoqda. Tez orada siz bilan bogʻlanamiz.'),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Ega rejimiga oʻtish' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Boshqaruvga oʻtish' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Maydon qoʻshish' })).not.toBeInTheDocument()
   })
 
-  it('Ega rejimi, approved: "Ega rejimiga oʻtish" opens owner mode', async () => {
+  it('Ega rejimi, blocked: names the pitch and says it is blocked', async () => {
+    stubApi({
+      'GET /api/users/me': { ...player, isOwner: true },
+      'GET /api/owner/stadiums': [{ id: 's1', name: 'Bunyodkor Arena', status: 'blocked' }],
+    })
+    renderApp('/profile')
+    expect(await screen.findByText('Bloklangan')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Bunyodkor Arena' })).toBeInTheDocument()
+  })
+
+  it('Ega rejimi, several pitches: counts them and the blocked ones', async () => {
+    stubApi({
+      'GET /api/users/me': { ...player, isOwner: true },
+      'GET /api/owner/stadiums': [
+        { id: 's1', name: 'A', status: 'approved' },
+        { id: 's2', name: 'B', status: 'blocked' },
+        { id: 's3', name: 'C', status: 'pending' },
+      ],
+    })
+    renderApp('/profile')
+    expect(
+      await screen.findByRole('heading', { level: 2, name: '2 ta maydon' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('1 tasi bloklangan')).toBeInTheDocument()
+  })
+
+  it('Ega rejimi, approved: the pitch by name, "Faol", and "Boshqaruvga oʻtish" opens owner mode', async () => {
     stubApi({
       'GET /api/users/me': { ...player, isOwner: true },
       'GET /api/owner/stadiums': [{ id: 's1', name: 'Bunyodkor Arena', status: 'approved' }],
     })
     renderApp('/profile')
-    fireEvent.click(await screen.findByRole('button', { name: 'Ega rejimiga oʻtish' }))
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Bunyodkor Arena' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Faol')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Boshqaruvga oʻtish' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Jadval' })).toBeInTheDocument()
   })
 
@@ -112,7 +142,7 @@ describe('Profil', () => {
     await screen.findByText('Aziz Karimov')
     fail = false
     fireEvent.click(await screen.findByRole('button', { name: 'Qayta urinish' }))
-    expect(await screen.findByText('Maydoningiz bormi?')).toBeInTheDocument()
+    expect(await screen.findByText('Maydoningizni yangi mijozlarga taniting!')).toBeInTheDocument()
   })
 
   it('changes the language through PATCH /users/me and switches the app', async () => {

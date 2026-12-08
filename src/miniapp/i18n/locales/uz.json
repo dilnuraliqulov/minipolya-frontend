@@ -174,7 +174,6 @@
     "themeSystem": "Tizim",
     "noPhone": "Telefon raqam kiritilmagan",
     "ownerMode": "Ega rejimi",
-    "ownerModeText": "Maydonlaringiz, bronlar va toʻlovlarni boshqarish",
     "firstName": "Ism",
     "lastName": "Familiya",
     "phone": "Telefon raqam",
@@ -195,10 +194,13 @@
     "version": "MiniPolya v{{version}} · Telegram ilovasi",
     "versionOwner": "MiniPolya v{{version}} · Ega rejimi",
     "ownerCard": {
-      "noneTitle": "Maydoningiz bormi?",
-      "noneText": "Uni MiniPolyaʼga qoʻshing va bronlarni onlayn qabul qiling",
+      "noneTitle": "Maydoningizni yangi mijozlarga taniting!",
+      "noneText": "Maydoningizni MiniPolyaʼga qoʻshing va onlayn bronlar orqali yangi mijozlarni jalb qiling.",
+      "partners": "MiniPolya hamkorlari uchun",
       "reviewText": "Koʻrib chiqilmoqda. Tez orada siz bilan bogʻlanamiz.",
-      "enter": "Ega rejimiga oʻtish"
+      "enter": "Boshqaruvga oʻtish",
+      "count": "{{count}} ta maydon",
+      "someBlocked": "{{count}} tasi bloklangan"
     }
   },
   "stadiums": {

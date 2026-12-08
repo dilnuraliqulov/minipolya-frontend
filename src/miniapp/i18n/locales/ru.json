@@ -174,7 +174,6 @@
     "themeSystem": "Системная",
     "noPhone": "Номер телефона не указан",
     "ownerMode": "Режим владельца",
-    "ownerModeText": "Управление полями, бронированиями и платежами",
     "firstName": "Имя",
     "lastName": "Фамилия",
     "phone": "Номер телефона",
@@ -195,10 +194,13 @@
     "version": "MiniPolya v{{version}} · приложение в Telegram",
     "versionOwner": "MiniPolya v{{version}} · режим владельца",
     "ownerCard": {
-      "noneTitle": "У вас есть поле?",
-      "noneText": "Добавьте его в MiniPolya и принимайте брони онлайн",
+      "noneTitle": "Откройте своё поле новым клиентам!",
+      "noneText": "Добавьте поле в MiniPolya и привлекайте новых клиентов через онлайн-бронирование.",
+      "partners": "Для партнёров MiniPolya",
       "reviewText": "На проверке. Скоро мы с вами свяжемся.",
-      "enter": "Перейти в режим владельца"
+      "enter": "Перейти к управлению",
+      "count": "Полей: {{count}}",
+      "someBlocked": "Заблокировано: {{count}}"
     }
   },
   "stadiums": {

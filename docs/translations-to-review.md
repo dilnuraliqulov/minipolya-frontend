@@ -125,7 +125,6 @@ Placeholders such as `{{count}}` must stay as they are.
 | `profile.themeSystem` | Tizim | Системная | System |
 | `profile.noPhone` | Telefon raqam kiritilmagan | Номер телефона не указан | No phone number yet |
 | `profile.ownerMode` | Ega rejimi | Режим владельца | Owner mode |
-| `profile.ownerModeText` | Maydonlaringiz, bronlar va toʻlovlarni boshqarish | Управление полями, бронированиями и платежами | Manage your pitches, bookings and payments |
 | `profile.firstName` | Ism | Имя | First name |
 | `profile.lastName` | Familiya | Фамилия | Last name |
 | `profile.phone` | Telefon raqam | Номер телефона | Phone number |
@@ -1207,3 +1206,9 @@ and `owner.terms.playerPays` were rewritten). Uzbek written for this change, not
 | `team.stats.label` | Jamoa koʻrsatkichlari | Показатели команды | Team stats |
 | `team.stats.games` | Oʻyin | Игры | Games |
 | `team.stats.members` | Aʼzo | Игроки | Players |
+| `profile.ownerCard.noneTitle` | Maydoningizni yangi mijozlarga taniting! | Откройте своё поле новым клиентам! | Bring new customers to your pitch! |
+| `profile.ownerCard.noneText` | Maydoningizni MiniPolyaʼga qoʻshing va onlayn bronlar orqali yangi mijozlarni jalb qiling. | Добавьте поле в MiniPolya и привлекайте новых клиентов через онлайн-бронирование. | Add your pitch to MiniPolya and win new customers through online bookings. |
+| `profile.ownerCard.partners` | MiniPolya hamkorlari uchun | Для партнёров MiniPolya | For MiniPolya partners |
+| `profile.ownerCard.enter` | Boshqaruvga oʻtish | Перейти к управлению | Open management |
+| `profile.ownerCard.count` | {{count}} ta maydon | Полей: {{count}} | {{count}} pitches |
+| `profile.ownerCard.someBlocked` | {{count}} tasi bloklangan | Заблокировано: {{count}} | {{count}} blocked |

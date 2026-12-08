@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import type { User } from '../api/users'
 import { useSession } from '../auth/sessionContext'
-import { Button, Card, ErrorState, SkeletonBlock, SkeletonList } from '../components'
+import { Button, Card, cx, ErrorState, SkeletonBlock, SkeletonList } from '../components'
 import { TabScreen } from '../layout/TabScreen'
 import { formatPhone } from './phone'
 import { initials, ownerState } from './profile'
@@ -97,6 +97,9 @@ function OwnerModeCard({ user }: { user: User }) {
     )
   }
   const state = ownerState(user, stadiums.data)
+  /** The pitches owner mode runs: approved, or blocked by the platform. */
+  const running = stadiums.data.filter((s) => s.status === 'approved' || s.status === 'blocked')
+  const blocked = running.filter((s) => s.status === 'blocked').length
   return (
     <section
       className="relative isolate flex flex-col gap-4 overflow-hidden rounded-3xl border border-accent/40 bg-linear-to-br from-accent-soft to-background p-5"
@@ -114,9 +117,35 @@ function OwnerModeCard({ user }: { user: User }) {
             </span>
           )}
         </div>
-        <h2 className="text-xl leading-snug font-bold text-primary">
-          {state === 'none' ? t('profile.ownerCard.noneTitle') : t('profile.ownerMode')}
-        </h2>
+        {state === 'owner' ? (
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <p
+              className={cx(
+                'flex items-center gap-1.5 text-sm font-semibold',
+                blocked ? 'text-danger-text' : 'text-success-text',
+              )}
+            >
+              <span
+                className={cx('size-2 rounded-full', blocked ? 'bg-danger' : 'bg-success')}
+                aria-hidden
+              />
+              {blocked === 0
+                ? t('owner.status.approved')
+                : blocked === running.length
+                  ? t('owner.status.blocked')
+                  : t('profile.ownerCard.someBlocked', { count: blocked })}
+            </p>
+            <h2 className="line-clamp-2 text-2xl leading-tight font-bold break-words text-primary">
+              {running.length === 1
+                ? running[0]?.name
+                : t('profile.ownerCard.count', { count: running.length })}
+            </h2>
+          </div>
+        ) : (
+          <h2 className="text-xl leading-snug font-bold text-primary">
+            {state === 'none' ? t('profile.ownerCard.noneTitle') : t('profile.ownerMode')}
+          </h2>
+        )}
       </div>
       {state === 'none' && (
         <>
@@ -136,7 +165,6 @@ function OwnerModeCard({ user }: { user: User }) {
       )}
       {state === 'owner' && (
         <>
-          <p className="text-base text-secondary">{t('profile.ownerModeText')}</p>
           <Button haptic onClick={() => navigate('/owner')}>
             {t('profile.ownerCard.enter')}
             <ArrowRight size={20} aria-hidden />

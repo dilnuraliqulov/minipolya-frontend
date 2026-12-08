@@ -174,7 +174,6 @@
     "themeSystem": "System",
     "noPhone": "No phone number yet",
     "ownerMode": "Owner mode",
-    "ownerModeText": "Manage your pitches, bookings and payments",
     "firstName": "First name",
     "lastName": "Last name",
     "phone": "Phone number",
@@ -195,10 +194,13 @@
     "version": "MiniPolya v{{version}} · Telegram app",
     "versionOwner": "MiniPolya v{{version}} · Owner mode",
     "ownerCard": {
-      "noneTitle": "Do you have a pitch?",
-      "noneText": "Add it to MiniPolya and take bookings online",
+      "noneTitle": "Bring new customers to your pitch!",
+      "noneText": "Add your pitch to MiniPolya and win new customers through online bookings.",
+      "partners": "For MiniPolya partners",
       "reviewText": "Under review. We will contact you soon.",
-      "enter": "Switch to owner mode"
+      "enter": "Open management",
+      "count": "{{count}} pitches",
+      "someBlocked": "{{count}} blocked"
     }
   },
   "stadiums": {
