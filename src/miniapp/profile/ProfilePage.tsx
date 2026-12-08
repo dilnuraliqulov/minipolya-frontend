@@ -1,4 +1,4 @@
-import { ArrowRight, Handshake, Pencil, Plus } from 'lucide-react'
+import { ArrowRight, Handshake, Pencil } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -108,13 +108,8 @@ function OwnerModeCard({ user }: { user: User }) {
     >
       <PitchArt />
       <div className="flex items-center gap-4">
-        <div className="relative shrink-0" aria-hidden>
+        <div className="shrink-0" aria-hidden>
           <OwnerTile />
-          {state === 'none' && (
-            <span className="absolute -right-1.5 -bottom-1.5 flex size-7 items-center justify-center rounded-full bg-success-fill text-on-accent ring-3 ring-background">
-              <Plus size={16} strokeWidth={3} />
-            </span>
-          )}
         </div>
         {state === 'owner' ? (
           <div className="flex min-w-0 flex-col gap-0.5">
