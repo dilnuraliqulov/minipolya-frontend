@@ -81,7 +81,9 @@ describe('the challenge board filter', () => {
     // The level is set, so inviting is the one step left before finding an opponent.
     expect(within(steps).getByText('1/3')).toBeInTheDocument()
     fireEvent.click(within(steps).getByRole('button', { name: 'Taklif qilish' }))
-    expect(await screen.findByRole('dialog', { name: 'Taklif havolasi' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('dialog', { name: 'Doʻstlarni taklif qilish' }),
+    ).toBeInTheDocument()
   })
 
   it('"Hammasi" asks for every level, with no level parameter at all', async () => {

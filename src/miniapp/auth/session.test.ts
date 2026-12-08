@@ -65,6 +65,8 @@ describe('Mini App session', () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
     expect(url).toMatch(/\/api\/auth\/telegram$/)
     expect(JSON.parse(init.body as string)).toEqual({ initData: webApp.initData })
+    // The Telegram client, for the backend's "which path confirmed the phone" log line.
+    expect(init.headers).toMatchObject({ 'X-Telegram-Client': 'ios 8.0' })
     expect(i18n.language).toBe('ru')
   })
 

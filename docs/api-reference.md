@@ -8,9 +8,9 @@ when the backend changes.
 |---|---|
 | Backend repository | `../minipolyaBackend` |
 | Branch | `fix/home-header` — **not on `main` yet** (`main` is `c855af6`, the merge of `feature/admin-login-impl`, the same tree as `00d3bb7`) |
-| Commit | `bca6de8` (_docs: the team level, the richer team detail and the chat's new fields_, 2026-11-19; was `2b0b58a`) |
-| Generated | 2026-10-27; updated 2026-10-28 for `bba7504..12e3a91` (error codes, admin password login, token revocation) and `12e3a91..ed5dec6` (structured audit log, own-password endpoint removed, 404/405 for unknown paths); updated 2026-10-31 for `ed5dec6..00d3bb7` (card fee and card prices, ATMOS provider and reconciliation, new payment statuses, admin bookings/games/payments, failed refunds, stadium review detail + district + `rejected` status + notes, owner legal details, user filters and teams, overview stats, CORS); updated 2026-10-31 for `00d3bb7..d2c55a2` (one player price: owner's own price + playerPrice, breakdown fields removed from player views, booking commission removed, admin atmosFee/ownerReceives); updated 2026-11-01 for `d2c55a2..4d5faf0` (a booking is exactly one hour; R18 owner/admin booking amounts; R19 dev-only sign-in; R20 profile first/last name and phone; R21 blocked-account reason; R22 new users in Uzbek; R23 district filter, cover photo and `isFavorited` on the list, rating on the detail, slot `status`); updated 2026-11-01 for `4d5faf0..ed403c7` (Telegram bot steps 1–6: **no `/api` endpoint or DTO changed**, but the audit API now returns the new action code `PHONE_SHARED_VIA_BOT`; bot notes in §2, §3 and Webhooks); updated 2026-11-02 for `ed403c7..253f585` (R26: the dev-profile sign-in requires `X-Dev-Login-Key` = `DEV_LOGIN_KEY`, missing or wrong → 404 `"Not found"`, and the `dev` profile refuses to start without a 16+ character key; no other endpoint, DTO or audit code changed); updated 2026-11-05 for `253f585..5cc6ef6` (R42 `POST`/`GET /api/owner/stadiums` open to any signed-in user; R35 `GET /api/owner/stadiums/{id}`; R36 stadium photo upload/delete/reorder and public `GET /api/uploads/**`; R37 `POST /api/owner/bookings/{id}/cash`; R39 `GET /api/owner/legal-details`; R41 `clearMinBookingAmount`; R43 owner revenue `?days=7|30`, every day; R32 team invite links, changeset 043 `teams.invite_code`; R38 owner bookings `?unpaid=true` and nine paid-in-app/cash/outstanding stats fields; new global 409/413/415 answers); updated 2026-11-05 for `5cc6ef6..9e9acb5` (the fake payment provider answers like ATMOS; card binding errors with a `code` and `POST /api/cards/resend`; the card mask `8600 •••• •••• 1234` and `maskedPhone` `+998 ** *** ** 58`; 502 when the payment provider is unreachable; team join: leader only, the server picks the side, each step committed, 202 `PAYMENT_PENDING`; dev-only `GET /api/dev/fake-payments`); updated 2026-11-06 for `9e9acb5..08687d6` (R44 `declineReason` on bookings and payments and decline `code`s on the team-game 400s; `BookingResponse.paymentState`; R28 `POST /api/bookings/{id}/pay`; R29 `?when=upcoming|past`; R45 challenge board without games being joined and `GameDetailResponse.joinPending`); updated 2026-11-06 for `08687d6..ba6db84` (`GameTeamResponse.heldAmount`; no endpoint changed); updated 2026-11-06 for `ba6db84..d0ad9d7` (add-stadium rework, backend `docs/frontend-field-changes-2026-11-06.md`: create/update rules in `StadiumRules` — name 3–150, address 5–300, district/phone/location required on create, Uzbekistan box, price 10 000–5 000 000 so'm, whole hours, no closing after midnight, description ≤ 500; `landmark` and four amenities (changeset 048); booking terms and photo URLs leave the owner's requests; new `PUT /api/admin/stadiums/{id}/booking-terms` and audit `STADIUM_BOOKING_TERMS_CHANGED`; photos ≤ 5 MB re-encoded to JPEG without EXIF and open to any signed-in user for their own stadium; approval needs ≥ 3 photos); updated 2026-11-06 for `d0ad9d7..f4527f1` (deposit/remainder, backend `docs/frontend-field-changes-2026-11-06-payments.md`: rounding step 500 000 tiyin by default (changeset 049); `TimeSlot.depositAmount` / `remainderAmount` (R27 superseded); `BookingResponse.paidInCash` (R30), `remainderMark`, owner/admin `remainderMarkedAt`, owner `remainderMarkUndoableUntil` (changeset 050); `/cash` 400s now 409 and it sets the mark; new `POST /api/owner/bookings/{id}/not-paid`, `DELETE /api/owner/bookings/{id}/remainder-mark`, `DELETE /api/admin/bookings/{id}/remainder-mark`; payment status `cancelled` for a voided cash row; audit `REMAINDER_NOT_PAID`, `REMAINDER_MARK_UNDONE`; `GameChallengeResponse.stadiumPhotoUrl` / `stadiumDistrict`); updated 2026-11-07 for `f4527f1..cc3bcb6` (team vs team minimum / full payment, backend `docs/frontend-field-changes-2026-11-06-team-payments.md`: platform setting `defaultMinBookingAmount` (changeset 051) — every stadium has a minimum, `minBookingAmount: null` in booking terms = the platform default, `MINIMUM` bookings never refused; quotes `GET /api/stadiums/{id}/team-game-quote` and `GET /api/games/{id}/join-quote` (R33); `paymentOption` on `POST /api/games` and join; `GameChallengeResponse.fullAmount`, `amountToPayNow` = the minimum; `GameTeamResponse.paymentOption` / `paidAmount` / `remainingAmount` / `remainderMark` / `remainderMarkedAt`, owner `remainderMarkUndoableUntil`, admin `ownerPart` (changeset 052); team marks `POST /api/games/{id}/not-paid`, `DELETE /api/games/{id}/remainder-mark`, `DELETE /api/admin/games/{id}/remainder-mark`, `/cash` sets the mark and its 400 "Already paid" is now 409; new 400s for a minimum not above the team fee); updated 2026-11-09 for `cc3bcb6..b17ad47` (`GET /api/stadiums?date=` and `freeSlotsCount`; walk-ins: `price`, `paymentStatus`, `clientPhone` must be `+998XXXXXXXXX`, `paymentMethod` removed, `GET /api/owner/stadiums/{id}/bookings/suggested-price`; bot `/start` in two messages); updated 2026-11-10 for `cf654ad..817a2b8` (`location` — `StadiumLocationResponse`: id, name, address, district, landmark, latitude, longitude, coverPhotoUrl, format — on every `GameDetailResponse` and each `GameChallengeResponse`); updated 2026-11-18 for `817a2b8..2b0b58a` (opening hours past midnight, per day of the week: `hours` (`DayHours[]`) on the owner's create/update and on every stadium detail next to the legacy `openTime` / `closeTime`; new `PUT /api/admin/stadiums/{id}/hours` and audit `STADIUM_HOURS_CHANGED`; `TimeSlot.startsAt` / `afterMidnight`; `BookingResponse.workingDate` / `afterMidnight`; the three old open/close booking messages replaced by `"The stadium is not open at that hour"`; changeset 053 `stadium_hours`); updated 2026-11-19 for `2b0b58a..bca6de8` (team level, team page and chat, backend `docs/frontend-field-changes-2026-11-19.md`: `teams.level` `havaskor` / `orta` / `professional` (changeset 054) — required on `POST /api/teams`, changed only by the leader with the new `PATCH /api/teams/{id}`, audited as `TEAM_LEVEL_CHANGED`, nullable so older teams have none; `level` on `TeamResponse` and `TeamDetailResponse`, `teamLevel` on `GameTeamResponse` and each chat message, `waitingTeamLevel` on `GameChallengeResponse`; `GET /api/games/challenges?level=`; `TeamDetailResponse.gamesPlayed` and `upcomingGame`; `DELETE /api/teams/{id}/members/{userId}` also accepts the member themselves; chat system lines `kind` / `event` / `eventTeamName` and the sender's `side` / `teamId` / `teamName` / `teamLevel` (changeset 055), `GET /api/games/{id}/messages?before=`, `GameDetailResponse.chatMessageMaxLength`); updated 2026-11-26 by hand for backend branch `feature/atmos-sandbox` (backend `docs/frontend-field-changes-2026-11-26.md`, second round: Payme/Click checkout removed — `POST /api/payments/initiate`, `/webhooks/payme`, `/webhooks/click`, `PaymentInitResponse.checkoutUrl`, `POST /api/games/{id}/pay` without `cardId`; `declineReason` `WRONG_OTP`; 409 `CARD_ALREADY_ADDED`; 502 owner-not-connected; payment status `needs_review` and `POST /api/admin/payments/{id}/resolve-review`; admin `status` list filter; `AdminPaymentResponse.holdExpiresAt` / `gameTeamId` / `teamSide`; audit `PAYMENT_NEEDS_REVIEW`, `PAYMENT_REVIEW_RESOLVED`); updated 2026-11-30 by hand for backend branch `fix/payment-strategy` (the service-fee model, backend `docs/frontend-field-changes-2026-11-30-service-fee.md`: prices shown as set, no gross-up or rounding; slot `serviceFee` / `totalAmount` / `minimumUnavailableReason`, `depositAmount` = M; booking `pitchPrice` / `serviceFee` / `ofdUrl`; team quote `pitchShare` / `serviceFee` / `totalAmount` / `minimumUnavailableReason`; `GameTeamResponse.pitchShare` / `serviceFee` / `totalAmount` / `ofdUrl`; owner `ownerReceives`; admin payment `ownerAtmosFee` / `platformAtmosFee` / `teamPaymentOption`; settings `bookingServiceFee`, `paymentRoundingStep` removed, `POST /api/admin/settings/preview`; changeset 057) |
-| Endpoints documented | **130** callable by the frontend, plus 3 webhooks and 3 dev-profile-only endpoints (§2, §7.1) |
+| Commit | `270f267` on `feature/phone-in-miniapp` for the phone flow (below); otherwise `bca6de8` (_docs: the team level, the richer team detail and the chat's new fields_, 2026-11-19; was `2b0b58a`) |
+| Generated | 2026-10-27; updated 2026-10-28 for `bba7504..12e3a91` (error codes, admin password login, token revocation) and `12e3a91..ed5dec6` (structured audit log, own-password endpoint removed, 404/405 for unknown paths); updated 2026-10-31 for `ed5dec6..00d3bb7` (card fee and card prices, ATMOS provider and reconciliation, new payment statuses, admin bookings/games/payments, failed refunds, stadium review detail + district + `rejected` status + notes, owner legal details, user filters and teams, overview stats, CORS); updated 2026-10-31 for `00d3bb7..d2c55a2` (one player price: owner's own price + playerPrice, breakdown fields removed from player views, booking commission removed, admin atmosFee/ownerReceives); updated 2026-11-01 for `d2c55a2..4d5faf0` (a booking is exactly one hour; R18 owner/admin booking amounts; R19 dev-only sign-in; R20 profile first/last name and phone; R21 blocked-account reason; R22 new users in Uzbek; R23 district filter, cover photo and `isFavorited` on the list, rating on the detail, slot `status`); updated 2026-11-01 for `4d5faf0..ed403c7` (Telegram bot steps 1–6: **no `/api` endpoint or DTO changed**, but the audit API now returns the new action code `PHONE_SHARED_VIA_BOT`; bot notes in §2, §3 and Webhooks); updated 2026-11-02 for `ed403c7..253f585` (R26: the dev-profile sign-in requires `X-Dev-Login-Key` = `DEV_LOGIN_KEY`, missing or wrong → 404 `"Not found"`, and the `dev` profile refuses to start without a 16+ character key; no other endpoint, DTO or audit code changed); updated 2026-11-05 for `253f585..5cc6ef6` (R42 `POST`/`GET /api/owner/stadiums` open to any signed-in user; R35 `GET /api/owner/stadiums/{id}`; R36 stadium photo upload/delete/reorder and public `GET /api/uploads/**`; R37 `POST /api/owner/bookings/{id}/cash`; R39 `GET /api/owner/legal-details`; R41 `clearMinBookingAmount`; R43 owner revenue `?days=7|30`, every day; R32 team invite links, changeset 043 `teams.invite_code`; R38 owner bookings `?unpaid=true` and nine paid-in-app/cash/outstanding stats fields; new global 409/413/415 answers); updated 2026-11-05 for `5cc6ef6..9e9acb5` (the fake payment provider answers like ATMOS; card binding errors with a `code` and `POST /api/cards/resend`; the card mask `8600 •••• •••• 1234` and `maskedPhone` `+998 ** *** ** 58`; 502 when the payment provider is unreachable; team join: leader only, the server picks the side, each step committed, 202 `PAYMENT_PENDING`; dev-only `GET /api/dev/fake-payments`); updated 2026-11-06 for `9e9acb5..08687d6` (R44 `declineReason` on bookings and payments and decline `code`s on the team-game 400s; `BookingResponse.paymentState`; R28 `POST /api/bookings/{id}/pay`; R29 `?when=upcoming|past`; R45 challenge board without games being joined and `GameDetailResponse.joinPending`); updated 2026-11-06 for `08687d6..ba6db84` (`GameTeamResponse.heldAmount`; no endpoint changed); updated 2026-11-06 for `ba6db84..d0ad9d7` (add-stadium rework, backend `docs/frontend-field-changes-2026-11-06.md`: create/update rules in `StadiumRules` — name 3–150, address 5–300, district/phone/location required on create, Uzbekistan box, price 10 000–5 000 000 so'm, whole hours, no closing after midnight, description ≤ 500; `landmark` and four amenities (changeset 048); booking terms and photo URLs leave the owner's requests; new `PUT /api/admin/stadiums/{id}/booking-terms` and audit `STADIUM_BOOKING_TERMS_CHANGED`; photos ≤ 5 MB re-encoded to JPEG without EXIF and open to any signed-in user for their own stadium; approval needs ≥ 3 photos); updated 2026-11-06 for `d0ad9d7..f4527f1` (deposit/remainder, backend `docs/frontend-field-changes-2026-11-06-payments.md`: rounding step 500 000 tiyin by default (changeset 049); `TimeSlot.depositAmount` / `remainderAmount` (R27 superseded); `BookingResponse.paidInCash` (R30), `remainderMark`, owner/admin `remainderMarkedAt`, owner `remainderMarkUndoableUntil` (changeset 050); `/cash` 400s now 409 and it sets the mark; new `POST /api/owner/bookings/{id}/not-paid`, `DELETE /api/owner/bookings/{id}/remainder-mark`, `DELETE /api/admin/bookings/{id}/remainder-mark`; payment status `cancelled` for a voided cash row; audit `REMAINDER_NOT_PAID`, `REMAINDER_MARK_UNDONE`; `GameChallengeResponse.stadiumPhotoUrl` / `stadiumDistrict`); updated 2026-11-07 for `f4527f1..cc3bcb6` (team vs team minimum / full payment, backend `docs/frontend-field-changes-2026-11-06-team-payments.md`: platform setting `defaultMinBookingAmount` (changeset 051) — every stadium has a minimum, `minBookingAmount: null` in booking terms = the platform default, `MINIMUM` bookings never refused; quotes `GET /api/stadiums/{id}/team-game-quote` and `GET /api/games/{id}/join-quote` (R33); `paymentOption` on `POST /api/games` and join; `GameChallengeResponse.fullAmount`, `amountToPayNow` = the minimum; `GameTeamResponse.paymentOption` / `paidAmount` / `remainingAmount` / `remainderMark` / `remainderMarkedAt`, owner `remainderMarkUndoableUntil`, admin `ownerPart` (changeset 052); team marks `POST /api/games/{id}/not-paid`, `DELETE /api/games/{id}/remainder-mark`, `DELETE /api/admin/games/{id}/remainder-mark`, `/cash` sets the mark and its 400 "Already paid" is now 409; new 400s for a minimum not above the team fee); updated 2026-11-09 for `cc3bcb6..b17ad47` (`GET /api/stadiums?date=` and `freeSlotsCount`; walk-ins: `price`, `paymentStatus`, `clientPhone` must be `+998XXXXXXXXX`, `paymentMethod` removed, `GET /api/owner/stadiums/{id}/bookings/suggested-price`; bot `/start` in two messages); updated 2026-11-10 for `cf654ad..817a2b8` (`location` — `StadiumLocationResponse`: id, name, address, district, landmark, latitude, longitude, coverPhotoUrl, format — on every `GameDetailResponse` and each `GameChallengeResponse`); updated 2026-11-18 for `817a2b8..2b0b58a` (opening hours past midnight, per day of the week: `hours` (`DayHours[]`) on the owner's create/update and on every stadium detail next to the legacy `openTime` / `closeTime`; new `PUT /api/admin/stadiums/{id}/hours` and audit `STADIUM_HOURS_CHANGED`; `TimeSlot.startsAt` / `afterMidnight`; `BookingResponse.workingDate` / `afterMidnight`; the three old open/close booking messages replaced by `"The stadium is not open at that hour"`; changeset 053 `stadium_hours`); updated 2026-11-19 for `2b0b58a..bca6de8` (team level, team page and chat, backend `docs/frontend-field-changes-2026-11-19.md`: `teams.level` `havaskor` / `orta` / `professional` (changeset 054) — required on `POST /api/teams`, changed only by the leader with the new `PATCH /api/teams/{id}`, audited as `TEAM_LEVEL_CHANGED`, nullable so older teams have none; `level` on `TeamResponse` and `TeamDetailResponse`, `teamLevel` on `GameTeamResponse` and each chat message, `waitingTeamLevel` on `GameChallengeResponse`; `GET /api/games/challenges?level=`; `TeamDetailResponse.gamesPlayed` and `upcomingGame`; `DELETE /api/teams/{id}/members/{userId}` also accepts the member themselves; chat system lines `kind` / `event` / `eventTeamName` and the sender's `side` / `teamId` / `teamName` / `teamLevel` (changeset 055), `GET /api/games/{id}/messages?before=`, `GameDetailResponse.chatMessageMaxLength`); updated 2026-11-26 by hand for backend branch `feature/atmos-sandbox` (backend `docs/frontend-field-changes-2026-11-26.md`, second round: Payme/Click checkout removed — `POST /api/payments/initiate`, `/webhooks/payme`, `/webhooks/click`, `PaymentInitResponse.checkoutUrl`, `POST /api/games/{id}/pay` without `cardId`; `declineReason` `WRONG_OTP`; 409 `CARD_ALREADY_ADDED`; 502 owner-not-connected; payment status `needs_review` and `POST /api/admin/payments/{id}/resolve-review`; admin `status` list filter; `AdminPaymentResponse.holdExpiresAt` / `gameTeamId` / `teamSide`; audit `PAYMENT_NEEDS_REVIEW`, `PAYMENT_REVIEW_RESOLVED`); updated 2026-11-30 by hand for backend branch `fix/payment-strategy` (the service-fee model, backend `docs/frontend-field-changes-2026-11-30-service-fee.md`: prices shown as set, no gross-up or rounding; slot `serviceFee` / `totalAmount` / `minimumUnavailableReason`, `depositAmount` = M; booking `pitchPrice` / `serviceFee` / `ofdUrl`; team quote `pitchShare` / `serviceFee` / `totalAmount` / `minimumUnavailableReason`; `GameTeamResponse.pitchShare` / `serviceFee` / `totalAmount` / `ofdUrl`; owner `ownerReceives`; admin payment `ownerAtmosFee` / `platformAtmosFee` / `teamPaymentOption`; settings `bookingServiceFee`, `paymentRoundingStep` removed, `POST /api/admin/settings/preview`; changeset 057); updated 2026-12-05 by hand for backend `270f267` on `feature/phone-in-miniapp` (the phone from Telegram only, backend `docs/frontend-field-changes-2026-12-05-phone.md`: `UserResponse.phoneVerified` / `maskedPhone`; `POST /api/users/me/phone`; 409 `PHONE_REQUIRED` on booking, booking series, game create/join, owner application and `POST /api/owner/stadiums`; `PHONE_TAKEN` renamed `PHONE_IN_USE`; `PATCH /api/users/me` `phone` 400 `PHONE_NOT_EDITABLE`; audit `PHONE_SHARED_IN_MINIAPP`; changeset 058; bot `/start` no longer asks for the phone, `/start share_phone` does); updated 2026-12-05 by hand for backend `ec44ef8` (team invite links, backend `docs/frontend-field-changes-2026-12-05-team-invites.md`: `POST /api/teams/invite/{code}/join`, `POST /api/teams/{id}/invite/regenerate`; preview `isLeader` / `leaderFirstName`; `TeamDetailResponse.membersCanInvite` and `PATCH /api/teams/{id}` `membersCanInvite`; codes `INVITE_INVALID` / `ALREADY_MEMBER` / `TOO_MANY_ATTEMPTS`; 10 look-ups and joins a minute per user and per address; notification `team_member_joined`; audit `TEAM_INVITE_REGENERATED` / `TEAM_INVITE_SHARING_CHANGED` / `TEAM_JOINED_BY_INVITE`; changeset 061) |
+| Endpoints documented | **133** callable by the frontend, plus 3 webhooks and 3 dev-profile-only endpoints (§2, §7.1) |
 
 ---
 
@@ -68,7 +68,10 @@ Every endpoint — success or error — answers with the same wrapper
 | `TOO_MANY_ATTEMPTS` | 429 | `{ minutesRemaining }` | `POST /api/auth/admin/login` |
 | `ACCOUNT_BLOCKED` | 403 | `{ reason?, blockedAt? }` | **any** authenticated request (`JwtAuthFilter`), `POST /api/auth/telegram`, `POST /api/auth/admin/login` — `data` from the latest `USER_BLOCKED` audit entry: the reason as the admin typed it (absent when none) and when (UTC); either may be absent |
 | `TOKEN_REVOKED` | 401 | — | **any** authenticated request (§1.5) |
-| `PHONE_TAKEN` | 409 | — | `PATCH /api/users/me` — the phone belongs to another account |
+| `PHONE_IN_USE` | 409 | — | `POST /api/users/me/phone` — the shared phone belongs to another account (was `PHONE_TAKEN` on `PATCH /api/users/me`, which can no longer change the phone) |
+| `PHONE_REQUIRED` | 409 | — | `POST /api/bookings`, `/api/booking-series`, `/api/games`, `/api/games/{id}/join`, `/api/owner-applications`, `/api/owner/stadiums` — the user has no phone Telegram verified; nothing was written or charged. **Not** a taken slot, although it is a 409 too |
+| `PHONE_NOT_EDITABLE` | 400 | — | `PATCH /api/users/me` with a `phone` other than the saved one |
+| `CONTACT_INVALID`, `CONTACT_NOT_OWN`, `PHONE_NOT_UZBEK` | 400 | — | `POST /api/users/me/phone` — not signed by Telegram (or older than 10 minutes), someone else's contact, not a +998 number |
 | `CARD_NOT_SUPPORTED`, `CARD_EXPIRY_INVALID`, `CARD_EXPIRED`, `SMS_CODE_WRONG`, `SMS_CODE_EXPIRED`, `SMS_RESEND_TOO_EARLY`, `SMS_RESEND_UNAVAILABLE`, `BINDING_NOT_FOUND`, `CARD_BINDING_FAILED` | 400 | — | `POST /api/cards`, `/api/cards/resend`, `/api/cards/confirm` (`CardBindingException`, since `9e9acb5`) — §7.1 |
 | `CARD_ALREADY_ADDED` | **409** | — | `POST /api/cards`: the player already has this card (same masked number and expiry), or ATMOS says it bound it before (`STPIMS-ERR-001` at init); `message` `"Bu karta allaqachon qoʻshilgan"` — §7.1 |
 | `PAYMENT_PENDING` | **202**, `success: false` | — | `POST /api/games/{id}/join` (team game): paid, the other team's capture has no clear answer yet (`PaymentPendingException`) — §9 |
@@ -442,10 +445,12 @@ the defaults in `AppProperties.AdminLogin`.
 | Field | Type | Notes |
 |---|---|---|
 | `id` | UUID | |
-| `phone` | string? | absent for a Telegram-created user who never set one |
+| `phone` | string? | the user's own, `+998XXXXXXXXX`; absent until they share it through Telegram |
+| `maskedPhone` | string? | `+998 91 *** ** 43` — show this one; absent without a phone |
+| `phoneVerified` | boolean | always present; `true` when Telegram confirmed the phone as the user's own (`users.phone_verified_at`; changeset 059 keeps it only for phones last shared through Telegram — typed ones are asked once). Booking, team games and owner registration need it |
 | `name` | string | Telegram's name until the user sets `firstName`/`lastName`, then `"<firstName> <lastName>"` |
-| `firstName` | string? | **only ever set by the user** (`PATCH /api/users/me`), never from Telegram; absent until then |
-| `lastName` | string? | same rule as `firstName` |
+| `firstName` | string? | filled from Telegram's `first_name` at sign-in when the user has none (never overwrites the user's own); the user can change it |
+| `lastName` | string? | **optional**, only ever set by the user; absent until then |
 | `telegramId` | number? | Telegram's own id, a `long`, **not** a UUID |
 | `language` | string | `uz` \| `ru` \| `en` |
 | `isOwner` | boolean | |
@@ -470,21 +475,43 @@ layer).
 | `name` | string? | `@Size(min=1, max=120)` — `"name must be between 1 and 120 characters"` |
 | `language` | string? | `@Pattern(uz\|ru\|en)` — `"language must be one of: uz, ru, en"` |
 | `firstName` | string? | trimmed, 1–60 — 400 `"firstName must be between 1 and 60 characters"` |
-| `lastName` | string? | trimmed, 1–60 — 400 `"lastName must be between 1 and 60 characters"` |
-| `phone` | string? | `^\+998\d{9}$` — 400 `"phone must be in the format +998XXXXXXXXX"`; unique across accounts |
+| `lastName` | string? | **optional**: trimmed, up to 60 — 400 `"lastName must be between 1 and 60 characters"` over that; `""` clears it |
+| `phone` | string? | **not editable**: the phone already saved is accepted (no change), any other is 400 `code: "PHONE_NOT_EDITABLE"` — a typed number cannot be verified. Send no `phone` |
 
-Setting `firstName` or `lastName` rewrites `name` as `"<firstName> <lastName>"`.
-Audited `PROFILE_UPDATED` (the phone itself is never logged, only
-`phoneChanged`).
-
-Since `ed403c7` the bot can also set `phone`: a user who shares their contact
-with it is audited `PHONE_SHARED_VIA_BOT`. So `GET /api/users/me` may already
-carry a phone the user never typed in the Mini App.
+Setting `firstName` or `lastName` rewrites `name` as `"<firstName> <lastName>"`, or just
+`"<firstName>"` without a last name.
+Audited `PROFILE_UPDATED`.
 
 **Response** — the updated `UserResponse`.
 
-**Errors** — 400 (validation, messages above); 409 `"Phone is already used by
-another account"`, `code: "PHONE_TAKEN"`; 401; 404 `"User not found"`.
+**Errors** — 400 (validation, messages above; `PHONE_NOT_EDITABLE`); 401; 404 `"User not found"`.
+
+### `POST /api/users/me/phone` — user
+
+The phone comes **only** from the user's own Telegram contact. Two ways in,
+whichever arrives first wins and the other changes nothing:
+
+- the **bot**: `WebApp.requestContact()` makes Telegram post the contact into the
+  bot chat (also for a user who never pressed /start); the bot checks
+  `contact.user_id == from.id`, saves it verified and replies "Rahmat! Ilovaga
+  qayting". The Mini App polls `GET /api/users/me` for `phoneVerified`.
+  `t.me/<bot>?start=share_phone` asks for it in the chat (the fallback).
+- this endpoint, with the string Telegram hands `requestContact`'s callback
+  (newer clients only):
+
+**Body** — `{ "contact": "contact=%7B…%7D&auth_date=…&hash=…" }` exactly as
+Telegram gave it. Verified with the bot token like `initData`, at most 5
+minutes old, `contact.user_id` must be the caller's Telegram id.
+Send `X-Telegram-Client: <platform> <version>` (also on `POST /api/auth/telegram`): it is
+only logged, with which path confirmed the phone ("signed callback" or "polling/bot").
+
+**Response** — the updated `UserResponse` (`phoneVerified: true`). A new
+contact replaces the old phone. Audited `PHONE_SHARED_IN_MINIAPP` (via the bot:
+`PHONE_SHARED_VIA_BOT`), never the number.
+
+**Errors** — 400 `CONTACT_INVALID` / `CONTACT_NOT_OWN` / `PHONE_NOT_UZBEK`
+(never 401, so the app does not sign in again); 409 `PHONE_IN_USE` — accounts
+are never merged; 401; 404.
 
 ---
 
@@ -1292,16 +1319,23 @@ Newest first (`createdAt` desc). **Response** — paged `PaymentResponse`.
 | DTO | Fields |
 |---|---|
 | `TeamResponse` | `id` UUID, `name` string, `leaderName` string?, `memberCount` number?, `level` string? (`havaskor` | `orta` | `professional`) |
-| `TeamDetailResponse` | `id` UUID, `name` string, `leaderId` UUID, `leaderName` string?, `members` `TeamMemberResponse[]`, `level` string?, `gamesPlayed` number?, `upcomingGame` `TeamUpcomingGameResponse`? |
+| `TeamDetailResponse` | `id` UUID, `name` string, `leaderId` UUID, `leaderName` string?, `members` `TeamMemberResponse[]`, `level` string?, `gamesPlayed` number?, `upcomingGame` `TeamUpcomingGameResponse`?, `membersCanInvite` boolean (members may share the invite link) |
 | `TeamUpcomingGameResponse` | `gameId` UUID, `startsAt` UTC, `status` string (`open` | `confirmed`), `stadiumName` string?, `opponentName` string? — **absent while an opponent is still awaited** |
 | `TeamMemberResponse` | `userId` UUID, `userName` string?, `role` string (`leader` \| `member`) |
 | `TeamInviteResponse` | `code` string — the invite code (R32) |
-| `TeamInvitePreviewResponse` | `team` `TeamResponse`, `isMember` boolean |
+| `TeamInvitePreviewResponse` | `team` `TeamResponse` (public info only — never a phone), `isMember` boolean, `isLeader` boolean (the caller leads it: open the team page), `leaderFirstName` string |
 
 The invite code (changeset 043, `teams.invite_code`, unique, null until the
 leader first asks for it) is 128 random bits, base64url without padding — **22
-characters**, safe in a link. It never appears in a team response; only the
-leader gets it from the invite endpoints.
+characters**, safe in a link and in Telegram's start parameter (`team_<code>`, 27 of 64).
+It carries no team or user id and **never expires** (no `INVITE_EXPIRED`); there is **no team
+size limit** (no `TEAM_FULL`) and **a user may be in several teams**. It never appears in a
+team response; the leader — and members, when `membersCanInvite` — get it from the invite
+endpoints. The link is `https://t.me/<bot>/<app>?startapp=team_<code>`; the bot's
+`/start team_<code>` names the team with a button to the same join screen.
+
+**Rate limit**: `GET /api/teams/invite/{code}` and both join paths allow **10 calls a minute
+per user and per address** → 429 `TOO_MANY_ATTEMPTS` (`data.minutesRemaining`).
 
 **The level (changeset 054).** `teams.level` is `havaskor` (friends), `orta`
 (regular) or `professional` (tournament) — how seriously a team plays, shown
@@ -1322,9 +1356,10 @@ whom. Nothing else about a team is audited or editable.
 
 ### `PATCH /api/teams/{id}` — user (leader only)
 
-The team's level. Nothing else about a team is editable.
+The team's level, and whether members may share the invite link. The name is not editable.
 
-**Body** — `{ "level": string }` (`@NotBlank`, one of the three).
+**Body** — `{ "level"?: string, "membersCanInvite"?: boolean }` — at least one; `level` one of
+the three. `membersCanInvite` is audited `TEAM_INVITE_SHARING_CHANGED`.
 
 **Response** — `TeamDetailResponse`, `message: "Team updated"`.
 
@@ -1351,7 +1386,7 @@ logged-in user may read any team (no membership check).
 
 **Errors** — 400 `"User is already a member of this team"`; 403 `"Only the team leader can perform this action"`; 404 `"Team not found"` / `"User not found"`.
 
-### `GET /api/teams/{id}/invite` — user (leader only)
+### `GET /api/teams/{id}/invite` — user (leader; members when `membersCanInvite`)
 
 **Response** — `TeamInviteResponse` `{ code }`. The code is **created on the
 first request** and returned unchanged after that; the client builds the
@@ -1359,9 +1394,10 @@ invite link from it.
 
 **Errors** — 403 `"Only the team leader can perform this action"`; 404 `"Team not found"`.
 
-### `POST /api/teams/{id}/invite` — user (leader only)
+### `POST /api/teams/{id}/invite/regenerate` — user (leader only)
 
-A new invite code; links with the old one **stop working**. No body.
+Also at `POST /api/teams/{id}/invite`. A new invite code; links with the old one **stop
+working at once**. No body. Audited `TEAM_INVITE_REGENERATED` (never the code).
 
 **Response** — `TeamInviteResponse` `{ code }`, `message: "Invite link renewed"`.
 
@@ -1371,21 +1407,22 @@ A new invite code; links with the old one **stop working**. No body.
 
 What an invite link leads to — any signed-in user.
 
-**Response** — `TeamInvitePreviewResponse` `{ team: TeamResponse, isMember }`;
-`isMember` says whether the caller is already in the team.
+**Response** — `TeamInvitePreviewResponse` `{ team, isMember, isLeader, leaderFirstName }`.
 
-**Errors** — 404 `"Invite not found"` (unknown or renewed-away code, blank, or over 32 characters).
+**Errors** — 404 `code: "INVITE_INVALID"` `"Invite not found"` (unknown or renewed-away code, blank,
+or over 32 characters); 429 `TOO_MANY_ATTEMPTS`.
 
-### `POST /api/teams/join` — user
+### `POST /api/teams/invite/{code}/join` — user
 
-Joins the team an invite code belongs to, as a `member` — the same membership
-add-member gives.
-
-**Body** — `JoinTeamRequest`: `{ "code": string }` (`@NotBlank`; trimmed).
+Joins the team an invite code belongs to, as a `member` — the same membership add-member
+gives. No body, **no phone needed**. Also at `POST /api/teams/join` with
+`{ "code": string }` (`@NotBlank`; trimmed). Audited `TEAM_JOINED_BY_INVITE`; the leader gets a
+`team_member_joined` notification (`referenceType: "team"`, in the app and by the bot).
 
 **Response** — `TeamDetailResponse`, `message: "Joined team"`.
 
-**Errors** — 400 `"code: must not be blank"`; 404 `"Invite not found"`; **409** `"User is already a member of this team"` (add-member keeps its 400 for the same case; only the join answers 409).
+**Errors** — 404 `code: "INVITE_INVALID"`; **409** `code: "ALREADY_MEMBER"` `"User is already a
+member of this team"` (add-member keeps its 400 for the same case); 429 `TOO_MANY_ATTEMPTS`.
 
 ### `DELETE /api/teams/{id}/members/{userId}` — user (the leader, **or the member themselves**)
 
@@ -2528,7 +2565,7 @@ was done in, not the user's flags.
 |---|---|
 | Admin | `ADMIN_LOGIN_SUCCEEDED`, `ADMIN_LOGIN_FAILED`, `APPLICATION_APPROVED`, `APPLICATION_REJECTED`, `STADIUM_APPROVED`, `STADIUM_REJECTED` (pending → rejected; before changeset 038, pending → blocked), `STADIUM_BLOCKED`, `STADIUM_UNBLOCKED` (blocked → approved), `STADIUM_STATUS_CHANGED` (back to pending) — each with `status` and `statusReason` changes, `STADIUM_NOTE_ADDED` (entity `stadium`; records the note's id as `noteId`, never its text), `STADIUM_BOOKING_TERMS_CHANGED` (since `010da76`; `minBookingAmount` / `cancellationHours`), `USER_BLOCKED`, `USER_UNBLOCKED`, `USER_ROLE_CHANGED`, `OWNER_LEGAL_DETAILS_CHANGED` (entity `user`), `REFUND_RETRIED`, `REFUND_MARKED_MANUAL` (entity `payment`, the refund row), `SETTINGS_CHANGED` |
 | Owner | `STADIUM_CREATED`, `STADIUM_UPDATED`, `PRICING_RULE_CREATED` / `_UPDATED` / `_DELETED`, `CLOSURE_CREATED` / `_DELETED`, `PROMOTION_CREATED` / `_DEACTIVATED`, `MANUAL_BOOKING_CREATED`, `CASH_RECEIVED`, `REMAINDER_NOT_PAID`, `REMAINDER_MARK_UNDONE` (ADMIN actor for the admin's undo), `BOOKING_CANCELLED_BY_OWNER` |
-| Player | `BOOKING_CREATED`, `BOOKING_CANCELLED_BY_USER`, `BOOKING_REMAINDER_PAID`, `BOOKING_SERIES_CREATED` / `_CANCELLED`, `GAME_CREATED`, `GAME_JOINED`, `GAME_LEFT`, `GAME_CANCELLED`, `GAME_OPPONENT_LEFT`, `GAME_REMAINDER_PAID`, `PROFILE_UPDATED` (entity `user`; `PATCH /api/users/me`, the phone itself never logged, only `phoneChanged`), `PHONE_SHARED_VIA_BOT` (the player shared their phone through the Telegram bot) |
+| Player | `BOOKING_CREATED`, `BOOKING_CANCELLED_BY_USER`, `BOOKING_REMAINDER_PAID`, `BOOKING_SERIES_CREATED` / `_CANCELLED`, `GAME_CREATED`, `GAME_JOINED`, `GAME_LEFT`, `GAME_CANCELLED`, `GAME_OPPONENT_LEFT`, `GAME_REMAINDER_PAID`, `PROFILE_UPDATED` (entity `user`; `PATCH /api/users/me`, the phone itself never logged, only `phoneChanged`), `PHONE_SHARED_VIA_BOT` (the player shared their phone through the Telegram bot), `PHONE_SHARED_IN_MINIAPP` (the same, from the Mini App's `requestContact`); both with `phoneChanged` and, when an older phone was replaced, `phoneReplaced` |
 | System | `BOOKING_CONFIRMED`, `BOOKING_EXPIRED`, `BOOKING_COMPLETED`, `BOOKING_CANCELLED_BY_OWNER` (by a stadium block), `GAME_CONFIRMED`, `GAME_AUTO_CANCELLED`, `PAYMENT_COMPLETED`, `PAYMENT_RELEASED`, `REFUND_CREATED`, `REFUND_FAILED` (ATMOS declined a refund; entity `payment` = the original; `reason` = its error), `PROMOTION_EXPIRED` |
 
 New since `ed5dec6`: `STADIUM_NOTE_ADDED`, `OWNER_LEGAL_DETAILS_CHANGED`,

@@ -122,6 +122,9 @@ export async function runPayment(
       if (booking.status !== 'pending') return { kind: 'holdExpired' }
     } else if (code === API_CODES.bookingNotPending) {
       return { kind: 'holdExpired' }
+    } else if (code === API_CODES.phoneRequired) {
+      // No verified phone: nothing was created or charged. The page runs the phone flow.
+      return { kind: 'failed', errorKey: 'errors.phoneRequired' }
     } else if (paymentType === 'booking' && isApiError(error) && error.status === 409) {
       return { kind: 'slotTaken' }
     } else {

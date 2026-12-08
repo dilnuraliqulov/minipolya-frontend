@@ -6,7 +6,6 @@ import type { User } from '../api/users'
 import { useSession } from '../auth/sessionContext'
 import { Button, Card, cx, ErrorState, SkeletonBlock, SkeletonList } from '../components'
 import { TabScreen } from '../layout/TabScreen'
-import { formatPhone } from './phone'
 import ownerTile from './owner-tile.webp'
 import { initials, ownerState } from './profile'
 import { AccountSection, AppSection, AppVersion } from './ProfileSections'
@@ -76,7 +75,7 @@ function ProfileHeader({ user }: { user: User }) {
         <p className="text-3xl leading-tight font-bold break-words text-primary">{user.name}</p>
         {user.username && <p className="text-base text-link">@{user.username}</p>}
         <p className="text-base text-secondary tabular-nums">
-          {user.phone ? formatPhone(user.phone) : t('profile.noPhone')}
+          {user.maskedPhone ?? t('profile.noPhone')}
         </p>
       </div>
     </section>

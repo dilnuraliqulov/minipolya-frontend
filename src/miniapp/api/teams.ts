@@ -42,6 +42,8 @@ export interface TeamDetail {
   level?: TeamLevel
   /** Confirmed team games of this team whose hour has started — the backend counts them. */
   gamesPlayed?: number
+  /** Members may see and share the invite link too; only the leader renews it. */
+  membersCanInvite?: boolean
   /** The soonest game ahead of the team; absent when it has none. */
   upcomingGame?: TeamUpcomingGame
 }
@@ -67,6 +69,11 @@ export function updateTeamLevel(id: string, level: TeamLevel): Promise<TeamDetai
   return api.patch<TeamDetail>(`/api/teams/${id}`, { level })
 }
 
+/** The captain lets members share the invite link, or stops them. 403 for anyone else. */
+export function setMembersCanInvite(id: string, membersCanInvite: boolean): Promise<TeamDetail> {
+  return api.patch<TeamDetail>(`/api/teams/${id}`, { membersCanInvite })
+}
+
 /** The captain removing a member. */
 export function removeTeamMember(teamId: string, userId: string): Promise<void> {
   return api.delete<void>(`/api/teams/${teamId}/members/${userId}`)
@@ -81,36 +88,44 @@ export function deleteTeam(id: string): Promise<void> {
   return api.delete<void>(`/api/teams/${id}`)
 }
 
-/** R32: the team's invite code (leader only); the link is built with `buildInviteLink('team_' + code)`. */
+/**
+ * R32: the team's invite code — the leader's, or a member's when the team lets members share;
+ * the link is built with `teamInviteLink(code)`.
+ */
 export interface TeamInvite {
   code: string
 }
 
 /** R32: what an invite link points at, for the "Jamoaga qoʻshilish" screen. */
 export interface InvitePreview {
+  /** Public team info only — never a member's phone. */
   team: Team
   isMember: boolean
+  /** The caller leads this team: open the team page, not a join screen. */
+  isLeader?: boolean
+  /** The leader's first name only. */
+  leaderFirstName?: string
 }
 
 export const inviteKey = (teamId: string) => ['team', teamId, 'invite'] as const
 export const invitePreviewKey = (code: string) => ['team-invite', code] as const
 
-/** The current code, created on first use. 403 for a non-leader. */
+/** The current code, created on first use. 403 for a member when the team does not allow sharing. */
 export function getTeamInvite(teamId: string): Promise<TeamInvite> {
   return api.get<TeamInvite>(`/api/teams/${teamId}/invite`)
 }
 
-/** A new code; the old link stops working. */
+/** A new code; the old link stops working at once. Leader only. */
 export function renewTeamInvite(teamId: string): Promise<TeamInvite> {
-  return api.post<TeamInvite>(`/api/teams/${teamId}/invite`)
+  return api.post<TeamInvite>(`/api/teams/${teamId}/invite/regenerate`)
 }
 
-/** 404 "Invite not found" for an unknown or replaced code. */
+/** 404 `INVITE_INVALID` for an unknown or replaced code; 429 `TOO_MANY_ATTEMPTS`. */
 export function getInvitePreview(code: string): Promise<InvitePreview> {
   return api.get<InvitePreview>(`/api/teams/invite/${encodeURIComponent(code)}`)
 }
 
-/** 404 unknown code; 409 already a member. */
+/** No phone needed. 404 `INVITE_INVALID`; 409 `ALREADY_MEMBER`; 429 `TOO_MANY_ATTEMPTS`. */
 export function joinTeam(code: string): Promise<TeamDetail> {
-  return api.post<TeamDetail>('/api/teams/join', { code })
+  return api.post<TeamDetail>(`/api/teams/invite/${encodeURIComponent(code)}/join`)
 }

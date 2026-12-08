@@ -60,6 +60,7 @@ src/
 │   ├── owner/        #   owner mode under /owner/*: Jadval, Maydonim (+ info, facilities, photos, prices, closures, read-only terms), Hisobot, Profil; wizard/ = Maydon qoʻshish (6 steps); stadiumRules.ts mirrors the backend StadiumRules
 │   ├── payment/      #   the payment state machine (runPayment / usePayment) and the hold countdown
 │   ├── profile/      #   Profil, Shaxsiy maʼlumotlar, language/theme sheets, profile setup + useProfileGate
+│   ├── phone/        #   usePhoneGate + PhoneSheet: the phone from Telegram (requestContact → poll → resume)
 │   ├── splash.ts     #   hideSplash, useSplashDone, SplashDone (the inline splash in index.html)
 │   ├── format.ts     #   formatMoney ("155 000 soʻm"), formatLongDate — in the current language
 │   ├── teams/        #   Jamoam, create team, challenge board, accept a challenge, find an opponent, booking choice
@@ -528,6 +529,16 @@ main actions give light haptic feedback (`haptic.light()` / the `Button`
 URL's `?startapp=` and `?tgWebAppStartParam=` (the bot opens the app as
 `MINIAPP_URL?startapp=<payload>`); `buildInviteLink(param)` builds
 `https://t.me/<VITE_TELEGRAM_BOT_USERNAME>/<VITE_TELEGRAM_APP_NAME>?startapp=<param>`.
+**Team invites**: the link is `teamInviteLink(code)` →
+`https://t.me/<bot>/<app>?startapp=team_<code>`; `consumeStartRoute` (`telegram/startRoute.ts`)
+sends a launch with `team_<code>` to `/join/<code>` **once per launch** (sessionStorage), and
+the backend decides whether the code is good. The invite sheet (`teams/InviteSheet.tsx`):
+Telegram's share sheet (`t.me/share/url`), copy, a QR code (`components/QrCode` over
+`lib/qr.ts`, our own encoder checked module for module against python-qrcode — no QR
+library), and for the leader "Havolani yangilash" behind a confirm and the "members may
+share" switch. On the team page "Raqib qidirish" is the leader's primary button; "Doʻstlarni
+taklif qilish" is primary too while the team has fewer than 5 members, secondary after. The join screen (`teams/JoinTeamPage.tsx`) branches on the error `code`
+(`INVITE_INVALID`, `ALREADY_MEMBER`, `TOO_MANY_ATTEMPTS`, offline). No phone is needed to join.
 Fullscreen is requested on android/ios 8.0+, and `disableVerticalSwipes` from
 7.7. `--tg-safe-*` is the device inset only; `--tg-content-top` is the height
 of Telegram's Close/⋯ row — pad headers with both.
@@ -551,9 +562,41 @@ localStorage/sessionStorage, no query cache keys containing them). Secrets
 never go in `VITE_` variables; public values (bot username, Mini App name)
 are fine.
 
-**Profile setup.** "Profilingizni toʻldiring" (first name, last name, +998
-phone) is shown **before the first booking**, not on app start, and is
-never pre-filled from Telegram. Gate a flow with `useProfileGate()`.
+**Profile setup.** Only the **first name** is required. The backend fills it from
+Telegram's `first_name` at sign-in, so most users never see "Profilingizni
+toʻldiring"; it is shown **before the first booking** only when the first name is
+missing, with a single "Ismingiz" field (`useProfileGate()`). The **last name is
+optional everywhere** — Shaxsiy maʼlumotlar shows "Familiya (ixtiyoriy)", and an
+empty one is sent as `""` to clear it; `name` is then just the first name.
+
+**The phone** comes **only from the user's own Telegram contact — never typed**
+(a typed number cannot be verified; `PATCH /api/users/me` refuses it). One hook,
+`usePhoneGate()` in `src/miniapp/phone/`, asks for it **only before a gated
+action** — a booking (checkout), creating or joining a team game, owner
+registration (the wizard's submit) — and from Profil → Telefon raqam ("Raqamni
+yangilash"). Never on app open or while browsing; a user with `phoneVerified`
+never sees it.
+
+- `gate.require(action)` → intro sheet → `share`; the checkout shows its own note
+  and calls `gate.share(pay)` from the main button ("Raqamni ulashish va davom
+  etish"). Render `gate.sheet` once; disable the trigger while `gate.busy`.
+- Telegram 6.9+: `WebApp.requestContact()`. Shared → "Raqam tasdiqlanmoqda…": the
+  signed answer (if Telegram gives one) is posted to `POST /api/users/me/phone`,
+  and `GET /api/users/me` is polled every 1 s for 15 s until `phoneVerified`;
+  then the **original action runs again by itself** (same slot, option, card).
+  Cancelled → "Raqamsiz bron qilib boʻlmaydi" (Qayta urinish / Botda ulashish /
+  Keyinroq). Timeout or an older Telegram → "Raqam hali kelmadi" (Botga oʻtish →
+  `t.me/<bot>?start=share_phone`, Tekshirish), still polling 30 s and checking
+  again on `visibilitychange`/`focus`. Offline → "Internet aloqasi yoʻq".
+  409 `PHONE_IN_USE` → "Bu raqam boshqa hisobga ulangan" + support; never merged.
+- **409 `PHONE_REQUIRED`** from any gated endpoint is **not** "slot taken"
+  (`isPhoneRequired` in `api/errors.ts`): call `gate.phoneRequired(retry)` — the
+  flow restarts once, a second one only shows a toast, never a loop.
+- The sign-in and the signed contact send `X-Telegram-Client: <platform> <version>`
+  (`telegramClientHeaders()`), so the backend logs which client and which path
+  ("signed callback" or "polling/bot") confirmed a phone.
+- Show `maskedPhone`, never the raw `phone`. Manual test list:
+  `../minipolyaBackend/docs/claude/phone-flow-test.md`.
 
 **One slot per booking.** The player selects exactly **one** one-hour slot
 from `GET /api/stadiums/{id}/availability`; tapping another slot moves the

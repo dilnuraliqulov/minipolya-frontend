@@ -51,11 +51,13 @@ export interface TelegramWebApp {
   openTelegramLink(url: string): void
   openLink(url: string): void
   /**
-   * Bot API 6.9+: asks the user to share their phone with the bot. The
-   * callback only says whether they agreed — the number reaches the backend
-   * through the bot, never from here.
+   * Bot API 6.9+: asks the user to share their phone with the bot. `shared` says
+   * whether they agreed; Telegram posts the contact into the bot chat either way.
+   * Newer clients also pass `result.response`, the contact signed by Telegram: it is
+   * handed to the backend as-is (POST /api/users/me/phone), which checks the
+   * signature — the app itself never reads the number from here.
    */
-  requestContact?(callback?: (shared: boolean) => void): void
+  requestContact?(callback?: (shared: boolean, result?: RequestContactResult) => void): void
   /** Bot API 8.0+: the device location, after the user allows it. */
   LocationManager?: TelegramLocationManager
   BackButton: {
@@ -70,6 +72,13 @@ export interface TelegramWebApp {
     notificationOccurred(type: 'error' | 'success' | 'warning'): void
     selectionChanged(): void
   }
+}
+
+/** The second argument of `requestContact`'s callback, when Telegram gives one. */
+export interface RequestContactResult {
+  status?: string
+  /** `contact=…&auth_date=…&hash=…`, signed by Telegram. */
+  response?: string
 }
 
 /** `LocationData` (Bot API 8.0); only the fields the app reads. */
@@ -101,6 +110,16 @@ export function getTelegramWebApp(): TelegramWebApp | null {
   const webApp = window.Telegram?.WebApp
   if (!webApp || webApp.platform === 'unknown') return null
   return webApp
+}
+
+/**
+ * `X-Telegram-Client: <platform> <version>` ("ios 8.0") for the sign-in and the shared
+ * contact: the backend logs which client confirmed a phone. Nothing outside Telegram.
+ */
+export function telegramClientHeaders(): Record<string, string> {
+  const webApp = getTelegramWebApp()
+  if (!webApp?.platform || !webApp.version) return {}
+  return { 'X-Telegram-Client': `${webApp.platform} ${webApp.version}` }
 }
 
 /** The raw, signed initData string for POST /api/auth/telegram, or null outside Telegram. */

@@ -7,6 +7,8 @@ describe('audit labels', () => {
     ['STADIUM_NOTE_ADDED', 'Maydonga ichki izoh qoʻshdi'],
     ['PROFILE_UPDATED', 'Profilini yangiladi'],
     ['PHONE_SHARED_VIA_BOT', 'Telefon raqamini bot orqali yubordi'],
+    ['PHONE_SHARED_IN_MINIAPP', 'Telefon raqamini ilovada ulashdi'],
+    ['TEAM_JOINED_BY_INVITE', 'Havola orqali jamoaga qoʻshildi'],
   ])('labels %s', (code, label) => {
     expect(actionLabel(code)).toBe(label)
   })

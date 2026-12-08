@@ -4,7 +4,13 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { isApiError } from '../../shared/api'
-import { errorMessageKey, errorTone, isDeclineKey, isUnclearPaymentError } from '../api/errors'
+import {
+  errorMessageKey,
+  errorTone,
+  isDeclineKey,
+  isPhoneRequired,
+  isUnclearPaymentError,
+} from '../api/errors'
 import type { PaymentOption } from '../api/bookings'
 import {
   acceptChallenge,
@@ -39,6 +45,7 @@ import { useChallenges, useLedTeams } from './queries'
 import { LocationCard } from '../map/LocationCard'
 import { MatchBanner, Matchup } from './MatchPoster'
 import { matchWhen } from './matchWhen'
+import { usePhoneGate } from '../phone/usePhoneGate'
 import { chosenAmount, chosenOption, quoteChoice } from './teamQuote'
 import { TeamPaymentChoice } from './TeamPaymentChoice'
 import { PayNowLine } from '../booking/PriceBreakdown'
@@ -197,6 +204,8 @@ function AcceptForm({
     teamLevel !== undefined &&
     challenge.waitingTeamLevel !== undefined &&
     teamLevel !== challenge.waitingTeamLevel
+  // Joining needs a verified phone: shared first, then the same join goes out.
+  const phone = usePhoneGate()
   const accept = useMutation({
     mutationFn: (vars: { cardId: string; paymentOption: PaymentOption }) =>
       acceptChallenge(challenge.gameId, teamId, vars.cardId, vars.paymentOption),
@@ -246,7 +255,12 @@ function AcceptForm({
       </Screen>
     )
   }
-  if (accept.isError && isApiError(accept.error) && accept.error.status === 409) {
+  if (
+    accept.isError &&
+    isApiError(accept.error) &&
+    accept.error.status === 409 &&
+    !isPhoneRequired(accept.error)
+  ) {
     return (
       <Screen header={header}>
         <Gone icon={CalendarX} title={t('accept.slotTakenTitle')} text={t('accept.goneText')} />
@@ -302,16 +316,25 @@ function AcceptForm({
   const option = chosenOption(options, picked)
 
   const waiting = challenge.waitingTeamName ?? t('team.anonymous')
+  const send = (vars: { cardId: string; paymentOption: PaymentOption }) =>
+    accept.mutate(vars, {
+      onError: (error) => {
+        if (!isPhoneRequired(error)) return
+        accept.reset()
+        phone.phoneRequired(() => send(vars))
+      },
+    })
   const submit = () => {
     if (!choice.card) return
-    accept.mutate({ cardId: choice.card.id, paymentOption: option })
+    const vars = { cardId: choice.card.id, paymentOption: option }
+    void phone.require(() => send(vars))
   }
   const footer = (
     <BottomBar>
       <PayNowLine amount={chosenAmount(options, option)} />
       <Button
         haptic
-        disabled={!choice.card}
+        disabled={!choice.card || phone.busy}
         loading={accept.isPending}
         onClick={() => (mismatch ? setConfirming(true) : submit())}
       >
@@ -321,6 +344,7 @@ function AcceptForm({
   )
   return (
     <Screen header={header} footer={footer}>
+      {phone.sheet}
       <Card className="overflow-hidden p-0">
         <MatchBanner
           photoUrl={challenge.location?.coverPhotoUrl ?? challenge.stadiumPhotoUrl}

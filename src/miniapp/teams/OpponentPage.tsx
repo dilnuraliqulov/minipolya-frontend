@@ -5,7 +5,13 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 import { isApiError } from '../../shared/api'
 import { tashkentToday } from '../../shared/format'
-import { errorMessageKey, errorTone, isDeclineKey, isUnclearPaymentError } from '../api/errors'
+import {
+  errorMessageKey,
+  errorTone,
+  isDeclineKey,
+  isPhoneRequired,
+  isUnclearPaymentError,
+} from '../api/errors'
 import type { PaymentOption } from '../api/bookings'
 import { createTeamGame, getTeamGameQuote, MY_GAMES_KEY, teamQuoteKey } from '../api/games'
 import { getAvailability } from '../api/stadiums'
@@ -36,6 +42,7 @@ import { TeamAvatar } from './TeamAvatar'
 import { chosenAmount, chosenOption, quoteChoice } from './teamQuote'
 import { TeamPaymentChoice } from './TeamPaymentChoice'
 import { PayNowLine } from '../booking/PriceBreakdown'
+import { usePhoneGate } from '../phone/usePhoneGate'
 
 /**
  * Raqib qidirish: a captain starts a team game on a free hour, choosing how much
@@ -126,6 +133,17 @@ function Opponent({ params }: { params: CheckoutParams }) {
     // The game may exist even when the answer did not arrive: show it in Oʻyinlarim.
     onError: () => void queryClient.invalidateQueries({ queryKey: MY_GAMES_KEY }),
   })
+  // A team game needs a verified phone: shared first, then the same request goes out.
+  const phone = usePhoneGate()
+  type CreateVars = { teamAId: string; cardId: string; paymentOption: PaymentOption }
+  const send = (vars: CreateVars) =>
+    create.mutate(vars, {
+      onError: (error) => {
+        if (!isPhoneRequired(error)) return
+        create.reset()
+        phone.phoneRequired(() => send(vars))
+      },
+    })
   const header = (
     <Header
       title={t('opponent.title')}
@@ -165,7 +183,11 @@ function Opponent({ params }: { params: CheckoutParams }) {
     )
   }
   const slot = chosen
-  const slotTaken = create.isError && isApiError(create.error) && create.error.status === 409
+  const slotTaken =
+    create.isError &&
+    isApiError(create.error) &&
+    create.error.status === 409 &&
+    !isPhoneRequired(create.error)
   const options = quote.data ? quoteChoice(quote.data) : null
   if (!slot || !quote.data || !options || slotTaken) {
     return (
@@ -194,13 +216,13 @@ function Opponent({ params }: { params: CheckoutParams }) {
       <PayNowLine amount={chosenAmount(options, option)} />
       <Button
         haptic
-        disabled={!team || !choice.card}
+        disabled={!team || !choice.card || phone.busy}
         loading={create.isPending}
-        onClick={() =>
-          team &&
-          choice.card &&
-          create.mutate({ teamAId: team.id, cardId: choice.card.id, paymentOption: option })
-        }
+        onClick={() => {
+          if (!team || !choice.card) return
+          const vars = { teamAId: team.id, cardId: choice.card.id, paymentOption: option }
+          void phone.require(() => send(vars))
+        }}
       >
         {t('opponent.submit', { amount: formatMoney(chosenAmount(options, option)) })}
       </Button>
@@ -208,6 +230,7 @@ function Opponent({ params }: { params: CheckoutParams }) {
   )
   return (
     <Screen header={header} footer={footer}>
+      {phone.sheet}
       <Card className="overflow-hidden p-0">
         <MatchBanner
           photoUrl={[...stadium.data.photos].sort((x, y) => x.position - y.position)[0]?.url}

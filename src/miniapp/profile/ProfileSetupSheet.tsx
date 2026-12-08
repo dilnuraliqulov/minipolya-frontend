@@ -6,8 +6,9 @@ import { ProfileFields } from './ProfileFields'
 import { useProfileForm } from './useProfileForm'
 
 /**
- * "Profilingizni toʻldiring" — asked before the first booking, never on app
- * start, never pre-filled from Telegram.
+ * "Profilingizni toʻldiring" — one field, "Ismingiz", asked before the first booking only
+ * when the user has no first name (Telegram's first_name fills it at sign-in otherwise).
+ * Never on app start.
  */
 export function ProfileSetupSheet({
   user,
@@ -19,7 +20,7 @@ export function ProfileSetupSheet({
   onSaved: (user: User) => void
 }) {
   const { t } = useTranslation()
-  const form = useProfileForm(user, onSaved)
+  const form = useProfileForm(user, onSaved, { firstOnly: true })
   return (
     <BottomSheet
       open

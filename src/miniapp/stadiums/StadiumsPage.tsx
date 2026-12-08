@@ -9,7 +9,6 @@ import { Button, EmptyState, ErrorState, SearchField, SkeletonList, useToast } f
 import { TabScreen } from '../layout/TabScreen'
 import { NotificationBell } from '../notifications/NotificationBell'
 import { useDebouncedValue } from '../lib/useDebouncedValue'
-import { PhoneBanner } from '../profile/PhoneBanner'
 import { useMe } from '../profile/queries'
 import { useSplashDone } from '../splash'
 import { useFullscreen } from '../telegram'
@@ -75,8 +74,6 @@ export function StadiumsPage() {
       title={firstName ? t('home.greeting', { name: firstName }) : t('app.name')}
       action={fullscreen ? undefined : <NotificationBell />}
     >
-      <PhoneBanner />
-
       {/* The field fills the row with the filter inside it; in fullscreen the bell ends it. */}
       <div className="flex gap-2">
         <SearchField

@@ -181,6 +181,8 @@ function TeamContent({ team }: { team: TeamDetail }) {
   const { t } = useTranslation()
   const me = useLoginUser()
   const isLeader = team.leaderId === me.id
+  // Members share the link too when the leader allows it; only the leader renews it.
+  const canInvite = isLeader || team.membersCanInvite === true
   const [search, setSearch] = useSearchParams()
   // A team just created arrives with ?invite=1: its captain starts by inviting players.
   const [inviting, setInviting] = useState(() => isLeader && search.get('invite') === '1')
@@ -266,7 +268,7 @@ function TeamContent({ team }: { team: TeamDetail }) {
             ))}
           </ul>
           {/* The free place in the line-up: drawn like the opponent still awaited. */}
-          {isLeader && (
+          {canInvite && (
             <button
               type="button"
               onClick={() => setInviting(true)}
@@ -288,26 +290,28 @@ function TeamContent({ team }: { team: TeamDetail }) {
 
       <ChallengeBoard acceptAs={isLeader ? team.id : undefined} myLevel={team.level} />
 
-      {isLeader && (
-        <InviteSheet teamId={team.id} teamName={team.name} open={inviting} onClose={closeInvite} />
+      {canInvite && (
+        <InviteSheet team={team} isLeader={isLeader} open={inviting} onClose={closeInvite} />
       )}
       {isLeader && levelling && (
         <TeamLevelSheet team={team} open onClose={() => setLevelling(false)} />
       )}
 
       <BottomSheet open={menu} title={team.name} onClose={() => setMenu(false)}>
-        {isLeader && (
+        {canInvite && (
           <Card className="p-0">
             <ListRow
               icon={UserPlus}
               label={t('team.inviteSheet.title')}
               onClick={fromMenu(() => setInviting(true))}
             />
-            <ListRow
-              icon={Gauge}
-              label={t('team.levelSheet.title')}
-              onClick={fromMenu(() => setLevelling(true))}
-            />
+            {isLeader && (
+              <ListRow
+                icon={Gauge}
+                label={t('team.levelSheet.title')}
+                onClick={fromMenu(() => setLevelling(true))}
+              />
+            )}
           </Card>
         )}
         {isLeader ? (

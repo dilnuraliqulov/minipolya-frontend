@@ -22,6 +22,10 @@
 @custom-variant tg-fullscreen (&:where(html[data-fullscreen=true] *));
 
 :root {
+  /* A QR code is dark on light in BOTH themes — scanners expect it — so these two are not
+     redefined for dark mode. Only the team invite QR (components/QrCode) uses them. */
+  --qr-bg: #ffffff;
+  --qr-fg: #0b0f19;
   --page-bg: #f7f8fa;
   --bg: #ffffff;
   --bar-bg: #ffffff;
