@@ -1,10 +1,13 @@
-import { ChevronRight, Swords } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { mediaUrl } from '../../shared/api'
 import type { BookingsWhen } from '../api/bookings'
 import type { Game } from '../api/games'
 import { bookingWhen } from '../bookings/when'
-import { Badge, Button, ErrorState } from '../components'
+import { Badge, Button, cx, ErrorState, LogoMark } from '../components'
+import { formatLabel } from '../stadiums/labels'
 import { useMyGames } from './queries'
 import { gameStatusBadge } from './status'
 
@@ -60,34 +63,80 @@ export function MyGames({ when }: { when: BookingsWhen }) {
   )
 }
 
+/**
+ * A game in the list, laid out like the Booking Card: the pitch's cover photo, the name
+ * with the status, the game type · format, and when. A cancelled game is dimmed.
+ */
 function GameCard({ game }: { game: Game }) {
   const { t } = useTranslation()
+  const [broken, setBroken] = useState(false)
   const badge = gameStatusBadge(game.status)
   const typeKey = TYPE_KEYS[game.type as keyof typeof TYPE_KEYS]
+  const ended = game.status.startsWith('cancelled')
+  const photo = game.stadiumCoverPhotoUrl
+  const meta = [
+    typeKey ? t(typeKey) : null,
+    game.stadiumFormat ? formatLabel(game.stadiumFormat) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
   const body = (
     <>
-      <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-link">
-        <Swords size={26} aria-hidden />
+      <span
+        className={cx(
+          'flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface text-secondary',
+          ended && 'opacity-60 grayscale',
+        )}
+      >
+        {photo && !broken ? (
+          <img
+            src={mediaUrl(photo)}
+            alt=""
+            width={72}
+            height={72}
+            loading="lazy"
+            className="size-full object-cover"
+            onError={() => setBroken(true)}
+          />
+        ) : (
+          <LogoMark size={28} className="opacity-40" />
+        )}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-        <h3 className="w-full truncate text-md font-semibold text-primary">
-          {game.title ?? game.stadiumName ?? (typeKey ? t(typeKey) : game.type)}
-        </h3>
-        <span className="text-sm text-secondary">
-          {[typeKey ? t(typeKey) : null, bookingWhen(game)].filter(Boolean).join(' · ')}
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex items-start justify-between gap-2">
+          <h3
+            className={cx(
+              'min-w-0 truncate text-md font-semibold',
+              ended ? 'text-secondary' : 'text-primary',
+            )}
+          >
+            {game.title ?? game.stadiumName ?? (typeKey ? t(typeKey) : game.type)}
+          </h3>
+          <span className="shrink-0">
+            <Badge tone={badge.tone}>{badge.labelKey ? t(badge.labelKey) : badge.raw}</Badge>
+          </span>
         </span>
-        <Badge tone={badge.tone}>{badge.labelKey ? t(badge.labelKey) : badge.raw}</Badge>
+        {meta && <span className="truncate text-sm text-secondary">{meta}</span>}
+        <span
+          className={cx(
+            'flex items-center gap-1.5 text-sm',
+            ended ? 'text-secondary' : 'font-medium text-primary',
+          )}
+        >
+          <CalendarDays
+            size={14}
+            className={cx('shrink-0', ended ? 'text-secondary' : 'text-link')}
+            aria-hidden
+          />
+          {bookingWhen(game)}
+        </span>
       </span>
-      {game.type === 'team_vs_team' && (
-        <ChevronRight size={20} className="shrink-0 text-secondary" aria-hidden />
-      )}
     </>
   )
-  const frame =
-    'flex min-h-22 items-center gap-3 rounded-2xl border border-border bg-background p-3'
+  const frame = 'flex gap-3 rounded-2xl border border-border bg-background p-3'
   // Only team games have a detail screen; friends games have no design yet.
   return game.type === 'team_vs_team' ? (
-    <Link to={`/games/${game.id}`} className={frame}>
+    <Link to={`/games/${game.id}`} className={cx(frame, 'active:bg-hover')}>
       {body}
     </Link>
   ) : (

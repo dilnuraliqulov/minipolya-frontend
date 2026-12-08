@@ -12,6 +12,12 @@ export interface Game {
   status: string
   title?: string
   stadiumName?: string
+  /** Only on `GET /api/games/my`: the stadium's cover photo, relative; absent without photos. */
+  stadiumCoverPhotoUrl?: string
+  /** Absent on stadiums added before districts. */
+  stadiumDistrict?: string
+  /** `5x5` … `11x11`. */
+  stadiumFormat?: string
   creatorName?: string
   maxPlayers?: number
   currentPlayers?: number

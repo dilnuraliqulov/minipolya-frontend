@@ -184,9 +184,8 @@ describe('Oʻyinlarim — bookings', () => {
       '/games/g1',
     )
     expect(within(games).getByText('Raqib kutilmoqda')).toBeInTheDocument()
-    expect(
-      within(games).getByText('Jamoa vs jamoa · Juma, 6-noyabr · 20:00\u2060–\u206021:00'),
-    ).toBeInTheDocument()
+    expect(within(games).getByText('Jamoa vs jamoa')).toBeInTheDocument()
+    expect(within(games).getByText('Juma, 6-noyabr · 20:00⁠–⁠21:00')).toBeInTheDocument()
   })
 
   it('shows a skeleton while loading', () => {
