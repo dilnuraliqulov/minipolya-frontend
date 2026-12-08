@@ -7,6 +7,7 @@ import { useSession } from '../auth/sessionContext'
 import { Button, Card, cx, ErrorState, SkeletonBlock, SkeletonList } from '../components'
 import { TabScreen } from '../layout/TabScreen'
 import { formatPhone } from './phone'
+import ownerTile from './owner-tile.webp'
 import { initials, ownerState } from './profile'
 import { AccountSection, AppSection, AppVersion } from './ProfileSections'
 import { useMe, useOwnerStadiums } from './queries'
@@ -173,29 +174,16 @@ function OwnerModeCard({ user }: { user: User }) {
   )
 }
 
-/**
- * The owner card's mark: a pitch seen from above, white on a deep brand gradient, with a
- * glassy sheen across the top, a light inner edge and a soft blue glow beneath.
- */
+/** The owner card's mark: a lit pitch with a crown, as a glossy brand-blue app tile. */
 function OwnerTile() {
   return (
-    <div className="relative flex size-16 items-center justify-center overflow-hidden rounded-2xl bg-linear-145 from-accent-bright via-accent to-accent-deep text-on-accent shadow-glow inset-ring-1 inset-ring-on-accent/25">
-      <span className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-on-accent/30 to-on-accent/0" />
-      <svg
-        className="relative size-10 drop-shadow-sm"
-        viewBox="0 0 36 36"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="4" y="7" width="28" height="22" rx="3" strokeWidth="2.2" />
-        <path d="M18 7v22" strokeWidth="1.8" />
-        <circle cx="18" cy="18" r="4" strokeWidth="1.8" />
-        <path d="M4 13h4.5v10H4M32 13h-4.5v10H32" strokeWidth="1.8" />
-        <circle cx="18" cy="18" r="0.9" fill="currentColor" stroke="none" />
-      </svg>
-    </div>
+    <img
+      src={ownerTile}
+      alt=""
+      width={64}
+      height={64}
+      className="size-16 rounded-2xl shadow-glow"
+    />
   )
 }
 
