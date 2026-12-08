@@ -9,6 +9,7 @@ import { jsonResponse, makeUser, stubApi } from '../test/api'
 import { installFakeTelegram, removeFakeTelegram } from '../test/fakeTelegram'
 import type { RequestContactResult } from '../telegram'
 import { BACKGROUND_TIMEOUT_MS, usePhoneGate, VERIFY_TIMEOUT_MS } from './usePhoneGate'
+import { stubRuntimeConfig } from '../../test/runtimeConfig'
 
 const NO_PHONE = makeUser({ phoneVerified: false })
 const VERIFIED = makeUser({
@@ -22,7 +23,7 @@ type ContactCallback = (shared: boolean, result?: RequestContactResult) => void
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
-  vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', 'minipolya_bot')
+  stubRuntimeConfig({ botUsername: 'minipolya_bot' })
 })
 
 afterEach(() => {
@@ -139,7 +140,7 @@ describe('usePhoneGate', () => {
   })
 
   it('a number another account has (409 PHONE_IN_USE) says so, offers support and never resumes', async () => {
-    vi.stubEnv('VITE_TELEGRAM_SUPPORT_USERNAME', 'minipolya_support')
+    stubRuntimeConfig({ supportUsername: 'minipolya_support' })
     const { contact } = telegramWithContact()
     stubApi({
       'POST /api/users/me/phone': jsonResponse(409, null, 'Phone is already used', 'PHONE_IN_USE'),

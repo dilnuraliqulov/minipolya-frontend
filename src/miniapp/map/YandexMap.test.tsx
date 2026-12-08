@@ -8,6 +8,7 @@ import {
   yandexLanguage,
   type YandexApi,
 } from './yandexMaps'
+import { stubRuntimeConfig } from '../../test/runtimeConfig'
 
 vi.mock('../stadiums/StadiumMap', () => ({
   StadiumMap: () => <div data-testid="leaflet-still" />,
@@ -86,7 +87,7 @@ beforeEach(() => {
   delete window.ymaps3
 })
 afterEach(() => {
-  vi.stubEnv('VITE_YANDEX_MAPS_API_KEY', '')
+  stubRuntimeConfig({ yandexMapsApiKey: '' })
   document.documentElement.removeAttribute('data-theme')
   document.head.querySelectorAll('script[src*="api-maps"]').forEach((s) => s.remove())
 })
@@ -101,7 +102,7 @@ describe('loadYandexMaps', () => {
     expect(yandexLanguage('uz')).toBe('ru_RU')
     expect(yandexLanguage('ru')).toBe('ru_RU')
     expect(yandexLanguage('en')).toBe('en_US')
-    vi.stubEnv('VITE_YANDEX_MAPS_API_KEY', 'k1')
+    stubRuntimeConfig({ yandexMapsApiKey: 'k1' })
     const loaded = loadYandexMaps('uz')
     await waitFor(() =>
       expect(document.head.querySelector('script[src*="api-maps"]')).not.toBeNull(),
@@ -114,7 +115,7 @@ describe('loadYandexMaps', () => {
   })
 
   it('rejects when the script fails, and loads only once', async () => {
-    vi.stubEnv('VITE_YANDEX_MAPS_API_KEY', 'k1')
+    stubRuntimeConfig({ yandexMapsApiKey: 'k1' })
     const first = loadYandexMaps('uz')
     expect(loadYandexMaps('uz')).toBe(first)
     await waitFor(() =>
@@ -131,7 +132,7 @@ describe('YandexMap', () => {
   const withApi = () => {
     const fake = fakeApi()
     window.ymaps3 = fake.api
-    vi.stubEnv('VITE_YANDEX_MAPS_API_KEY', 'k1')
+    stubRuntimeConfig({ yandexMapsApiKey: 'k1' })
     return fake
   }
 
@@ -141,7 +142,7 @@ describe('YandexMap', () => {
   })
 
   it('falls back to the Leaflet picker when the API fails', async () => {
-    vi.stubEnv('VITE_YANDEX_MAPS_API_KEY', 'k1')
+    stubRuntimeConfig({ yandexMapsApiKey: 'k1' })
     window.ymaps3 = { ...fakeApi().api, ready: Promise.reject(new Error('blocked')) }
     render(<YandexMap point={POINT} onPick={vi.fn()} />)
     expect(await screen.findByTestId('leaflet-picker')).toBeInTheDocument()
@@ -163,11 +164,11 @@ describe('YandexMap', () => {
       )
       expect(await screen.findAllByTestId('leaflet-still')).toHaveLength(2)
       expect(warn).toHaveBeenCalledTimes(1)
-      expect(warn.mock.calls[0]![0]).toContain('VITE_YANDEX_MAPS_API_KEY')
+      expect(warn.mock.calls[0]![0]).toContain('YANDEX_MAPS_API_KEY')
     })
 
     it('says the script failed, and never prints the key', async () => {
-      vi.stubEnv('VITE_YANDEX_MAPS_API_KEY', 'secret-key-1')
+      stubRuntimeConfig({ yandexMapsApiKey: 'secret-key-1' })
       render(<YandexMap point={POINT} />)
       await waitFor(() =>
         expect(document.head.querySelector('script[src*="api-maps"]')).not.toBeNull(),
@@ -184,7 +185,7 @@ describe('YandexMap', () => {
     })
 
     it('hides the key inside an error from Yandex too', async () => {
-      vi.stubEnv('VITE_YANDEX_MAPS_API_KEY', 'secret-key-1')
+      stubRuntimeConfig({ yandexMapsApiKey: 'secret-key-1' })
       window.ymaps3 = {
         ...fakeApi().api,
         ready: Promise.reject(new Error('bad apikey=secret-key-1')),

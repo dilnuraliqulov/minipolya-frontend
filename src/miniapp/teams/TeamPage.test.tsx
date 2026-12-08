@@ -5,6 +5,7 @@ import type { TeamDetail } from '../api/teams'
 import { jsonResponse, stubApi } from '../test/api'
 import { installFakeTelegram, removeFakeTelegram } from '../test/fakeTelegram'
 import { renderApp } from '../test/renderApp'
+import { stubRuntimeConfig } from '../../test/runtimeConfig'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -108,8 +109,8 @@ describe('Jamoam', () => {
   })
 
   it('the leader invites: share sheet with the text, copy, QR, and a confirmed renew', async () => {
-    vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', 'minipolya_bot')
-    vi.stubEnv('VITE_TELEGRAM_APP_NAME', 'app')
+    stubRuntimeConfig({ botUsername: 'minipolya_bot' })
+    stubRuntimeConfig({ miniAppShortName: 'app' })
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.assign(navigator, { clipboard: { writeText } })
     const telegram = installFakeTelegram()
@@ -157,8 +158,8 @@ describe('Jamoam', () => {
   })
 
   it('the leader lets members share the link', async () => {
-    vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', 'minipolya_bot')
-    vi.stubEnv('VITE_TELEGRAM_APP_NAME', 'app')
+    stubRuntimeConfig({ botUsername: 'minipolya_bot' })
+    stubRuntimeConfig({ miniAppShortName: 'app' })
     const api = stub({
       'GET /api/teams/t1/invite': { code: 'abc123' },
       'PATCH /api/teams/t1': (body: unknown) => ({ ...lions, ...(body as object) }),
@@ -184,8 +185,8 @@ describe('Jamoam', () => {
   })
 
   it('a member of a team that allows it shares the link, but cannot renew it', async () => {
-    vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', 'minipolya_bot')
-    vi.stubEnv('VITE_TELEGRAM_APP_NAME', 'app')
+    stubRuntimeConfig({ botUsername: 'minipolya_bot' })
+    stubRuntimeConfig({ miniAppShortName: 'app' })
     stub({
       'GET /api/teams/me': [{ id: 't2', name: 'Sergeli Atlas' }],
       'GET /api/teams/t2': { ...atlas, membersCanInvite: true },
@@ -450,7 +451,9 @@ describe('Jamoa yaratish', () => {
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/team'))
     expect(router.state.location.search).toBe('?team=t7&invite=1')
     // A new team's next step: its invite opens by itself.
-    expect(await screen.findByRole('dialog', { name: 'Doʻstlarni taklif qilish' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('dialog', { name: 'Doʻstlarni taklif qilish' }),
+    ).toBeInTheDocument()
     expect(api.calls('POST /api/teams')).toEqual([{ name: 'Yangi Arslonlar', level: 'orta' }])
     expect(await screen.findByText('Jamoa yaratildi')).toBeInTheDocument()
   })

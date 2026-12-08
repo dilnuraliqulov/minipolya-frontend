@@ -5,6 +5,7 @@ import { jsonResponse, makeUser, stubApi } from '../test/api'
 import { installFakeTelegram, removeFakeTelegram } from '../test/fakeTelegram'
 import { renderApp } from '../test/renderApp'
 import { page } from '../test/stadiums'
+import { stubRuntimeConfig } from '../../test/runtimeConfig'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -189,7 +190,7 @@ describe('Telefon raqam', () => {
 
 describe('Yordam', () => {
   it('links to support and opens one answer at a time', async () => {
-    vi.stubEnv('VITE_TELEGRAM_SUPPORT_USERNAME', 'minipolya_support')
+    stubRuntimeConfig({ supportUsername: 'minipolya_support' })
     const telegram = installFakeTelegram()
     stubApi({})
     renderApp('/profile/help')
@@ -218,7 +219,7 @@ describe('Yordam', () => {
   })
 
   it('says support is coming when no username is configured', async () => {
-    vi.stubEnv('VITE_TELEGRAM_SUPPORT_USERNAME', '')
+    stubRuntimeConfig({ supportUsername: '' })
     stubApi({})
     renderApp('/profile/help')
     expect(

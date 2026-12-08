@@ -8,7 +8,7 @@ interface PhoneSheetProps {
   step: PhoneStep
   /** "Tekshirish" / "Qayta urinish" is looking right now. */
   checking: boolean
-  /** VITE_TELEGRAM_BOT_USERNAME is set, so the bot can be opened. */
+  /** BOT_USERNAME is set (runtime config), so the bot can be opened. */
   botLink: boolean
   onShare: () => void
   onOpenBot: () => void

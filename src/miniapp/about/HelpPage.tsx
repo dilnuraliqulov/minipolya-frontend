@@ -8,7 +8,7 @@ import { openSupport, supportUsername } from '../telegram'
 
 const FAQ = ['booking', 'cancel', 'cash', 'teams', 'stadium'] as const
 
-/** Profil → Yordam: the support chat (VITE_TELEGRAM_SUPPORT_USERNAME) and five answers. */
+/** Profil → Yordam: the support chat (SUPPORT_USERNAME, runtime config) and five answers. */
 export function HelpPage() {
   const { t } = useTranslation()
   const goBack = useGoBack('/profile')

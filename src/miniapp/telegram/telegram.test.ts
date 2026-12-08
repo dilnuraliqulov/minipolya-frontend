@@ -11,6 +11,7 @@ import {
   openExternalLink,
   useBackButton,
 } from '.'
+import { stubRuntimeConfig } from '../../test/runtimeConfig'
 
 afterEach(() => {
   removeFakeTelegram()
@@ -81,31 +82,31 @@ describe('getStartParam', () => {
 
 describe('buildInviteLink', () => {
   it('builds a t.me direct link to the Mini App with startapp', () => {
-    vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', 'MiniPolyaBot')
-    vi.stubEnv('VITE_TELEGRAM_APP_NAME', 'app')
+    stubRuntimeConfig({ botUsername: 'MiniPolyaBot' })
+    stubRuntimeConfig({ miniAppShortName: 'app' })
     expect(buildInviteLink('team_abc-1')).toBe('https://t.me/MiniPolyaBot/app?startapp=team_abc-1')
   })
 
   it('rejects a parameter Telegram would not accept (A–Z a–z 0–9 _ -, up to 512)', () => {
-    vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', 'MiniPolyaBot')
-    vi.stubEnv('VITE_TELEGRAM_APP_NAME', 'app')
+    stubRuntimeConfig({ botUsername: 'MiniPolyaBot' })
+    stubRuntimeConfig({ miniAppShortName: 'app' })
     expect(() => buildInviteLink('a b')).toThrow()
     expect(() => buildInviteLink('')).toThrow()
     expect(() => buildInviteLink('x'.repeat(513))).toThrow()
   })
 
   it('falls back to the bot deep link without an app name', () => {
-    vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', 'MiniPolyaBot')
-    vi.stubEnv('VITE_TELEGRAM_APP_NAME', '')
+    stubRuntimeConfig({ botUsername: 'MiniPolyaBot' })
+    stubRuntimeConfig({ miniAppShortName: '' })
     expect(buildInviteLink('team_abc-1')).toBe('https://t.me/MiniPolyaBot?start=team_abc-1')
     // /start takes 64 characters at most.
-    expect(() => buildInviteLink('x'.repeat(65))).toThrow('VITE_TELEGRAM_APP_NAME')
+    expect(() => buildInviteLink('x'.repeat(65))).toThrow('MINIAPP_SHORT_NAME')
   })
 
   it('fails loudly when the bot username is not configured', () => {
-    vi.stubEnv('VITE_TELEGRAM_BOT_USERNAME', '')
-    vi.stubEnv('VITE_TELEGRAM_APP_NAME', 'app')
-    expect(() => buildInviteLink('x')).toThrow('VITE_TELEGRAM_BOT_USERNAME')
+    stubRuntimeConfig({ botUsername: '' })
+    stubRuntimeConfig({ miniAppShortName: 'app' })
+    expect(() => buildInviteLink('x')).toThrow('BOT_USERNAME')
   })
 })
 
