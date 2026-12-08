@@ -1,5 +1,5 @@
 import { ArrowRight, Pencil } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import type { User } from '../api/users'
@@ -56,8 +56,8 @@ export function ProfilePage() {
 }
 
 /**
- * Who you are, as one centred card: the initials circle, the name, the Telegram username
- * when the profile has one, and the phone. There is no profile photo in the API.
+ * Who you are, as one centred card: the Telegram profile photo (or the initials circle), the
+ * name, the Telegram username when the profile has one, and the phone.
  */
 function ProfileHeader({ user }: { user: User }) {
   const { t } = useTranslation()
@@ -66,12 +66,7 @@ function ProfileHeader({ user }: { user: User }) {
       aria-label={t('tabs.profile')}
       className="flex flex-col items-center gap-3 rounded-3xl border border-border bg-background px-4 pt-6 pb-5 text-center"
     >
-      <div
-        className="flex size-20 shrink-0 items-center justify-center rounded-full bg-accent text-3xl font-bold text-on-accent"
-        aria-hidden
-      >
-        {initials(user.name)}
-      </div>
+      <ProfileAvatar key={user.photoUrl} name={user.name} photoUrl={user.photoUrl} />
       <div className="flex max-w-full flex-col items-center gap-1">
         <p className="text-3xl leading-tight font-bold break-words text-primary">{user.name}</p>
         {user.username && <p className="text-base text-link">@{user.username}</p>}
@@ -80,6 +75,37 @@ function ProfileHeader({ user }: { user: User }) {
         </p>
       </div>
     </section>
+  )
+}
+
+/**
+ * The Telegram profile photo from `photoUrl` — only a `https://t.me/` link, like the backend
+ * keeps — or the initials when there is none or it fails to load. Decoration: the name is
+ * right below it.
+ */
+function ProfileAvatar({ name, photoUrl }: { name: string; photoUrl?: string }) {
+  const [broken, setBroken] = useState(false)
+  const photo = photoUrl?.startsWith('https://t.me/') && !broken ? photoUrl : null
+  if (photo) {
+    return (
+      <img
+        src={photo}
+        alt=""
+        width={80}
+        height={80}
+        referrerPolicy="no-referrer"
+        className="size-20 shrink-0 rounded-full bg-surface object-cover"
+        onError={() => setBroken(true)}
+      />
+    )
+  }
+  return (
+    <div
+      className="flex size-20 shrink-0 items-center justify-center rounded-full bg-accent text-3xl font-bold text-on-accent"
+      aria-hidden
+    >
+      {initials(name)}
+    </div>
   )
 }
 

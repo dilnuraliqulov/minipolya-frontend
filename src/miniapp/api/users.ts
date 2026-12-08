@@ -20,6 +20,11 @@ export interface User {
   isOwner: boolean
   isAdmin: boolean
   username?: string
+  /**
+   * The Telegram profile photo, an absolute `https://t.me/...` link from the signed initData;
+   * absent until Telegram sends one. Show the initials then, and when it fails to load.
+   */
+  photoUrl?: string
   /** UTC */
   createdAt: string
   /** From Telegram's first_name at sign-in when the user had none; the user may change it. */

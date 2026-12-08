@@ -44,9 +44,10 @@ const contentSecurityPolicy = [
   // Tailwind and the splash both inject style, and Leaflet's CSS is bundled.
   "style-src 'self' 'unsafe-inline'",
   // data:/blob: are canvas and marker images; the rest are map tiles — Yandex's, and
-  // OpenStreetMap's for the Leaflet fallback and the admin panel.
+  // OpenStreetMap's for the Leaflet fallback and the admin panel. https://t.me is the
+  // user's own Telegram profile photo on Profil (images only).
   "img-src 'self' data: blob: https://*.maps.yandex.net https://api-maps.yandex.ru " +
-    'https://*.openstreetmap.org https://*.tile.openstreetmap.org',
+    'https://*.openstreetmap.org https://*.tile.openstreetmap.org https://t.me',
   "font-src 'self' data:",
   // 'self' is our own API through the proxy below; the Yandex hosts are the map's own calls.
   "connect-src 'self' https://api-maps.yandex.ru https://*.maps.yandex.net",

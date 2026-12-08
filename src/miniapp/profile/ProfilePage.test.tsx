@@ -43,6 +43,26 @@ describe('Profil', () => {
     expect(session.checkRoles).toHaveBeenCalledWith(player)
   })
 
+  it('shows the Telegram profile photo, and the initials when it fails to load', async () => {
+    const photoUrl = 'https://t.me/i/userpic/320/abc.jpg'
+    stubApi({ 'GET /api/users/me': { ...player, photoUrl }, 'GET /api/owner/stadiums': [] })
+    const { container } = renderApp('/profile')
+    await screen.findByText('Aziz Karimov')
+    const photo = container.querySelector(`img[src="${photoUrl}"]`)
+    expect(photo).not.toBeNull()
+    expect(screen.queryByText('AK')).toBeNull()
+    fireEvent.error(photo as HTMLImageElement)
+    expect(await screen.findByText('AK')).toBeInTheDocument()
+  })
+
+  it('never shows a photo link that is not on t.me', async () => {
+    const photoUrl = 'https://evil.example/a.jpg'
+    stubApi({ 'GET /api/users/me': { ...player, photoUrl }, 'GET /api/owner/stadiums': [] })
+    const { container } = renderApp('/profile')
+    expect(await screen.findByText('AK')).toBeInTheDocument()
+    expect(container.querySelector(`img[src="${photoUrl}"]`)).toBeNull()
+  })
+
   it('says so when no phone has been set yet', async () => {
     stubApi({ 'GET /api/users/me': makeUser({ name: 'Aziz' }), 'GET /api/owner/stadiums': [] })
     renderApp('/profile')

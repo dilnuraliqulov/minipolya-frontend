@@ -456,6 +456,7 @@ the defaults in `AppProperties.AdminLogin`.
 | `isOwner` | boolean | |
 | `isAdmin` | boolean | |
 | `username` | string? | admins who sign in with a password only |
+| `photoUrl` | string? | the Telegram profile photo, an absolute `https://t.me/...` link (`.jpg` or `.svg`) kept from `photo_url` in the signed `initData` at each Mini App sign-in (only `https://t.me/` links; a launch without one keeps the saved link; changeset 063). Absent until Telegram sends one. Backend `feature/profile-photo` `5083072`, `docs/frontend-field-changes-2026-12-09-profile-photo.md` |
 | `createdAt` | timestamp (UTC) | |
 
 ### `GET /api/users/me` — user
