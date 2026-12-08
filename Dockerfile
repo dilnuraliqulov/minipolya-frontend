@@ -55,7 +55,9 @@ RUN npm run build
 # ---------------------------------------------------------------------------------------
 FROM caddy:2.10-alpine AS runtime
 
-COPY --from=build --chown=root:root --chmod=444 /build/dist /srv
+# a=rX: files read-only, directories r-x (444 would leave /srv/assets unlistable for a
+# non-root reader).
+COPY --from=build --chown=root:root --chmod=a=rX /build/dist /srv
 COPY --chmod=444 docker/Caddyfile /etc/caddy/Caddyfile
 COPY --chmod=555 docker/entrypoint.sh /usr/local/bin/minipolya-entrypoint
 
@@ -67,9 +69,17 @@ ARG GIT_SHA=unknown
 ARG BUILD_TIME=unknown
 ENV GIT_SHA=$GIT_SHA \
     BUILD_TIME=$BUILD_TIME
+# Every label the caddy base image sets is overridden too, so the image does not claim to
+# be Caddy v2.10.x by Light Code Labs. The release version is not known here (release.yml
+# retags without rebuilding), so `version` is the commit.
 LABEL org.opencontainers.image.title="minipolya-web" \
       org.opencontainers.image.description="MiniPolya Mini App + admin panel, served by Caddy" \
+      org.opencontainers.image.vendor="MiniPolya" \
+      org.opencontainers.image.url="https://github.com/dilnuraliqulov/minipolya-frontend" \
+      org.opencontainers.image.documentation="https://github.com/dilnuraliqulov/minipolya-frontend/blob/main/docs/deployment.md" \
+      org.opencontainers.image.licenses="" \
       org.opencontainers.image.source="https://github.com/dilnuraliqulov/minipolya-frontend" \
+      org.opencontainers.image.version=$GIT_SHA \
       org.opencontainers.image.revision=$GIT_SHA \
       org.opencontainers.image.created=$BUILD_TIME
 
