@@ -3,6 +3,7 @@ import { Outlet, useMatches } from 'react-router'
 import { useSession } from '../auth/session'
 import { PageHeader, type Crumb } from '../components/PageHeader'
 import { COMPACT_NAV, RAIL_NAV, useMediaQuery } from '../components/useMediaQuery'
+import { EnvBadge } from './EnvBadge'
 import { NavDrawer } from './NavDrawer'
 import { PageHeaderContext, type PageHeaderOverride } from './pageHeader'
 import { Sidebar } from './Sidebar'
@@ -59,12 +60,15 @@ export function AdminLayout() {
         )}
         <main className="flex min-w-0 flex-1 flex-col gap-4 p-4 lg:p-6">
           {title && !compact && (
-            <PageHeader
-              title={title}
-              count={override?.count}
-              status={override?.status}
-              crumbs={crumbs}
-            />
+            <div className="flex items-start justify-between gap-3">
+              <PageHeader
+                title={title}
+                count={override?.count}
+                status={override?.status}
+                crumbs={crumbs}
+              />
+              <EnvBadge />
+            </div>
           )}
           <PageHeaderContext.Provider value={setOverride}>
             <Outlet />

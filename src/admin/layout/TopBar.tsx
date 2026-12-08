@@ -6,6 +6,7 @@ import { logout } from '../auth/session'
 import { Avatar } from '../components/Avatar'
 import { cx } from '../components/cx'
 import { toggleAdminTheme, useAdminTheme } from '../theme'
+import { EnvBadge } from './EnvBadge'
 
 /** 44 px, the smallest comfortable touch target. */
 const tap =
@@ -65,6 +66,7 @@ export function TopBar({
         <h1 className="min-w-0 flex-1 truncate px-1 text-xl font-semibold text-primary">{title}</h1>
       )}
       {!title && <span className="flex-1" />}
+      <EnvBadge />
       <button
         type="button"
         aria-label="Mavzuni almashtirish"

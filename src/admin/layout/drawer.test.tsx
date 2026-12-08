@@ -10,6 +10,7 @@ import {
   useAdminTestSetup,
   type Reply,
 } from '../test-utils'
+import { stubRuntimeConfig } from '../../test/runtimeConfig'
 
 const replies: Record<string, Reply> = {
   '/api/admin/stats': [200, stats],
@@ -145,5 +146,28 @@ describe('navigation at 1280px and above', () => {
     expect(screen.queryByRole('button', { name: MENU_BUTTON })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: THEME_BUTTON })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tungi mavzu' })).toBeInTheDocument()
+  })
+})
+
+describe('the environment badge', () => {
+  useAdminTestSetup()
+
+  it('says STAGING beside the page title on staging', () => {
+    stubRuntimeConfig({ appEnv: 'staging' })
+    show()
+    expect(screen.getByText('STAGING')).toBeInTheDocument()
+  })
+
+  it('says STAGING in the top bar below 1024px', () => {
+    stubRuntimeConfig({ appEnv: 'staging' })
+    show(COMPACT_NAV)
+    expect(screen.getByRole('banner')).toHaveTextContent('STAGING')
+  })
+
+  it('is absent on prod', () => {
+    stubRuntimeConfig({ appEnv: 'prod' })
+    show()
+    expect(screen.queryByText('PROD')).not.toBeInTheDocument()
+    expect(screen.queryByText('STAGING')).not.toBeInTheDocument()
   })
 })

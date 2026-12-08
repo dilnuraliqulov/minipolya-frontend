@@ -28,6 +28,7 @@ import { Skeleton } from '../../components/Skeleton'
 import { ErrorState } from '../../components/States'
 import { useToast } from '../../components/Toast'
 import { bpsToPercent, formatBps, percentToBps } from '../../format'
+import { VersionFooter } from './VersionFooter'
 
 const settingsKeys = {
   settings: ['admin', 'settings'] as const,
@@ -595,6 +596,7 @@ export function SettingsPage() {
       )}
       <ProviderStatusLine />
       <SettingsHistory />
+      <VersionFooter />
     </div>
   )
 }

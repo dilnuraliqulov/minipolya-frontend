@@ -4,6 +4,7 @@ import i18n from '../i18n'
 import { jsonResponse, makeUser, stubApi } from '../test/api'
 import { renderApp } from '../test/renderApp'
 import { THEME_STORAGE_KEY } from '../theme'
+import { stubRuntimeConfig } from '../../test/runtimeConfig'
 
 afterEach(async () => {
   vi.unstubAllGlobals()
@@ -41,6 +42,27 @@ describe('Profil', () => {
     expect(screen.getByRole('button', { name: /Mavzu.*Tizim/ })).toBeInTheDocument()
     expect(screen.getByText(/^MiniPolya v\d+\.\d+\.\d+ · Telegram ilovasi$/)).toBeInTheDocument()
     expect(session.checkRoles).toHaveBeenCalledWith(player)
+  })
+
+  it('names the builds under the version: this app, the server, the environment', async () => {
+    stubRuntimeConfig({ appEnv: 'staging', commit: '9a1b2c3d4e5f60718293a4b5c6d7e8f901234567' })
+    stubApi({
+      'GET /api/users/me': player,
+      'GET /api/owner/stadiums': [],
+      'GET /api/version': {
+        commit: '4d55e25e0123456789abcdef0123456789abcdef',
+        built: '2026-12-08T10:15:30Z',
+        env: 'staging',
+      },
+    })
+    renderApp('/profile')
+    expect(await screen.findByText('Ilova 9a1b2c3 · Server 4d55e25 · staging')).toBeInTheDocument()
+  })
+
+  it('shows — for builds it cannot name', async () => {
+    stubApi({ 'GET /api/users/me': player, 'GET /api/owner/stadiums': [] })
+    renderApp('/profile')
+    expect(await screen.findByText('Ilova — · Server — · —')).toBeInTheDocument()
   })
 
   it('says so when no phone has been set yet', async () => {
