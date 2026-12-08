@@ -1,6 +1,6 @@
 import { api, type Page } from '../../shared/api'
 import type { TeamLevel } from '../teams/level'
-import type { PaymentOption } from './bookings'
+import type { BookingsWhen, PaymentOption } from './bookings'
 
 export type GameType = 'casual' | 'open' | 'team_vs_team'
 export type GameSide = 'a' | 'b'
@@ -242,8 +242,12 @@ export function getJoinQuote(gameId: string): Promise<TeamGameQuote> {
   return api.get<TeamGameQuote>(`/api/games/${gameId}/join-quote`)
 }
 
-export function getMyGames(page: number): Promise<Page<Game>> {
-  return api.get<Page<Game>>('/api/games/my', { query: { page, size: GAMES_PAGE_SIZE } })
+/**
+ * The player's games, split by the **server** like the bookings: `upcoming` (still to be
+ * played, soonest first) or `past` (started, completed or cancelled, newest first).
+ */
+export function getMyGames(page: number, when: BookingsWhen): Promise<Page<Game>> {
+  return api.get<Page<Game>>('/api/games/my', { query: { when, page, size: GAMES_PAGE_SIZE } })
 }
 
 /** `level` narrows the board on the **server**; left out, every level is listed. */

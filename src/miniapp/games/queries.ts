@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import type { BookingsWhen } from '../api/bookings'
 import { gameKey, getGame, getMyGames, MY_GAMES_KEY } from '../api/games'
 
 /** While a team is joining (R45), re-read every 10 s until the backend settles it. */
@@ -13,10 +14,10 @@ export function useGame(id: string) {
 }
 
 /** Games the player is in, latest first (server order), paged. */
-export function useMyGames() {
+export function useMyGames(when: BookingsWhen) {
   return useInfiniteQuery({
-    queryKey: MY_GAMES_KEY,
-    queryFn: ({ pageParam }) => getMyGames(pageParam),
+    queryKey: [...MY_GAMES_KEY, when],
+    queryFn: ({ pageParam }) => getMyGames(pageParam, when),
     initialPageParam: 0,
     getNextPageParam: (last) => (last.page + 1 < last.totalPages ? last.page + 1 : undefined),
   })

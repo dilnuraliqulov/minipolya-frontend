@@ -105,6 +105,32 @@ describe('Oʻyinlarim — bookings', () => {
     expect(router.state.location.search).toBe('')
   })
 
+  it('asks the server for the games of the open tab', async () => {
+    const game = (id: string, stadiumName: string) => ({
+      id,
+      type: 'team_vs_team',
+      status: 'confirmed',
+      stadiumName,
+      startsAt: '2026-11-06T15:00:00Z',
+      endsAt: '2026-11-06T16:00:00Z',
+      isPublic: true,
+    })
+    const api = stubApi({
+      'GET /api/games/my': (_body: unknown, query: URLSearchParams) =>
+        query.get('when') === 'past'
+          ? page([game('g2', 'Chilonzor Arena')])
+          : page([game('g1', 'Yunusobod Sport Park')]),
+      [LIST]: page([]),
+    })
+    renderApp('/games')
+    expect(await screen.findByText('Yunusobod Sport Park')).toBeInTheDocument()
+    expect(api.queries('GET /api/games/my').at(-1)?.when).toBe('upcoming')
+    fireEvent.click(screen.getByRole('tab', { name: 'Oʻtgan' }))
+    expect(await screen.findByText('Chilonzor Arena')).toBeInTheDocument()
+    expect(screen.queryByText('Yunusobod Sport Park')).toBeNull()
+    expect(api.queries('GET /api/games/my').at(-1)?.when).toBe('past')
+  })
+
   it('opens straight on Oʻtgan from ?tab=past', async () => {
     const api = stubApi({ 'GET /api/games/my': page([]), [LIST]: page([cancelled]) })
     renderApp('/games?tab=past')

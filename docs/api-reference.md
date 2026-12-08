@@ -1617,7 +1617,12 @@ Anything else is **400** `"Unknown team level: <value>"`.
 
 ### `GET /api/games/my` — user · paged
 
-Games the caller is in, latest `startsAt` first. **Response** — paged `GameResponse`.
+Games the caller is in. **Query** — `when` (optional, backend branch `feature/games-when`,
+`37246d4`, backend `docs/frontend-field-changes-2026-12-08-my-games-when.md`), the same split
+as `GET /api/bookings` (R29): `upcoming` — starting now or later and still to be played (not
+`completed`, not `cancelled*`), soonest first; `past` — started already, or `completed` /
+`cancelled*`, newest first; absent — every game, latest `startsAt` first; anything else →
+400 `"Invalid when"`. **Response** — paged `GameResponse`.
 
 ### `POST /api/games/{id}/join` — user
 

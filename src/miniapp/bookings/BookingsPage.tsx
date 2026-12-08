@@ -25,7 +25,7 @@ export function BookingsPage() {
   const list = useBookings(when)
   const bookings = list.data?.pages.flatMap((page) => page.content) ?? []
   // The same query MyGames reads: with games on screen, "plan your first game" is wrong.
-  const games = useMyGames()
+  const games = useMyGames(when)
   const hasGames = (games.data?.pages[0]?.content.length ?? 0) > 0
 
   return (
@@ -59,7 +59,7 @@ export function BookingsPage() {
         </div>
       </div>
 
-      <MyGames />
+      <MyGames when={when} />
 
       <div
         id="bookings-panel"

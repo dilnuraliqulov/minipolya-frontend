@@ -1,6 +1,7 @@
 import { ChevronRight, Swords } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import type { BookingsWhen } from '../api/bookings'
 import type { Game } from '../api/games'
 import { bookingWhen } from '../bookings/when'
 import { Badge, Button, ErrorState } from '../components'
@@ -14,12 +15,13 @@ const TYPE_KEYS = {
 } as const
 
 /**
- * Oʻyinlarim's "Oʻyinlar" section: the games the player is in, in the
- * server's order. Hidden while empty, so the bookings stay the main content.
+ * Oʻyinlarim's "Oʻyinlar" section: the games the player is in, for the same
+ * Kelgusi / Oʻtgan tab as the bookings (split by the server), in the server's
+ * order. Hidden while empty, so the bookings stay the main content.
  */
-export function MyGames() {
+export function MyGames({ when }: { when: BookingsWhen }) {
   const { t } = useTranslation()
-  const games = useMyGames()
+  const games = useMyGames(when)
   if (games.isPending) return null
   if (games.isError) {
     return (
