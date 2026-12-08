@@ -363,6 +363,7 @@ export async function installMiniapp(page: Page, options: MiniappOptions): Promi
       if (path === '/api/games/challenges') return ok(route, pageOf(challenges))
       if (path === '/api/stadiums') return ok(route, pageOf(stadiums))
       if (path === '/api/favorites') return ok(route, pageOf([]))
+      if (path === '/api/owner/stadiums') return ok(route, [])
 
       // Anything unlisted is a fixture gap, not a pass: fail loudly.
       return route.fulfill({
