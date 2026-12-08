@@ -1,4 +1,4 @@
-import { LandPlot } from 'lucide-react'
+import { ArrowRight, Handshake, LandPlot, Plus } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -41,23 +41,31 @@ export function ProfilePage() {
   )
 }
 
+/**
+ * Who you are, as one centred card: the initials circle, the name, the Telegram username
+ * when the profile has one, and the phone. There is no profile photo in the API.
+ */
 function ProfileHeader({ user }: { user: User }) {
   const { t } = useTranslation()
   return (
-    <div className="flex items-center gap-4 pt-3 pb-2">
+    <section
+      aria-label={t('tabs.profile')}
+      className="flex flex-col items-center gap-3 rounded-3xl border border-border bg-background px-4 pt-6 pb-5 text-center"
+    >
       <div
-        className="flex size-16 shrink-0 items-center justify-center rounded-full bg-accent text-3xl font-bold text-on-accent"
+        className="flex size-20 shrink-0 items-center justify-center rounded-full bg-accent text-3xl font-bold text-on-accent"
         aria-hidden
       >
         {initials(user.name)}
       </div>
-      <div className="flex min-w-0 flex-col gap-1">
-        <p className="truncate text-2xl font-bold text-primary">{user.name}</p>
-        <p className="text-base text-secondary">
+      <div className="flex max-w-full flex-col items-center gap-1">
+        <p className="text-3xl leading-tight font-bold break-words text-primary">{user.name}</p>
+        {user.username && <p className="text-base text-link">@{user.username}</p>}
+        <p className="text-base text-secondary tabular-nums">
           {user.phone ? formatPhone(user.phone) : t('profile.noPhone')}
         </p>
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -77,30 +85,75 @@ function OwnerModeCard({ user }: { user: User }) {
   }
   const state = ownerState(user, stadiums.data)
   return (
-    <Card className="flex flex-col gap-3 border border-border p-4">
-      <p className="flex items-center gap-2 text-md font-semibold text-primary">
-        <LandPlot size={20} className="text-link" aria-hidden />
-        {state === 'none' ? t('profile.ownerCard.noneTitle') : t('profile.ownerMode')}
-      </p>
+    <section
+      className="relative isolate flex flex-col gap-4 overflow-hidden rounded-3xl border border-accent/40 bg-linear-to-br from-accent-soft to-background p-5"
+      aria-label={t('profile.ownerMode')}
+    >
+      <PitchArt />
+      <div className="flex items-center gap-4">
+        <div className="relative shrink-0" aria-hidden>
+          <div className="flex size-16 items-center justify-center rounded-2xl bg-accent text-on-accent shadow-md">
+            <LandPlot size={30} />
+          </div>
+          {state === 'none' && (
+            <span className="absolute -right-1.5 -bottom-1.5 flex size-7 items-center justify-center rounded-full bg-success-fill text-on-accent ring-3 ring-background">
+              <Plus size={16} strokeWidth={3} />
+            </span>
+          )}
+        </div>
+        <h2 className="text-xl leading-snug font-bold text-primary">
+          {state === 'none' ? t('profile.ownerCard.noneTitle') : t('profile.ownerMode')}
+        </h2>
+      </div>
       {state === 'none' && (
         <>
-          <p className="text-sm text-secondary">{t('profile.ownerCard.noneText')}</p>
+          <p className="flex w-fit items-center gap-2 rounded-full bg-success-soft px-3 py-1.5 text-sm font-semibold text-success-text">
+            <Handshake size={16} aria-hidden />
+            {t('profile.ownerCard.partners')}
+          </p>
+          <p className="text-base text-secondary">{t('profile.ownerCard.noneText')}</p>
           <Button haptic onClick={() => navigate('/owner/new')}>
             {t('owner.wizard.title')}
+            <ArrowRight size={20} aria-hidden />
           </Button>
         </>
       )}
       {state === 'review' && (
-        <p className="text-sm text-secondary">{t('profile.ownerCard.reviewText')}</p>
+        <p className="text-base text-secondary">{t('profile.ownerCard.reviewText')}</p>
       )}
       {state === 'owner' && (
         <>
-          <p className="text-sm text-secondary">{t('profile.ownerModeText')}</p>
+          <p className="text-base text-secondary">{t('profile.ownerModeText')}</p>
           <Button haptic onClick={() => navigate('/owner')}>
             {t('profile.ownerCard.enter')}
+            <ArrowRight size={20} aria-hidden />
           </Button>
         </>
       )}
-    </Card>
+    </section>
+  )
+}
+
+/** A floodlight and a goal in thin lines behind the owner card's top right — decoration only. */
+function PitchArt() {
+  return (
+    <svg
+      className="pointer-events-none absolute -top-2 -right-4 -z-10 h-36 w-44 text-link opacity-20"
+      viewBox="0 0 176 144"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      aria-hidden
+    >
+      <path d="M138 20v100" strokeWidth="3" />
+      <rect x="124" y="6" width="28" height="16" rx="3" strokeWidth="3" />
+      <path d="M130 14h2M137 14h2M144 14h2" strokeWidth="4" />
+      <path d="M40 122V84h76v38" strokeWidth="3" />
+      <path
+        d="M40 84l10 10h56l10-10M50 94v28M106 94v28M60 94v28M70 94v28M80 94v28M90 94v28M100 94v28M50 104h56M50 114h56"
+        strokeWidth="1.5"
+      />
+      <path d="M0 136c50-6 110-14 176-30" strokeWidth="3" />
+    </svg>
   )
 }
