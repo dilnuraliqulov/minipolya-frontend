@@ -137,18 +137,18 @@ function NoTeam() {
       {/* A photo card in both themes: the words sit on the darkened lower part of the photo. */}
       <section
         aria-labelledby="no-team-title"
-        className="relative flex aspect-[9/10] flex-col justify-end overflow-hidden rounded-3xl border border-border"
+        className="relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-3xl border border-border"
       >
         <img
           src={teamHero}
           alt=""
-          width={814}
-          height={544}
-          className="absolute inset-0 size-full object-cover object-top"
+          width={720}
+          height={900}
+          className="absolute inset-0 size-full object-cover"
         />
         <span
           aria-hidden
-          className="absolute inset-0 bg-linear-to-t from-image-overlay from-35% to-transparent to-75%"
+          className="absolute inset-0 bg-linear-to-t from-image-overlay from-25% to-transparent to-60%"
         />
         <span
           aria-hidden
