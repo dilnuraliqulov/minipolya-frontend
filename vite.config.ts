@@ -45,9 +45,11 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   // data:/blob: are canvas and marker images; the rest are map tiles — Yandex's, and
   // OpenStreetMap's for the Leaflet fallback and the admin panel. https://t.me is the
-  // user's own Telegram profile photo on Profil (images only).
+  // user's own Telegram profile photo on Profil (images only); it redirects to Telegram's
+  // CDN (cdn4.telesco.pe), so those hosts are needed too.
   "img-src 'self' data: blob: https://*.maps.yandex.net https://api-maps.yandex.ru " +
-    'https://*.openstreetmap.org https://*.tile.openstreetmap.org https://t.me',
+    'https://*.openstreetmap.org https://*.tile.openstreetmap.org https://t.me ' +
+    'https://*.telesco.pe https://*.cdn-telegram.org',
   "font-src 'self' data:",
   // 'self' is our own API through the proxy below; the Yandex hosts are the map's own calls.
   "connect-src 'self' https://api-maps.yandex.ru https://*.maps.yandex.net",
