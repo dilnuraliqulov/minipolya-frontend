@@ -14,7 +14,7 @@ import {
   Trophy,
   UserPlus,
   Users,
-  Wallet,
+  UsersRound,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -130,36 +130,39 @@ function NoTeam() {
   const steps = [
     { icon: Users, text: t('team.noTeam.step1') },
     { icon: Trophy, text: t('team.noTeam.step2') },
-    { icon: Wallet, text: t('team.noTeam.step3') },
+    { icon: UsersRound, text: t('team.noTeam.step3') },
   ]
   return (
     <div className="flex flex-col gap-6">
+      {/* A photo card in both themes: the words sit on the darkened lower part of the photo. */}
       <section
         aria-labelledby="no-team-title"
-        className="overflow-hidden rounded-3xl border border-border bg-background"
+        className="relative flex aspect-[9/10] flex-col justify-end overflow-hidden rounded-3xl border border-border"
       >
-        <div className="relative">
-          <img
-            src={teamHero}
-            alt=""
-            width={814}
-            height={544}
-            className="aspect-[3/2] w-full object-cover"
-          />
-          <span
-            aria-hidden
-            className="absolute inset-0 bg-linear-to-b from-transparent from-65% to-background"
-          />
-        </div>
-        <div className="relative -mt-8 flex flex-col gap-2 px-5 pb-5">
+        <img
+          src={teamHero}
+          alt=""
+          width={814}
+          height={544}
+          className="absolute inset-0 size-full object-cover object-top"
+        />
+        <span
+          aria-hidden
+          className="absolute inset-0 bg-linear-to-t from-image-overlay from-35% to-transparent to-75%"
+        />
+        <span
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-image-overlay to-transparent"
+        />
+        <div className="relative flex flex-col gap-2 p-5">
           <h2
             id="no-team-title"
-            className="text-5xl leading-tight font-bold tracking-display text-primary"
+            className="text-5xl leading-tight font-bold tracking-display text-on-accent"
           >
             {t('team.noTeam.title')}
           </h2>
-          <p className="text-md text-secondary">{t('team.noTeam.text')}</p>
-          <Button haptic className="mt-3" onClick={() => navigate('/team/new')}>
+          <p className="text-md text-on-accent/85">{t('team.noTeam.text')}</p>
+          <Button haptic className="mt-4" onClick={() => navigate('/team/new')}>
             {t('team.noTeam.create')}
           </Button>
         </div>
@@ -168,17 +171,17 @@ function NoTeam() {
       <section aria-labelledby="no-team-how" className="flex flex-col gap-4">
         <h3
           id="no-team-how"
-          className="text-xs font-semibold tracking-caps text-secondary uppercase"
+          className="text-sm font-semibold tracking-caps text-secondary uppercase"
         >
           {t('team.noTeam.how')}
         </h3>
         <ol className="grid grid-cols-3">
           {steps.map(({ icon: Icon, text }, index) => (
             <li key={text} className="relative flex flex-col items-center gap-2 text-center">
-              <span className="flex size-14 items-center justify-center rounded-2xl bg-surface text-link">
-                <Icon size={24} aria-hidden />
+              <span className="flex size-16 items-center justify-center rounded-2xl bg-surface text-link">
+                <Icon size={28} aria-hidden />
               </span>
-              <span className="px-1 text-sm leading-tight font-semibold text-primary">
+              <span className="px-2 text-md leading-tight font-semibold text-primary">
                 <span className="sr-only">{`${index + 1}. `}</span>
                 {text}
               </span>
@@ -186,7 +189,7 @@ function NoTeam() {
                 <ArrowRight
                   size={16}
                   aria-hidden
-                  className="absolute top-5 -right-2 text-secondary"
+                  className="absolute top-6 -right-2 text-secondary"
                 />
               )}
             </li>
@@ -194,7 +197,7 @@ function NoTeam() {
         </ol>
       </section>
 
-      <p className="text-center text-sm text-secondary">{t('team.noTeam.join')}</p>
+      <p className="text-center text-base text-link">{t('team.noTeam.join')}</p>
     </div>
   )
 }
@@ -285,7 +288,7 @@ function TeamContent({ team }: { team: TeamDetail }) {
         <div className="flex min-h-11 items-center justify-between gap-3">
           <h3
             id="roster-title"
-            className="text-xs font-semibold tracking-caps text-secondary uppercase"
+            className="text-sm font-semibold tracking-caps text-secondary uppercase"
           >
             {t('team.roster')}
           </h3>
@@ -416,9 +419,18 @@ function TeamHero({ team, isLeader }: { team: TeamDetail; isLeader: boolean }) {
     { label: t('team.stats.games'), value: team.gamesPlayed },
   ]
   return (
-    <section className="flex flex-col gap-4 rounded-3xl border border-border bg-background p-4">
-      <div className="flex items-center gap-4">
-        <TeamAvatar name={team.name} id={team.id} size="lg" />
+    <section className="relative flex flex-col gap-4 overflow-hidden rounded-3xl border border-border bg-linear-to-br from-background from-45% to-accent-soft p-4">
+      <svg
+        aria-hidden
+        viewBox="0 0 200 120"
+        fill="none"
+        className="pointer-events-none absolute -right-6 -bottom-4 h-32 w-56 stroke-link opacity-25"
+      >
+        <path d="M10 118 C 70 100, 140 60, 196 4" strokeWidth="1.5" />
+        <path d="M60 118 C 110 100, 160 70, 196 40" strokeWidth="1" />
+      </svg>
+      <div className="relative flex items-center gap-4">
+        <TeamAvatar name={team.name} size={played ? 'lg' : 'xl'} />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
           <h2 className="max-w-full text-3xl leading-tight font-bold break-words text-primary">
             {team.name}
@@ -434,7 +446,7 @@ function TeamHero({ team, isLeader }: { team: TeamDetail; isLeader: boolean }) {
       {played && (
         <dl
           aria-label={t('team.stats.label')}
-          className="grid grid-cols-2 divide-x divide-border border-t border-border pt-3"
+          className="relative grid grid-cols-2 divide-x divide-border border-t border-border pt-3"
         >
           {stats.map((stat) => (
             <div key={stat.label} className="flex flex-col-reverse items-center gap-0.5">
@@ -494,7 +506,7 @@ function Preparation({
             <span
               id={`prep-${step.key}`}
               className={cx(
-                'min-w-0 flex-1 text-base',
+                'min-w-0 flex-1 text-md',
                 step.done ? 'text-secondary' : 'font-medium text-primary',
               )}
             >
@@ -506,9 +518,11 @@ function Preparation({
                 type="button"
                 aria-describedby={`prep-${step.key}`}
                 onClick={step.onClick}
-                className="min-h-11 shrink-0 rounded-xl border border-link px-4 text-base font-semibold text-link active:bg-hover"
+                className="flex min-h-11 shrink-0 items-center"
               >
-                {step.action}
+                <span className="rounded-lg border border-link bg-accent-soft px-3.5 py-1.5 text-base font-semibold text-link-text active:opacity-80">
+                  {step.action}
+                </span>
               </button>
             )}
           </li>
@@ -527,7 +541,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
     <span
       role="img"
       aria-label={t('team.prep.progress', { done, total })}
-      className="relative flex size-14 shrink-0 items-center justify-center"
+      className="relative flex size-16 shrink-0 items-center justify-center"
     >
       <svg viewBox="0 0 52 52" className="absolute inset-0 size-full -rotate-90" aria-hidden>
         <circle cx="26" cy="26" r={radius} fill="none" strokeWidth="4" className="stroke-surface" />
@@ -543,7 +557,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
           className="stroke-accent"
         />
       </svg>
-      <span aria-hidden className="text-base font-bold text-primary tabular-nums">
+      <span aria-hidden className="text-lg font-bold text-primary tabular-nums">
         {done}/{total}
       </span>
     </span>
@@ -629,7 +643,7 @@ function RosterList({
       <ul aria-label={t('team.members')} className="divide-y divide-border">
         {team.members.map((member) => (
           <li key={member.userId} className="flex min-h-16 items-center gap-3 px-4 py-2">
-            <TeamAvatar name={nameOf(member)} id={member.userId} size="md" />
+            <TeamAvatar name={nameOf(member)} size="md" />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-base font-semibold text-primary">
                 {nameOf(member)}

@@ -1,10 +1,9 @@
-import { CalendarDays, ChevronRight, MapPin } from 'lucide-react'
+import { CalendarDays, ChevronRight, CircleCheck, MapPin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { formatTime, tashkentToday } from '../../shared/format'
 import { initials } from '../profile/profile'
 import type { TeamUpcomingGame } from '../api/teams'
-import { Badge } from '../components'
 import { dayTitle } from '../stadiums/dates'
 import { TeamAvatar } from './TeamAvatar'
 
@@ -26,7 +25,7 @@ export function TeamNextGameCard({
     <Link
       to={`/games/${game.gameId}`}
       aria-label={t('team.nextGame.open')}
-      className="flex flex-col gap-3 rounded-3xl border border-accent bg-accent-soft p-4 active:opacity-90"
+      className="flex flex-col gap-3 rounded-3xl border border-accent bg-linear-to-br from-accent-soft to-background p-4 active:opacity-90"
     >
       <span className="flex items-center justify-between gap-3">
         <span className="text-xs font-semibold tracking-caps text-link-text uppercase">
@@ -37,7 +36,7 @@ export function TeamNextGameCard({
 
       <span className="flex items-center gap-2">
         <span className="flex min-w-0 flex-1 items-center gap-2">
-          <TeamAvatar name={team.name} id={team.id} size="sm" />
+          <TeamAvatar name={team.name} size="sm" />
           <span className="line-clamp-2 text-base leading-tight font-semibold break-words text-primary">
             {team.name}
           </span>
@@ -91,8 +90,9 @@ export function TeamNextGameCard({
       </span>
 
       {game.status === 'confirmed' && (
-        <span className="self-start">
-          <Badge tone="success">{t('team.nextGame.confirmed')}</Badge>
+        <span className="flex items-center gap-1.5 self-start rounded-lg bg-success-soft px-2.5 py-1 text-sm font-semibold text-success-text">
+          <CircleCheck size={16} aria-hidden />
+          {t('team.nextGame.confirmed')}
         </span>
       )}
     </Link>
