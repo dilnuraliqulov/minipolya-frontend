@@ -457,7 +457,7 @@ the defaults in `AppProperties.AdminLogin`.
 | `isAdmin` | boolean | |
 | `username` | string? | admins who sign in with a password only |
 | `photoUrl` | string? | the Telegram profile photo, an absolute `https://t.me/...` link (`.jpg` or `.svg`) kept from `photo_url` in the signed `initData` at each Mini App sign-in (only `https://t.me/` links; a launch without one keeps the saved link; changeset 063). Absent until Telegram sends one. Backend `feature/profile-photo` `5083072`, `docs/frontend-field-changes-2026-12-09-profile-photo.md` |
-| `avatar` | string? | the picture the user picked from the Mini App's set (`ball`, `boot`, … — `ProfileAvatars.IDS`, the images ship with the Mini App: `src/miniapp/profile/avatars.ts`); absent when none was picked. Shown before `photoUrl`. Changeset 064, backend `feature/profile-photo` `6ea9519` |
+| `avatar` | string? | the picture the user picked from the Mini App's set (`ball`, `boot`, … — `ProfileAvatars.IDS`, the images ship with the Mini App: `src/miniapp/profile/avatars.ts`); absent when none was picked. Shown before `photoUrl`. Changesets 064–065, backend `feature/profile-photo` `6ea9519`, `777e206` (`corner-flag`) |
 | `createdAt` | timestamp (UTC) | |
 
 ### `GET /api/users/me` — user
@@ -479,7 +479,7 @@ layer).
 | `firstName` | string? | trimmed, 1–60 — 400 `"firstName must be between 1 and 60 characters"` |
 | `lastName` | string? | **optional**: trimmed, up to 60 — 400 `"lastName must be between 1 and 60 characters"` over that; `""` clears it |
 | `phone` | string? | **not editable**: the phone already saved is accepted (no change), any other is 400 `code: "PHONE_NOT_EDITABLE"` — a typed number cannot be verified. Send no `phone` |
-| `avatar` | string? | one of `ball`, `boot`, `gloves`, `trophy`, `jersey`, `whistle`, `goal`, `floodlight`, `medal`, `armband`, `armband-amber`, `ball-fire`; `""` clears it (back to the Telegram photo); anything else is 400 `"avatar must be one of the Mini App's profile pictures"` |
+| `avatar` | string? | one of `ball`, `boot`, `gloves`, `trophy`, `jersey`, `whistle`, `goal`, `floodlight`, `medal`, `armband`, `corner-flag`, `ball-fire`; `""` clears it (back to the Telegram photo); anything else is 400 `"avatar must be one of the Mini App's profile pictures"` |
 
 Setting `firstName` or `lastName` rewrites `name` as `"<firstName> <lastName>"`, or just
 `"<firstName>"` without a last name.

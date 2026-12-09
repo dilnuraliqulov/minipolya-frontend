@@ -1,8 +1,8 @@
-import armbandAmber from './avatars/armband-amber.webp'
 import armband from './avatars/armband.webp'
 import ballFire from './avatars/ball-fire.webp'
 import ball from './avatars/ball.webp'
 import boot from './avatars/boot.webp'
+import cornerFlag from './avatars/corner-flag.webp'
 import floodlight from './avatars/floodlight.webp'
 import gloves from './avatars/gloves.webp'
 import goal from './avatars/goal.webp'
@@ -27,7 +27,7 @@ export const AVATARS = [
   { id: 'floodlight', src: floodlight },
   { id: 'medal', src: medal },
   { id: 'armband', src: armband },
-  { id: 'armband-amber', src: armbandAmber },
+  { id: 'corner-flag', src: cornerFlag },
   { id: 'ball-fire', src: ballFire },
 ] as const
 
