@@ -55,6 +55,91 @@ describe('Profil', () => {
     expect(await screen.findByText('AK')).toBeInTheDocument()
   })
 
+  it('shows the picked picture before the Telegram photo, and ignores an id it does not know', async () => {
+    const photoUrl = 'https://t.me/i/userpic/320/abc.jpg'
+    stubApi({
+      'GET /api/users/me': { ...player, photoUrl, avatar: 'trophy' },
+      'GET /api/owner/stadiums': [],
+    })
+    const { container, unmount } = renderApp('/profile')
+    await screen.findByText('Aziz Karimov')
+    expect(container.querySelector('img[src*="trophy"]')).not.toBeNull()
+    expect(container.querySelector(`img[src="${photoUrl}"]`)).toBeNull()
+    unmount()
+
+    stubApi({
+      'GET /api/users/me': { ...player, photoUrl, avatar: 'dragon' },
+      'GET /api/owner/stadiums': [],
+    })
+    const again = renderApp('/profile')
+    await screen.findByText('Aziz Karimov')
+    expect(again.container.querySelector(`img[src="${photoUrl}"]`)).not.toBeNull()
+  })
+
+  it('picks a picture from the sheet and saves it with PATCH /users/me', async () => {
+    const photoUrl = 'https://t.me/i/userpic/320/abc.jpg'
+    const api = stubApi({
+      'GET /api/users/me': { ...player, photoUrl },
+      'GET /api/owner/stadiums': [],
+      'PATCH /api/users/me': (body) => ({ ...player, photoUrl, ...(body as object) }),
+    })
+    const { container } = renderApp('/profile')
+    fireEvent.click(await screen.findByRole('button', { name: 'Profil rasmini oʻzgartirish' }))
+    const sheet = screen.getByRole('dialog', { name: 'Profil rasmi' })
+    expect(within(sheet).getAllByRole('button', { pressed: false })).toHaveLength(12)
+    // Nothing picked yet: no way "back" to offer.
+    expect(within(sheet).queryByRole('button', { name: 'Telegram rasmini qaytarish' })).toBeNull()
+    fireEvent.click(within(sheet).getByRole('button', { name: '3-rasm' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await vi.waitFor(() => expect(api.calls('PATCH /api/users/me')).toEqual([{ avatar: 'gloves' }]))
+    await vi.waitFor(() => expect(container.querySelector('img[src*="gloves"]')).not.toBeNull())
+    expect(container.querySelector(`img[src="${photoUrl}"]`)).toBeNull()
+  })
+
+  it('goes back to the Telegram photo, or to the initials when Telegram sent none', async () => {
+    const photoUrl = 'https://t.me/i/userpic/320/abc.jpg'
+    const api = stubApi({
+      'GET /api/users/me': { ...player, photoUrl, avatar: 'medal' },
+      'GET /api/owner/stadiums': [],
+      'PATCH /api/users/me': { ...player, photoUrl },
+    })
+    const { container, unmount } = renderApp('/profile')
+    fireEvent.click(await screen.findByRole('button', { name: 'Profil rasmini oʻzgartirish' }))
+    const sheet = screen.getByRole('dialog', { name: 'Profil rasmi' })
+    expect(within(sheet).getByRole('button', { name: '9-rasm', pressed: true })).toBeInTheDocument()
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Telegram rasmini qaytarish' }))
+    await vi.waitFor(() => expect(api.calls('PATCH /api/users/me')).toEqual([{ avatar: '' }]))
+    await vi.waitFor(() => expect(container.querySelector(`img[src="${photoUrl}"]`)).not.toBeNull())
+    unmount()
+
+    stubApi({
+      'GET /api/users/me': { ...player, avatar: 'medal' },
+      'GET /api/owner/stadiums': [],
+      'PATCH /api/users/me': player,
+    })
+    renderApp('/profile')
+    fireEvent.click(await screen.findByRole('button', { name: 'Profil rasmini oʻzgartirish' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Rasmni olib tashlash' }))
+    expect(await screen.findByText('AK')).toBeInTheDocument()
+  })
+
+  it('puts the picture back and says so when the save fails', async () => {
+    stubApi({
+      'GET /api/users/me': player,
+      'GET /api/owner/stadiums': [],
+      'PATCH /api/users/me': jsonResponse(500, null, 'Internal server error'),
+    })
+    const { container } = renderApp('/profile')
+    fireEvent.click(await screen.findByRole('button', { name: 'Profil rasmini oʻzgartirish' }))
+    fireEvent.click(screen.getByRole('button', { name: '1-rasm' }))
+    expect(
+      await screen.findByText('Serverda xatolik. Birozdan soʻng qayta urinib koʻring.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('AK')).toBeInTheDocument()
+    expect(container.querySelector('img[src*="ball"]')).toBeNull()
+  })
+
   it('never shows a photo link that is not on t.me', async () => {
     const photoUrl = 'https://evil.example/a.jpg'
     stubApi({ 'GET /api/users/me': { ...player, photoUrl }, 'GET /api/owner/stadiums': [] })

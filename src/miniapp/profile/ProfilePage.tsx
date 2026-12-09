@@ -1,4 +1,4 @@
-import { ArrowRight, Pencil } from 'lucide-react'
+import { ArrowRight, Camera, Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -6,6 +6,8 @@ import type { User } from '../api/users'
 import { useSession } from '../auth/sessionContext'
 import { Button, Card, cx, ErrorState, SkeletonBlock, SkeletonList } from '../components'
 import { TabScreen } from '../layout/TabScreen'
+import { profilePicture } from './avatars'
+import { AvatarSheet } from './AvatarSheet'
 import ownerTile from './owner-tile.webp'
 import pitchPhoto from './pitch-photo.webp'
 import { initials, ownerState } from './profile'
@@ -56,17 +58,30 @@ export function ProfilePage() {
 }
 
 /**
- * Who you are, as one centred card: the Telegram profile photo (or the initials circle), the
+ * Who you are, as one centred card: the picture (tap it to pick one from the app's set), the
  * name, the Telegram username when the profile has one, and the phone.
  */
 function ProfileHeader({ user }: { user: User }) {
   const { t } = useTranslation()
+  const [picking, setPicking] = useState(false)
+  const picture = profilePicture(user)
   return (
     <section
       aria-label={t('tabs.profile')}
       className="flex flex-col items-center gap-3 rounded-3xl border border-border bg-background px-4 pt-6 pb-5 text-center"
     >
-      <ProfileAvatar key={user.photoUrl} name={user.name} photoUrl={user.photoUrl} />
+      <button
+        type="button"
+        aria-label={t('profile.avatar.change')}
+        onClick={() => setPicking(true)}
+        className="relative shrink-0 rounded-full transition-transform active:scale-95"
+      >
+        <ProfileAvatar key={picture} name={user.name} src={picture} />
+        <span className="absolute -right-0.5 -bottom-0.5 flex size-7 items-center justify-center rounded-full border-2 border-background bg-accent text-on-accent">
+          <Camera size={14} aria-hidden />
+        </span>
+      </button>
+      <AvatarSheet open={picking} user={user} onClose={() => setPicking(false)} />
       <div className="flex max-w-full flex-col items-center gap-1">
         <p className="text-3xl leading-tight font-bold break-words text-primary">{user.name}</p>
         {user.username && <p className="text-base text-link">@{user.username}</p>}
@@ -79,13 +94,12 @@ function ProfileHeader({ user }: { user: User }) {
 }
 
 /**
- * The Telegram profile photo from `photoUrl` — only a `https://t.me/` link, like the backend
- * keeps — or the initials when there is none or it fails to load. Decoration: the name is
- * right below it.
+ * The picture from `profilePicture` (the picked one, else the Telegram photo), or the initials
+ * when there is none or it fails to load. Decoration: the name is right below it.
  */
-function ProfileAvatar({ name, photoUrl }: { name: string; photoUrl?: string }) {
+function ProfileAvatar({ name, src }: { name: string; src?: string }) {
   const [broken, setBroken] = useState(false)
-  const photo = photoUrl?.startsWith('https://t.me/') && !broken ? photoUrl : null
+  const photo = src && !broken ? src : null
   if (photo) {
     return (
       <img

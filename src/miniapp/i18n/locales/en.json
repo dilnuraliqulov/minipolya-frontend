@@ -199,7 +199,15 @@
     },
     "firstNameSheet": "Your first name",
     "lastNameOptional": "Last name (optional)",
-    "nameNote": "Your first name comes from Telegram — change it if you like. The last name is optional: without one, only your first name is shown."
+    "nameNote": "Your first name comes from Telegram — change it if you like. The last name is optional: without one, only your first name is shown.",
+    "avatar": {
+      "change": "Change profile picture",
+      "title": "Profile picture",
+      "subtitle": "Pick the one you like",
+      "option": "Picture {{number}}",
+      "useTelegram": "Use my Telegram photo",
+      "remove": "Remove picture"
+    }
   },
   "stadiums": {
     "search": "Pitch or address",
@@ -711,7 +719,11 @@
     },
     "createNext": "Then you’ll invite your friends with a link.",
     "captainYou": "You’re the team captain",
-    "stats": { "label": "Team stats", "games": "Games", "members": "Players" },
+    "stats": {
+      "label": "Team stats",
+      "games": "Games",
+      "members": "Players"
+    },
     "heroNoGames": "The first game is still ahead",
     "challengesEmptyLevel": "No announcements at {{level}} level yet.",
     "challengesShowAll": "Show all levels",

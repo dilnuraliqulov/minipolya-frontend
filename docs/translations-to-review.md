@@ -1307,3 +1307,9 @@ Removed: `team.join.later` (`team.inviteCard.*` stays: the redesigned Jamoam use
 | `profile.ownerCard.enter` | Boshqaruvga oʻtish | Перейти к управлению | Open management |
 | `profile.ownerCard.count` | {{count}} ta maydon | Полей: {{count}} | {{count}} pitches |
 | `profile.ownerCard.someBlocked` | {{count}} tasi bloklangan | Заблокировано: {{count}} | {{count}} blocked |
+| `profile.avatar.change` | Profil rasmini oʻzgartirish | Изменить фото профиля | Change profile picture |
+| `profile.avatar.title` | Profil rasmi | Фото профиля | Profile picture |
+| `profile.avatar.subtitle` | Oʻzingizga yoqqanini tanlang | Выберите то, что вам нравится | Pick the one you like |
+| `profile.avatar.option` | {{number}}-rasm | Картинка {{number}} | Picture {{number}} |
+| `profile.avatar.useTelegram` | Telegram rasmini qaytarish | Вернуть фото из Telegram | Use my Telegram photo |
+| `profile.avatar.remove` | Rasmni olib tashlash | Убрать картинку | Remove picture |

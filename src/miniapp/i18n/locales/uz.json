@@ -199,7 +199,15 @@
     },
     "firstNameSheet": "Ismingiz",
     "lastNameOptional": "Familiya (ixtiyoriy)",
-    "nameNote": "Ism Telegramʼdan olinadi — xohlasangiz, oʻzgartiring. Familiya ixtiyoriy: boʻsh qolsa, faqat ismingiz koʻrinadi."
+    "nameNote": "Ism Telegramʼdan olinadi — xohlasangiz, oʻzgartiring. Familiya ixtiyoriy: boʻsh qolsa, faqat ismingiz koʻrinadi.",
+    "avatar": {
+      "change": "Profil rasmini oʻzgartirish",
+      "title": "Profil rasmi",
+      "subtitle": "Oʻzingizga yoqqanini tanlang",
+      "option": "{{number}}-rasm",
+      "useTelegram": "Telegram rasmini qaytarish",
+      "remove": "Rasmni olib tashlash"
+    }
   },
   "stadiums": {
     "search": "Maydon yoki manzil",
@@ -711,7 +719,11 @@
     },
     "createNext": "Keyin doʻstlaringizni havola orqali chaqirasiz.",
     "captainYou": "Siz — jamoa sardori",
-    "stats": { "label": "Jamoa koʻrsatkichlari", "games": "Oʻyin", "members": "Aʼzo" },
+    "stats": {
+      "label": "Jamoa koʻrsatkichlari",
+      "games": "Oʻyin",
+      "members": "Aʼzo"
+    },
     "heroNoGames": "Birinchi oʻyin hali oldinda",
     "challengesEmptyLevel": "«{{level}}» darajasida hozircha eʼlon yoʻq.",
     "challengesShowAll": "Barcha darajalarni koʻrish",

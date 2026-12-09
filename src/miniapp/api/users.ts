@@ -25,6 +25,11 @@ export interface User {
    * absent until Telegram sends one. Show the initials then, and when it fails to load.
    */
   photoUrl?: string
+  /**
+   * The picture the user picked from the app's set (`profile/avatars.ts`), e.g. `"ball"`;
+   * absent when none was picked. Shown before the Telegram photo.
+   */
+  avatar?: string
   /** UTC */
   createdAt: string
   /** From Telegram's first_name at sign-in when the user had none; the user may change it. */
@@ -54,6 +59,8 @@ export function getMe(): Promise<User> {
 export interface UpdateUserRequest {
   name?: string
   language?: string
+  /** One of the app's pictures (`AVATARS`); `''` clears it. Any other value is 400. */
+  avatar?: string
 }
 
 export function updateMe(body: UpdateUserRequest): Promise<User> {

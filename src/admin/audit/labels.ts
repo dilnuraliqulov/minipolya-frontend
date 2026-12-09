@@ -231,6 +231,7 @@ export const FIELD_LABELS: Record<string, FieldLabel> = {
     kind: 'enum',
     values: { uz: 'Oʻzbekcha', ru: 'Ruscha', en: 'Inglizcha' },
   },
+  avatar: { label: 'Profil rasmi', kind: 'text' },
   phoneChanged: { label: 'Telefon oʻzgardi', kind: 'bool' },
   phoneReplaced: { label: 'Eski raqam almashtirildi', kind: 'bool' },
   // Team invite links (the code itself is never logged).
