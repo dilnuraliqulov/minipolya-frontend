@@ -1313,3 +1313,6 @@ Removed: `team.join.later` (`team.inviteCard.*` stays: the redesigned Jamoam use
 | `profile.avatar.option` | {{number}}-rasm | Картинка {{number}} | Picture {{number}} |
 | `profile.avatar.useTelegram` | Telegram rasmini qaytarish | Вернуть фото из Telegram | Use my Telegram photo |
 | `profile.avatar.remove` | Rasmni olib tashlash | Убрать картинку | Remove picture |
+| `profile.avatar.saved` | Profil rasmi saqlandi | Фото профиля сохранено | Profile picture saved |
+| `profile.avatar.telegramBack` | Telegram rasmi qaytarildi | Фото из Telegram возвращено | Telegram photo is back |
+| `profile.avatar.removed` | Rasm olib tashlandi | Картинка убрана | Picture removed |

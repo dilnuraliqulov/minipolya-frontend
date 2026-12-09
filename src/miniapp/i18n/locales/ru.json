@@ -206,7 +206,10 @@
       "subtitle": "Выберите то, что вам нравится",
       "option": "Картинка {{number}}",
       "useTelegram": "Вернуть фото из Telegram",
-      "remove": "Убрать картинку"
+      "remove": "Убрать картинку",
+      "saved": "Фото профиля сохранено",
+      "telegramBack": "Фото из Telegram возвращено",
+      "removed": "Картинка убрана"
     }
   },
   "stadiums": {

@@ -27,7 +27,14 @@ export function AvatarSheet({
     onClose()
     if (avatar === (user.avatar ?? '')) return
     haptic.light()
+    // The picture changes at once; the toast says when the backend has it.
+    const savedText = avatar
+      ? t('profile.avatar.saved')
+      : user.photoUrl
+        ? t('profile.avatar.telegramBack')
+        : t('profile.avatar.removed')
     update.mutate(avatar, {
+      onSuccess: () => toast.show(savedText),
       onError: (error) => toast.show(errorMessage(error), 'danger'),
     })
   }

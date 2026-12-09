@@ -103,6 +103,7 @@ describe('Profil', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await vi.waitFor(() => expect(api.calls('PATCH /api/users/me')).toEqual([{ avatar: 'gloves' }]))
     await vi.waitFor(() => expect(container.querySelector('img[src*="gloves"]')).not.toBeNull())
+    expect(await screen.findByText('Profil rasmi saqlandi')).toBeInTheDocument()
     expect(container.querySelector(`img[src="${photoUrl}"]`)).toBeNull()
   })
 
@@ -120,6 +121,7 @@ describe('Profil', () => {
     fireEvent.click(within(sheet).getByRole('button', { name: 'Telegram rasmini qaytarish' }))
     await vi.waitFor(() => expect(api.calls('PATCH /api/users/me')).toEqual([{ avatar: '' }]))
     await vi.waitFor(() => expect(container.querySelector(`img[src="${photoUrl}"]`)).not.toBeNull())
+    expect(await screen.findByText('Telegram rasmi qaytarildi')).toBeInTheDocument()
     unmount()
 
     stubApi({
@@ -131,6 +133,7 @@ describe('Profil', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Profil rasmini oʻzgartirish' }))
     fireEvent.click(screen.getByRole('button', { name: 'Rasmni olib tashlash' }))
     expect(await screen.findByText('AK')).toBeInTheDocument()
+    expect(await screen.findByText('Rasm olib tashlandi')).toBeInTheDocument()
   })
 
   it('puts the picture back and says so when the save fails', async () => {

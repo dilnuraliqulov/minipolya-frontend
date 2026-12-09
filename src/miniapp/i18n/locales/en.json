@@ -206,7 +206,10 @@
       "subtitle": "Pick the one you like",
       "option": "Picture {{number}}",
       "useTelegram": "Use my Telegram photo",
-      "remove": "Remove picture"
+      "remove": "Remove picture",
+      "saved": "Profile picture saved",
+      "telegramBack": "Telegram photo is back",
+      "removed": "Picture removed"
     }
   },
   "stadiums": {

@@ -206,7 +206,10 @@
       "subtitle": "Oʻzingizga yoqqanini tanlang",
       "option": "{{number}}-rasm",
       "useTelegram": "Telegram rasmini qaytarish",
-      "remove": "Rasmni olib tashlash"
+      "remove": "Rasmni olib tashlash",
+      "saved": "Profil rasmi saqlandi",
+      "telegramBack": "Telegram rasmi qaytarildi",
+      "removed": "Rasm olib tashlandi"
     }
   },
   "stadiums": {
