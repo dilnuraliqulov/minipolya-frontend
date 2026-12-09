@@ -19,7 +19,6 @@ export function ProfilePage() {
   const { t } = useTranslation()
   const session = useSession()
   const me = useMe()
-  const navigate = useNavigate()
 
   useEffect(() => {
     // The backend authorises by the token's role flags; re-login if they moved.
@@ -27,19 +26,7 @@ export function ProfilePage() {
   }, [me.data, session])
 
   return (
-    <TabScreen
-      title={t('tabs.profile')}
-      action={
-        <button
-          type="button"
-          aria-label={t('profile.personal')}
-          onClick={() => navigate('/profile/personal')}
-          className="flex size-11 items-center justify-center rounded-full text-link active:bg-hover"
-        >
-          <Pencil size={22} aria-hidden />
-        </button>
-      }
-    >
+    <TabScreen title={t('tabs.profile')}>
       {me.isPending ? (
         <SkeletonList />
       ) : me.isError ? (
@@ -59,17 +46,28 @@ export function ProfilePage() {
 
 /**
  * Who you are, as one centred card: the picture (tap it to pick one from the app's set), the
- * name, the Telegram username when the profile has one, and the phone.
+ * name, the Telegram username when the profile has one, and the phone. The pencil in its
+ * corner opens Shaxsiy maʼlumotlar — inside the card rather than in the header, which in
+ * Telegram fullscreen would give it a row of its own.
  */
 function ProfileHeader({ user }: { user: User }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const [picking, setPicking] = useState(false)
   const picture = profilePicture(user)
   return (
     <section
       aria-label={t('tabs.profile')}
-      className="flex flex-col items-center gap-3 rounded-3xl border border-border bg-background px-4 pt-6 pb-5 text-center"
+      className="relative flex flex-col items-center gap-3 rounded-3xl border border-border bg-background px-4 pt-6 pb-5 text-center"
     >
+      <button
+        type="button"
+        aria-label={t('profile.personal')}
+        onClick={() => navigate('/profile/personal')}
+        className="absolute top-2 right-2 flex size-11 items-center justify-center rounded-full text-link active:bg-hover"
+      >
+        <Pencil size={20} aria-hidden />
+      </button>
       <button
         type="button"
         aria-label={t('profile.avatar.change')}

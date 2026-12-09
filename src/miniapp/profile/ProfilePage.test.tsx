@@ -43,6 +43,15 @@ describe('Profil', () => {
     expect(session.checkRoles).toHaveBeenCalledWith(player)
   })
 
+  it('opens Shaxsiy maʼlumotlar from the pencil in the profile card, not from the header', async () => {
+    stubApi({ 'GET /api/users/me': player, 'GET /api/owner/stadiums': [] })
+    const { router } = renderApp('/profile')
+    const card = await screen.findByRole('region', { name: 'Profil' })
+    expect(within(screen.getByRole('banner')).queryByRole('button')).toBeNull()
+    fireEvent.click(within(card).getByRole('button', { name: 'Shaxsiy maʼlumotlar' }))
+    expect(router.state.location.pathname).toBe('/profile/personal')
+  })
+
   it('shows the Telegram profile photo, and the initials when it fails to load', async () => {
     const photoUrl = 'https://t.me/i/userpic/320/abc.jpg'
     stubApi({ 'GET /api/users/me': { ...player, photoUrl }, 'GET /api/owner/stadiums': [] })
