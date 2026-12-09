@@ -23,7 +23,7 @@ interface HeaderProps {
  * none), title 18 bold, action on the right. In Telegram fullscreen
  * (`tg-fullscreen:`) the title sits centred in Telegram's Close / ⋯ row
  * (`--tg-content-top` high, 102px clear of each pill) and the action moves
- * to a 44px row below it. The bottom line shows once the page has scrolled.
+ * to a 44px row below it, still on the right. The bottom line shows once the page has scrolled.
  */
 export function Header({ title, brand = false, large = false, onBack, action }: HeaderProps) {
   const { t } = useTranslation()
@@ -70,7 +70,7 @@ export function Header({ title, brand = false, large = false, onBack, action }: 
         </h1>
       </div>
       {action && (
-        <div className="col-start-3 row-start-1 flex items-center pr-4 tg-fullscreen:col-start-1 tg-fullscreen:row-start-2 tg-fullscreen:h-11 tg-fullscreen:px-4">
+        <div className="col-start-3 row-start-1 flex items-center pr-4 tg-fullscreen:col-start-1 tg-fullscreen:row-start-2 tg-fullscreen:h-11 tg-fullscreen:justify-end tg-fullscreen:px-4">
           {action}
         </div>
       )}
