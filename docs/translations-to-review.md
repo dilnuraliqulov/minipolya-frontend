@@ -1316,3 +1316,28 @@ Removed: `team.join.later` (`team.inviteCard.*` stays: the redesigned Jamoam use
 | `profile.avatar.saved` | Profil rasmi saqlandi | Фото профиля сохранено | Profile picture saved |
 | `profile.avatar.telegramBack` | Telegram rasmi qaytarildi | Фото из Telegram возвращено | Telegram photo is back |
 | `profile.avatar.removed` | Rasm olib tashlandi | Картинка убрана | Picture removed |
+| `team.noTeam.title` | Jamoangizni tuzing | Соберите команду | Build your team |
+| `team.noTeam.text` | Doʻstlarni yigʻing, raqib toping, narxni teng boʻling. | Зовите друзей, находите соперников, делите стоимость поровну. | Gather friends, find opponents, split the price evenly. |
+| `team.noTeam.create` | Jamoa tuzish | Создать команду | Create a team |
+| `team.noTeam.how` | Qanday ishlaydi | Как это работает | How it works |
+| `team.noTeam.step1` | Jamoa tuzing | Создайте команду | Create a team |
+| `team.noTeam.step2` | Raqib toping | Найдите соперника | Find an opponent |
+| `team.noTeam.step3` | Narxni boʻlishing | Разделите стоимость | Split the price |
+| `team.noTeam.join` | Taklif havolasi bormi? Uni oching — qoʻshilasiz. | Есть ссылка-приглашение? Откройте её — и вы в команде. | Got an invite link? Open it to join. |
+| `team.prep.title` | Tayyorgarlik | Подготовка | Getting ready |
+| `team.prep.progress` | {{total}} qadamdan {{done}} tasi bajarildi | Выполнено {{done}} из {{total}} | {{done}} of {{total}} done |
+| `team.prep.created` | Jamoa tuzildi | Команда создана | Team created |
+| `team.prep.invite` | Doʻstlarni taklif qiling | Пригласите друзей | Invite your friends |
+| `team.prep.inviteAction` | Taklif | Пригласить | Invite |
+| `team.prep.level` | Darajani belgilang | Укажите уровень | Set the level |
+| `team.prep.levelAction` | Tanlash | Выбрать | Choose |
+| `team.prep.done` | bajarildi | выполнено | done |
+| `team.captainYou` | Siz — sardor | Вы — капитан | You’re the captain |
+| `team.rosterAll` | Hammasi | Все | See all |
+| `team.addPlayer` | Oʻyinchi qoʻshish | Добавить игрока | Add a player |
+| `team.leaderCreatesGames` | Hozircha oʻyin yoʻq. Uni sardor {{name}} eʼlon qiladi. | Игр пока нет. Её объявит капитан {{name}}. | No game yet. Captain {{name}} will announce one. |
+| `team.stats.games` | oʻyin | игры | games |
+| `team.stats.members` | aʼzo | игроки | players |
+| `team.find.board` | Eʼlonlar | Объявления | Announcements |
+| `team.find.boardCount` | {{count}} ta eʼlon | Объявлений: {{count}} | {{count}} announcements |
+| `team.nextGame.confirmed` | Tasdiqlangan | Подтверждена | Confirmed |

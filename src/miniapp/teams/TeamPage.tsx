@@ -1,12 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
+  ArrowRight,
   Check,
+  ChevronRight,
   Crown,
   Ellipsis,
   Gauge,
   Megaphone,
   Plus,
-  Swords,
+  Search,
+  Settings,
+  Share2,
+  Trophy,
   UserPlus,
   Users,
   Wallet,
@@ -27,42 +32,35 @@ import {
 } from '../api/teams'
 import { useLoginUser } from '../auth/sessionContext'
 import {
-  Badge,
   BottomSheet,
   Button,
   Card,
   cx,
-  EmptyState,
   ErrorState,
   ListRow,
   SkeletonList,
   useToast,
 } from '../components'
 import { TabScreen } from '../layout/TabScreen'
-import { ChallengeBoard } from './ChallengeBoard'
 import { InviteSheet } from './InviteSheet'
 import { useChallenges, useMyTeams, useTeam } from './queries'
+import teamHero from './team-hero.webp'
 import { TeamAvatar } from './TeamAvatar'
 import { TeamLevelBadge } from './TeamLevelBadge'
 import { TeamLevelSheet } from './TeamLevelSheet'
 import { TeamNextGameCard } from './TeamNextGameCard'
 
-/** Jamoam: the player's teams — who is in it, its next game, and how to find an opponent. */
+/** From this many members the squad shows as a row of faces, the full list one tap away. */
+const COMPACT_ROSTER = 5
+
+/**
+ * Jamoam: the player's team at a glance — who it is, its next game, the captain's way to an
+ * opponent (or, for a new team, the two steps before one), the squad, and its settings.
+ */
 export function TeamPage() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const [search, setSearch] = useSearchParams()
   const teams = useMyTeams()
-  const newTeam = (
-    <button
-      type="button"
-      aria-label={t('team.newTeam')}
-      onClick={() => navigate('/team/new')}
-      className="flex size-11 items-center justify-center text-link"
-    >
-      <Plus size={22} aria-hidden />
-    </button>
-  )
 
   if (teams.isPending) {
     return (
@@ -89,7 +87,7 @@ export function TeamPage() {
   const selectedId =
     teams.data.find((team) => team.id === search.get('team'))?.id ?? teams.data[0]?.id
   return (
-    <TabScreen title={t('tabs.team')} action={newTeam}>
+    <TabScreen title={t('tabs.team')}>
       {teams.data.length > 1 && (
         <div
           role="tablist"
@@ -123,49 +121,80 @@ export function TeamPage() {
 }
 
 /**
- * No team yet: what a team is for, in three steps, and the one thing to do — create it.
- * Joining a friend's team happens through their invite link, so it is only mentioned.
+ * No team yet: one photo card with the promise and "Jamoa tuzish", the three steps as a row,
+ * and a quiet line for someone holding a friend's invite link.
  */
 function NoTeam() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const steps = [
-    { icon: UserPlus, text: t('team.empty.step1') },
-    { icon: Swords, text: t('team.empty.step2') },
-    { icon: Wallet, text: t('team.empty.step3') },
+    { icon: Users, text: t('team.noTeam.step1') },
+    { icon: Trophy, text: t('team.noTeam.step2') },
+    { icon: Wallet, text: t('team.noTeam.step3') },
   ]
   return (
-    <div className="flex flex-col gap-4">
-      <EmptyState
-        icon={Users}
-        title={t('team.emptyTitle')}
-        description={t('team.emptyText')}
-        actionLabel={t('team.create')}
-        onAction={() => navigate('/team/new')}
-      />
-      <Card className="flex flex-col gap-4 p-4">
-        <h2 className="text-lg font-semibold text-primary">{t('team.empty.how')}</h2>
-        <ol className="flex flex-col">
-          {steps.map(({ icon: Icon, text }, index) => {
-            const last = index === steps.length - 1
-            return (
-              <li key={text} className="flex gap-3">
-                <span className="flex flex-col items-center">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-link">
-                    <Icon size={18} aria-hidden />
-                  </span>
-                  {!last && <span aria-hidden className="w-0.5 flex-1 bg-border" />}
-                </span>
-                <span className={cx('pt-2 text-base text-primary', !last && 'pb-4')}>
-                  <span className="sr-only">{`${index + 1}. `}</span>
-                  {text}
-                </span>
-              </li>
-            )
-          })}
+    <div className="flex flex-col gap-6">
+      <section
+        aria-labelledby="no-team-title"
+        className="overflow-hidden rounded-3xl border border-border bg-background"
+      >
+        <div className="relative">
+          <img
+            src={teamHero}
+            alt=""
+            width={814}
+            height={544}
+            className="aspect-[3/2] w-full object-cover"
+          />
+          <span
+            aria-hidden
+            className="absolute inset-0 bg-linear-to-b from-transparent from-65% to-background"
+          />
+        </div>
+        <div className="relative -mt-8 flex flex-col gap-2 px-5 pb-5">
+          <h2
+            id="no-team-title"
+            className="text-5xl leading-tight font-bold tracking-display text-primary"
+          >
+            {t('team.noTeam.title')}
+          </h2>
+          <p className="text-md text-secondary">{t('team.noTeam.text')}</p>
+          <Button haptic className="mt-3" onClick={() => navigate('/team/new')}>
+            {t('team.noTeam.create')}
+          </Button>
+        </div>
+      </section>
+
+      <section aria-labelledby="no-team-how" className="flex flex-col gap-4">
+        <h3
+          id="no-team-how"
+          className="text-xs font-semibold tracking-caps text-secondary uppercase"
+        >
+          {t('team.noTeam.how')}
+        </h3>
+        <ol className="grid grid-cols-3">
+          {steps.map(({ icon: Icon, text }, index) => (
+            <li key={text} className="relative flex flex-col items-center gap-2 text-center">
+              <span className="flex size-14 items-center justify-center rounded-2xl bg-surface text-link">
+                <Icon size={24} aria-hidden />
+              </span>
+              <span className="px-1 text-sm leading-tight font-semibold text-primary">
+                <span className="sr-only">{`${index + 1}. `}</span>
+                {text}
+              </span>
+              {index < steps.length - 1 && (
+                <ArrowRight
+                  size={16}
+                  aria-hidden
+                  className="absolute top-5 -right-2 text-secondary"
+                />
+              )}
+            </li>
+          ))}
         </ol>
-      </Card>
-      <p className="text-center text-sm text-secondary">{t('team.empty.join')}</p>
+      </section>
+
+      <p className="text-center text-sm text-secondary">{t('team.noTeam.join')}</p>
     </div>
   )
 }
@@ -179,6 +208,7 @@ function TeamView({ id }: { id: string }) {
 
 function TeamContent({ team }: { team: TeamDetail }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const me = useLoginUser()
   const isLeader = team.leaderId === me.id
   // Members share the link too when the leader allows it; only the leader renews it.
@@ -192,33 +222,51 @@ function TeamContent({ team }: { team: TeamDetail }) {
   }
   const [levelling, setLevelling] = useState(false)
   const [menu, setMenu] = useState(false)
+  const [roster, setRoster] = useState(false)
   const [acting, setActing] = useState<TeamMember | null>(null)
   const [removing, setRemoving] = useState<TeamMember | null>(null)
   const [leaving, setLeaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
   // A captain alone in the team, or one whose team has no level, is still getting ready:
-  // the steps to a first game replace "Raqib topish" until both are done.
-  const solo = team.members.length < 2
-  const ready = !solo && team.level !== undefined
+  // "Tayyorgarlik" stands where "Raqib topish" will be once both are done.
+  const invited = team.members.length > 1
+  const ready = invited && team.level !== undefined
+  const compact = team.members.length >= COMPACT_ROSTER
   const nameOf = (member: TeamMember) => member.userName ?? t('team.anonymous')
   const fromMenu = (open: () => void) => () => {
     setMenu(false)
     open()
   }
+  const list = (
+    <RosterList
+      team={team}
+      isLeader={isLeader}
+      canInvite={canInvite}
+      nameOf={nameOf}
+      onAct={(member) => {
+        setRoster(false)
+        setActing(member)
+      }}
+      onInvite={() => {
+        setRoster(false)
+        setInviting(true)
+      }}
+    />
+  )
 
   return (
     <>
-      <TeamHero team={team} isLeader={isLeader} onMenu={() => setMenu(true)} />
+      <TeamHero team={team} isLeader={isLeader} />
 
       {/* The next game is the most pressing thing on the page; it leads. */}
       {team.upcomingGame && <TeamNextGameCard game={team.upcomingGame} team={team} />}
 
       {isLeader ? (
         ready ? (
-          <FindOpponent quiet={team.upcomingGame !== undefined} />
+          <FindOpponent teamId={team.id} />
         ) : (
-          <ReadySteps
-            invited={!solo}
+          <Preparation
+            invited={invited}
             levelled={team.level !== undefined}
             onInvite={() => setInviting(true)}
             onLevel={() => setLevelling(true)}
@@ -226,69 +274,67 @@ function TeamContent({ team }: { team: TeamDetail }) {
         )
       ) : (
         !team.upcomingGame && (
-          <p className="flex items-start gap-3 rounded-2xl bg-surface p-4 text-base text-secondary">
-            <Crown size={18} className="mt-0.5 shrink-0 text-warning-text" aria-hidden />
+          <p className="flex items-center gap-3 rounded-2xl border border-border bg-background p-4 text-base text-secondary">
+            <Crown size={18} className="shrink-0 text-warning-text" aria-hidden />
             {t('team.leaderCreatesGames', { name: team.leaderName ?? t('team.anonymous') })}
           </p>
         )
       )}
 
-      <section className="flex flex-col gap-3" aria-labelledby="members-title">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 id="members-title" className="text-lg font-semibold text-primary">
+      <section className="flex flex-col gap-3" aria-labelledby="roster-title">
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <h3
+            id="roster-title"
+            className="text-xs font-semibold tracking-caps text-secondary uppercase"
+          >
             {t('team.roster')}
           </h3>
-          <span className="text-sm text-secondary">
-            {t('team.memberCount', { count: team.members.length })}
-          </span>
-        </div>
-        <Card className="p-0">
-          <ul aria-label={t('team.members')} className="divide-y divide-border">
-            {team.members.map((member) => (
-              <li key={member.userId} className="flex min-h-14 items-center gap-3 px-4 py-2">
-                <TeamAvatar name={nameOf(member)} size="sm" />
-                <span className="min-w-0 flex-1 truncate text-base text-primary">
-                  {nameOf(member)}
-                  {member.userId === me.id && (
-                    <span className="text-secondary">{` (${t('team.you')})`}</span>
-                  )}
-                </span>
-                {member.role === 'leader' && <Badge tone="accent">{t('team.leader')}</Badge>}
-                {isLeader && member.userId !== me.id && (
-                  <button
-                    type="button"
-                    aria-label={t('team.memberActions', { name: nameOf(member) })}
-                    onClick={() => setActing(member)}
-                    className="flex size-11 items-center justify-center text-secondary"
-                  >
-                    <Ellipsis size={20} aria-hidden />
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-          {/* The free place in the line-up: drawn like the opponent still awaited. */}
-          {canInvite && (
+          {compact && (
             <button
               type="button"
-              onClick={() => setInviting(true)}
-              className="flex min-h-14 w-full items-center gap-3 border-t border-border px-4 py-3 text-left active:bg-hover"
+              onClick={() => setRoster(true)}
+              className="flex min-h-11 items-center gap-0.5 text-base font-semibold text-link"
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-link text-link">
-                <Plus size={16} aria-hidden />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-base font-semibold text-link">
-                  {t('team.inviteCard.title')}
-                </span>
-                <span className="text-sm text-secondary">{t('team.inviteCard.text')}</span>
-              </span>
+              {t('team.rosterAll')}
+              <ChevronRight size={18} aria-hidden />
             </button>
           )}
-        </Card>
+        </div>
+        {compact ? (
+          <button
+            type="button"
+            aria-label={t('team.memberCount', { count: team.members.length })}
+            onClick={() => setRoster(true)}
+            className="flex items-center self-start"
+          >
+            {team.members.slice(0, 7).map((member) => (
+              <span key={member.userId} className="-ml-2 rounded-full ring-2 ring-page first:ml-0">
+                <TeamAvatar name={nameOf(member)} id={member.userId} size="md" />
+              </span>
+            ))}
+            {team.members.length > 7 && (
+              <span
+                aria-hidden
+                className="-ml-2 flex size-12 items-center justify-center rounded-full bg-surface text-sm font-bold text-secondary ring-2 ring-page"
+              >
+                +{team.members.length - 7}
+              </span>
+            )}
+          </button>
+        ) : (
+          list
+        )}
       </section>
 
-      <ChallengeBoard acceptAs={isLeader ? team.id : undefined} myLevel={team.level} />
+      {canInvite && team.members.length < COMPACT_ROSTER && (
+        <Button haptic icon={Share2} onClick={() => setInviting(true)}>
+          {t('team.inviteSheet.title')}
+        </Button>
+      )}
+
+      <Button variant="secondary" icon={Settings} onClick={() => setMenu(true)}>
+        {t('team.menu')}
+      </Button>
 
       {canInvite && (
         <InviteSheet team={team} isLeader={isLeader} open={inviting} onClose={closeInvite} />
@@ -297,23 +343,28 @@ function TeamContent({ team }: { team: TeamDetail }) {
         <TeamLevelSheet team={team} open onClose={() => setLevelling(false)} />
       )}
 
+      <BottomSheet open={roster} title={t('team.roster')} onClose={() => setRoster(false)}>
+        {list}
+      </BottomSheet>
+
       <BottomSheet open={menu} title={team.name} onClose={() => setMenu(false)}>
-        {canInvite && (
-          <Card className="p-0">
+        <Card className="p-0">
+          {canInvite && (
             <ListRow
               icon={UserPlus}
               label={t('team.inviteSheet.title')}
               onClick={fromMenu(() => setInviting(true))}
             />
-            {isLeader && (
-              <ListRow
-                icon={Gauge}
-                label={t('team.levelSheet.title')}
-                onClick={fromMenu(() => setLevelling(true))}
-              />
-            )}
-          </Card>
-        )}
+          )}
+          {isLeader && (
+            <ListRow
+              icon={Gauge}
+              label={t('team.levelSheet.title')}
+              onClick={fromMenu(() => setLevelling(true))}
+            />
+          )}
+          <ListRow icon={Plus} label={t('team.newTeam')} onClick={() => navigate('/team/new')} />
+        </Card>
         {isLeader ? (
           <Button variant="danger-outline" onClick={fromMenu(() => setDeleting(true))}>
             {t('team.delete')}
@@ -350,74 +401,58 @@ function TeamContent({ team }: { team: TeamDetail }) {
 }
 
 /**
- * The team at a glance, in one card: its colour, its name in full, its level and who
- * captains it, then two figures — games played (`gamesPlayed`, never counted here; "—"
- * when the API sent none) and the squad size. A team with no game yet also reads "the
- * first game is still ahead". The rarely used settings sit behind ⋯.
+ * The team at a glance: its colour and name, its level, and who captains it. Once it has
+ * played, two figures — the squad and the games played (`gamesPlayed`, counted by the
+ * backend, never here); before that the squad size sits in the line under the name.
  */
-function TeamHero({
-  team,
-  isLeader,
-  onMenu,
-}: {
-  team: TeamDetail
-  isLeader: boolean
-  onMenu: () => void
-}) {
+function TeamHero({ team, isLeader }: { team: TeamDetail; isLeader: boolean }) {
   const { t } = useTranslation()
   const captain = isLeader
     ? t('team.captainYou')
     : t('team.captain', { name: team.leaderName ?? t('team.anonymous') })
+  const played = team.gamesPlayed !== undefined && team.gamesPlayed > 0
   const stats = [
-    { label: t('team.stats.games'), value: team.gamesPlayed ?? '—' },
     { label: t('team.stats.members'), value: team.members.length },
+    { label: t('team.stats.games'), value: team.gamesPlayed },
   ]
   return (
-    <section className="relative flex flex-col items-center gap-4 rounded-3xl border border-border bg-background px-4 pt-6 pb-4">
-      <button
-        type="button"
-        aria-label={t('team.menu')}
-        onClick={onMenu}
-        className="absolute top-2 right-2 flex size-11 items-center justify-center rounded-full text-secondary active:bg-hover"
-      >
-        <Ellipsis size={22} aria-hidden />
-      </button>
-      <TeamAvatar name={team.name} id={team.id} size="xl" />
-      <div className="flex max-w-full flex-col items-center gap-1.5 text-center">
-        <h2 className="text-3xl leading-tight font-bold break-words text-primary">{team.name}</h2>
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+    <section className="flex flex-col gap-4 rounded-3xl border border-border bg-background p-4">
+      <div className="flex items-center gap-4">
+        <TeamAvatar name={team.name} id={team.id} size="lg" />
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+          <h2 className="max-w-full text-3xl leading-tight font-bold break-words text-primary">
+            {team.name}
+          </h2>
           {team.level && <TeamLevelBadge level={team.level} />}
-          <span className="flex items-center gap-1 text-sm text-secondary">
-            <Crown size={14} className="text-warning-text" aria-hidden />
-            {captain}
-          </span>
+          <p className="text-base text-secondary">
+            {played
+              ? captain
+              : `${t('team.memberCount', { count: team.members.length })} · ${captain}`}
+          </p>
         </div>
-        {team.gamesPlayed === 0 && (
-          <p className="text-sm text-secondary">{t('team.heroNoGames')}</p>
-        )}
       </div>
-      <dl aria-label={t('team.stats.label')} className="grid w-full grid-cols-2 gap-2">
-        {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className="flex flex-col-reverse items-center gap-0.5 rounded-2xl bg-surface px-3 py-3"
-          >
-            <dt className="text-sm text-secondary">{stat.label}</dt>
-            <dd className="text-2xl font-bold text-primary tabular-nums">{stat.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {played && (
+        <dl
+          aria-label={t('team.stats.label')}
+          className="grid grid-cols-2 divide-x divide-border border-t border-border pt-3"
+        >
+          {stats.map((stat) => (
+            <div key={stat.label} className="flex flex-col-reverse items-center gap-0.5">
+              <dt className="text-sm text-secondary">{stat.label}</dt>
+              <dd className="text-3xl font-bold text-primary tabular-nums">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </section>
   )
 }
 
 /**
- * "Jamoani oʻyinga tayyorlang": a new captain's way to a first game, in the order it
- * happens — friends in, the level set, then an opponent. Each step says what it is for and
- * has its own button; a finished step is ticked. The first open step is the one shown as
- * the next thing to do, but none is locked: the captain may announce a game at once.
+ * "Tayyorgarlik": a new captain's checklist before the first game — the team exists, friends
+ * are in, the level is set. Each open step has its own small button; the ring shows how far.
  */
-function ReadySteps({
+function Preparation({
   invited,
   levelled,
   onInvite,
@@ -429,122 +464,108 @@ function ReadySteps({
   onLevel: () => void
 }) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
-  const toast = useToast()
   const steps = [
-    { key: 'invite', done: invited, onClick: onInvite },
-    { key: 'level', done: levelled, onClick: onLevel },
-    {
-      key: 'match',
-      done: false,
-      onClick: () => {
-        toast.show(t('team.find.hint'))
-        navigate('/')
-      },
-    },
+    { key: 'created', done: true, action: undefined, onClick: undefined },
+    { key: 'invite', done: invited, action: t('team.prep.inviteAction'), onClick: onInvite },
+    { key: 'level', done: levelled, action: t('team.prep.levelAction'), onClick: onLevel },
   ] as const
-  const doneCount = steps.filter((step) => step.done).length
-  const current = steps.findIndex((step) => !step.done)
+  const done = steps.filter((step) => step.done).length
   return (
     <section
-      aria-labelledby="ready-title"
-      className="flex flex-col gap-4 rounded-3xl border border-border bg-background p-4"
+      aria-labelledby="prep-title"
+      className="flex flex-col gap-1 rounded-3xl border border-border bg-background p-4"
     >
-      <div className="flex flex-col gap-1">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 id="ready-title" className="text-lg font-bold text-primary">
-            {t('team.ready.title')}
-          </h3>
-          <span className="shrink-0 text-sm font-semibold text-secondary tabular-nums">
-            {t('team.ready.progress', { done: doneCount, total: steps.length })}
-          </span>
-        </div>
-        <p className="text-sm text-secondary">{t('team.ready.text')}</p>
-        <div aria-hidden className="mt-2 grid grid-cols-3 gap-1.5">
-          {steps.map((step, index) => (
-            <span
-              key={step.key}
-              className={cx('h-1.5 rounded-full', index < doneCount ? 'bg-accent' : 'bg-surface')}
-            />
-          ))}
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <h3 id="prep-title" className="text-2xl font-bold text-primary">
+          {t('team.prep.title')}
+        </h3>
+        <ProgressRing done={done} total={steps.length} />
       </div>
-      <ol className="flex flex-col">
-        {steps.map((step, index) => {
-          const isCurrent = index === current
-          const last = index === steps.length - 1
-          return (
-            <li key={step.key} className="flex gap-3">
-              {/* The marker and the line down to the next step. */}
-              <span className="flex flex-col items-center">
-                <span
-                  className={cx(
-                    'flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold',
-                    step.done
-                      ? 'bg-success-soft text-success-text'
-                      : isCurrent
-                        ? 'bg-accent text-on-accent'
-                        : 'border-2 border-border text-secondary',
-                  )}
-                >
-                  {step.done ? <Check size={16} aria-hidden /> : index + 1}
-                </span>
-                {!last && <span aria-hidden className="w-0.5 flex-1 bg-border" />}
+      <ul className="divide-y divide-border">
+        {steps.map((step) => (
+          <li key={step.key} className="flex min-h-14 items-center gap-3 py-1.5">
+            {step.done ? (
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-success-fill text-on-accent">
+                <Check size={14} strokeWidth={3} aria-hidden />
               </span>
-              <div className={cx('flex min-w-0 flex-1 flex-col gap-2', !last && 'pb-4')}>
-                <div className="flex min-h-8 flex-col justify-center">
-                  <span
-                    className={cx(
-                      'text-base font-semibold',
-                      step.done ? 'text-secondary' : 'text-primary',
-                    )}
-                  >
-                    {t(`team.ready.${step.key}.title`)}
-                    {step.done && <span className="sr-only">{` — ${t('team.ready.done')}`}</span>}
-                  </span>
-                  {!step.done && (
-                    <span className="text-sm text-secondary">
-                      {t(`team.ready.${step.key}.text`)}
-                    </span>
-                  )}
-                </div>
-                {!step.done &&
-                  (isCurrent ? (
-                    <Button haptic onClick={step.onClick}>
-                      {t(`team.ready.${step.key}.action`)}
-                    </Button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={step.onClick}
-                      className="min-h-11 self-start text-base font-semibold text-link"
-                    >
-                      {t(`team.ready.${step.key}.action`)}
-                    </button>
-                  ))}
-              </div>
-            </li>
-          )
-        })}
-      </ol>
+            ) : (
+              <span aria-hidden className="size-6 shrink-0 rounded-full border-2 border-border" />
+            )}
+            <span
+              id={`prep-${step.key}`}
+              className={cx(
+                'min-w-0 flex-1 text-base',
+                step.done ? 'text-secondary' : 'font-medium text-primary',
+              )}
+            >
+              {t(`team.prep.${step.key}`)}
+              {step.done && <span className="sr-only">{` — ${t('team.prep.done')}`}</span>}
+            </span>
+            {!step.done && step.onClick && (
+              <button
+                type="button"
+                aria-describedby={`prep-${step.key}`}
+                onClick={step.onClick}
+                className="min-h-11 shrink-0 rounded-xl border border-link px-4 text-base font-semibold text-link active:bg-hover"
+              >
+                {step.action}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
+  )
+}
+
+/** "1/3" in a ring that fills as the steps get done. */
+function ProgressRing({ done, total }: { done: number; total: number }) {
+  const { t } = useTranslation()
+  const radius = 22
+  const length = 2 * Math.PI * radius
+  return (
+    <span
+      role="img"
+      aria-label={t('team.prep.progress', { done, total })}
+      className="relative flex size-14 shrink-0 items-center justify-center"
+    >
+      <svg viewBox="0 0 52 52" className="absolute inset-0 size-full -rotate-90" aria-hidden>
+        <circle cx="26" cy="26" r={radius} fill="none" strokeWidth="4" className="stroke-surface" />
+        <circle
+          cx="26"
+          cy="26"
+          r={radius}
+          fill="none"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={length}
+          strokeDashoffset={length * (1 - done / total)}
+          className="stroke-accent"
+        />
+      </svg>
+      <span aria-hidden className="text-base font-bold text-primary tabular-nums">
+        {done}/{total}
+      </span>
+    </span>
   )
 }
 
 /**
  * "Raqib topish", the captain's two ways to a game: announce one (pick a pitch and an hour —
- * the stadium page then offers «Raqib jamoa qidiraman»), or take up a team already waiting.
- * `quiet` when the team already has a game ahead: the matchday card stays the one loud thing.
+ * the stadium page then offers «Raqib jamoa qidiraman»), or open the board of teams waiting,
+ * with how many there are.
  */
-function FindOpponent({ quiet }: { quiet: boolean }) {
+function FindOpponent({ teamId }: { teamId: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const toast = useToast()
   const board = useChallenges()
-  const waiting = board.data?.pages[0]?.totalElements
+  const waiting = board.data?.pages[0]?.totalElements ?? 0
+  const tile =
+    'relative flex min-h-24 flex-col items-start justify-between gap-3 rounded-2xl border border-border bg-background p-4 text-left active:bg-hover'
   return (
     <section className="flex flex-col gap-3" aria-labelledby="find-title">
-      <h3 id="find-title" className="text-lg font-semibold text-primary">
+      <h3 id="find-title" className="text-2xl font-bold text-primary">
         {t('team.find.title')}
       </h3>
       <div className="grid grid-cols-2 gap-3">
@@ -554,38 +575,104 @@ function FindOpponent({ quiet }: { quiet: boolean }) {
             toast.show(t('team.find.hint'))
             navigate('/')
           }}
-          className={cx(
-            'flex flex-col items-start gap-2 rounded-2xl p-4 text-left',
-            quiet
-              ? 'border border-border bg-background active:bg-hover'
-              : 'bg-accent text-on-accent active:opacity-90',
-          )}
+          className={tile}
         >
-          <Megaphone size={22} className={quiet ? 'text-link' : undefined} aria-hidden />
-          <span className={cx('text-md leading-tight font-semibold', quiet && 'text-primary')}>
+          <Megaphone size={24} className="text-link" aria-hidden />
+          <span className="text-md leading-tight font-semibold text-primary">
             {t('team.find.announce')}
-          </span>
-          <span className={cx('text-xs', quiet ? 'text-secondary' : 'opacity-90')}>
-            {t('team.find.announceText')}
           </span>
         </button>
         <button
           type="button"
-          onClick={() =>
-            document.getElementById('challenges-title')?.scrollIntoView({ behavior: 'smooth' })
-          }
-          className="flex flex-col items-start gap-2 rounded-2xl border border-border bg-background p-4 text-left active:bg-hover"
+          onClick={() => navigate(`/challenges?team=${teamId}`)}
+          className={tile}
         >
-          <Swords size={22} className="text-link" aria-hidden />
+          <Search size={24} className="text-link" aria-hidden />
           <span className="text-md leading-tight font-semibold text-primary">
-            {t('team.find.accept')}
+            {t('team.find.board')}
           </span>
-          <span className="text-xs text-secondary">
-            {waiting ? t('team.find.waiting', { count: waiting }) : t('team.find.none')}
-          </span>
+          {waiting > 0 && (
+            <span className="absolute top-3 right-3 flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-on-accent tabular-nums">
+              <span aria-hidden>{waiting}</span>
+              <span className="sr-only">{t('team.find.boardCount', { count: waiting })}</span>
+            </span>
+          )}
         </button>
       </div>
     </section>
+  )
+}
+
+/**
+ * The squad as rows: each player with "Sardor" under the captain, the captain's ⋯ on the
+ * others, and the free place at the end — "Oʻyinchi qoʻshish" — for whoever may invite.
+ */
+function RosterList({
+  team,
+  isLeader,
+  canInvite,
+  nameOf,
+  onAct,
+  onInvite,
+}: {
+  team: TeamDetail
+  isLeader: boolean
+  canInvite: boolean
+  nameOf: (member: TeamMember) => string
+  onAct: (member: TeamMember) => void
+  onInvite: () => void
+}) {
+  const { t } = useTranslation()
+  const me = useLoginUser()
+  return (
+    <Card className="p-0">
+      <ul aria-label={t('team.members')} className="divide-y divide-border">
+        {team.members.map((member) => (
+          <li key={member.userId} className="flex min-h-16 items-center gap-3 px-4 py-2">
+            <TeamAvatar name={nameOf(member)} id={member.userId} size="md" />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-base font-semibold text-primary">
+                {nameOf(member)}
+                {member.userId === me.id && (
+                  <span className="font-normal text-secondary">{` (${t('team.you')})`}</span>
+                )}
+              </span>
+              {member.role === 'leader' && (
+                <span className="flex items-center gap-1 text-sm text-secondary">
+                  <Crown size={14} className="text-warning-text" aria-hidden />
+                  {t('team.leader')}
+                </span>
+              )}
+            </span>
+            {isLeader && member.userId !== me.id && (
+              <button
+                type="button"
+                aria-label={t('team.memberActions', { name: nameOf(member) })}
+                onClick={() => onAct(member)}
+                className="flex size-11 items-center justify-center text-secondary"
+              >
+                <Ellipsis size={20} aria-hidden />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {canInvite && (
+        <button
+          type="button"
+          onClick={onInvite}
+          className="flex min-h-16 w-full items-center gap-3 border-t border-border px-4 py-2 text-left active:bg-hover"
+        >
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-link text-link">
+            <Plus size={20} aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1 text-base font-semibold text-primary">
+            {t('team.addPlayer')}
+          </span>
+          <ChevronRight size={20} className="shrink-0 text-secondary" aria-hidden />
+        </button>
+      )}
+    </Card>
   )
 }
 

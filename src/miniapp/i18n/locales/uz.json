@@ -578,8 +578,6 @@
     "openGame": "Ochiq oʻyin"
   },
   "team": {
-    "emptyTitle": "Futbol jamoangizni tuzing!",
-    "emptyText": "Doʻstlaringizni bir jamoaga toʻplang, raqib toping va maydonda kuch sinashing.",
     "create": "Jamoa yaratish",
     "newTeam": "Yangi jamoa",
     "pick": "Jamoa",
@@ -686,10 +684,11 @@
     "nextGame": {
       "title": "Keyingi oʻyin",
       "waiting": "Raqib kutilmoqda",
-      "open": "Oʻyinga oʻtish"
+      "open": "Oʻyinga oʻtish",
+      "confirmed": "Tasdiqlangan"
     },
     "findOpponent": "Raqib qidirish",
-    "leaderCreatesGames": "Hozircha rejalashtirilgan oʻyin yoʻq. Oʻyinni sardor {{name}} eʼlon qiladi — eʼlon qilinsa, shu yerda koʻrinadi.",
+    "leaderCreatesGames": "Hozircha oʻyin yoʻq. Uni sardor {{name}} eʼlon qiladi.",
     "captain": "Sardor: {{name}}",
     "leave": "Jamoadan chiqish",
     "leaveTitle": "Jamoadan chiqasizmi?",
@@ -698,60 +697,47 @@
     "left": "Jamoadan chiqdingiz",
     "pitchShare": "Maydon ulushi (yarmi)",
     "holdExplain": "Raqib topilguncha pul kartangizda vaqtincha bloklanadi, yechilmaydi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi.",
-    "inviteCard": {
-      "title": "Oʻyinchi qoʻshish",
-      "text": "Havolani yuboring — doʻstlaringiz bir bosishda qoʻshiladi."
-    },
     "menu": "Jamoa sozlamalari",
     "you": "siz",
     "find": {
       "title": "Raqib topish",
       "announce": "Oʻyin eʼlon qilish",
-      "announceText": "Maydon va vaqtni tanlang, narxni raqib bilan teng boʻlishasiz",
-      "accept": "Eʼlonlardan tanlash",
-      "waiting": "{{count}} ta jamoa raqib kutmoqda",
-      "none": "Hozircha yoʻq — birinchi boʻlib eʼlon qiling",
-      "hint": "Maydon va vaqtni tanlang, soʻng «Raqib jamoa qidiraman»ni bosing"
-    },
-    "empty": {
-      "how": "Qanday ishlaydi?",
-      "step1": "Jamoa tuzing va doʻstlaringizni havola orqali taklif qiling",
-      "step2": "Maydon va vaqtni tanlab oʻyin eʼlon qiling yoki boshqa jamoa eʼlonini qabul qiling",
-      "step3": "Maydon narxini ikki jamoa boʻlishadi",
-      "join": "Doʻstingiz jamoasiga qoʻshilmoqchimisiz? Sardordan taklif havolasini soʻrang."
+      "hint": "Maydon va vaqtni tanlang, soʻng «Raqib jamoa qidiraman»ni bosing",
+      "board": "Eʼlonlar",
+      "boardCount": "{{count}} ta eʼlon"
     },
     "createNext": "Keyin doʻstlaringizni havola orqali chaqirasiz.",
-    "captainYou": "Siz — jamoa sardori",
+    "captainYou": "Siz — sardor",
     "stats": {
       "label": "Jamoa koʻrsatkichlari",
-      "games": "Oʻyin",
-      "members": "Aʼzo"
+      "games": "oʻyin",
+      "members": "aʼzo"
     },
-    "heroNoGames": "Birinchi oʻyin hali oldinda",
     "challengesEmptyLevel": "«{{level}}» darajasida hozircha eʼlon yoʻq.",
     "challengesShowAll": "Barcha darajalarni koʻrish",
     "roster": "Tarkib",
-    "ready": {
-      "title": "Jamoani oʻyinga tayyorlang",
-      "text": "Uch qadam — va jamoangiz maydonga chiqadi.",
-      "progress": "{{done}}/{{total}}",
-      "done": "bajarildi",
-      "invite": {
-        "title": "Doʻstlarni taklif qiling",
-        "text": "Havolani yuboring — ular bir bosishda qoʻshiladi.",
-        "action": "Taklif qilish"
-      },
-      "level": {
-        "title": "Darajani belgilang",
-        "text": "Teng kuchli raqiblar sizni tezroq topadi.",
-        "action": "Darajani tanlash"
-      },
-      "match": {
-        "title": "Raqib toping",
-        "text": "Maydon va vaqtni tanlab oʻyin eʼlon qiling yoki pastdagi eʼlonlardan birini qabul qiling.",
-        "action": "Oʻyin eʼlon qilish"
-      }
-    }
+    "noTeam": {
+      "title": "Jamoangizni tuzing",
+      "text": "Doʻstlarni yigʻing, raqib toping, narxni teng boʻling.",
+      "create": "Jamoa tuzish",
+      "how": "Qanday ishlaydi",
+      "step1": "Jamoa tuzing",
+      "step2": "Raqib toping",
+      "step3": "Narxni boʻlishing",
+      "join": "Taklif havolasi bormi? Uni oching — qoʻshilasiz."
+    },
+    "prep": {
+      "title": "Tayyorgarlik",
+      "progress": "{{total}} qadamdan {{done}} tasi bajarildi",
+      "created": "Jamoa tuzildi",
+      "invite": "Doʻstlarni taklif qiling",
+      "inviteAction": "Taklif",
+      "level": "Darajani belgilang",
+      "levelAction": "Tanlash",
+      "done": "bajarildi"
+    },
+    "rosterAll": "Hammasi",
+    "addPlayer": "Oʻyinchi qoʻshish"
   },
   "game": {
     "title": "Oʻyin",
