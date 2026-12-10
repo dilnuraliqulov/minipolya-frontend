@@ -511,7 +511,6 @@
     "progress": "Payment status",
     "depositPaid": "Deposit paid",
     "progressValue": "{{paid}} / {{total}}",
-    "calendarTitle": "Football: {{stadium}}",
     "subtitle": "The pitch is yours. Now get your team together!",
     "methodTitle": "Choose how to pay the rest",
     "methodApp": "Pay in the app",
@@ -526,7 +525,6 @@
     "cashWaiting": "Pending",
     "cashHint": "The payment is confirmed once the stadium owner marks the money as received.",
     "change": "Change",
-    "calendarAdd": "Add to calendar",
     "contact": "Contact the stadium"
   },
   "booking": {

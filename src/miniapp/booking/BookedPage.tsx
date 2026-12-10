@@ -33,8 +33,7 @@ const CANCELLABLE = new Set(['pending', 'confirmed'])
 /**
  * "Broningiz tasdiqlandi!" — the booking the checkout just paid, passed in the route state:
  * the pitch's photo; the stadium and when; what was paid and what is left, with how the
- * rest will be paid; sharing and the way there; then a calendar entry, the stadium's phone
- * and cancelling. Every figure is the booking's own.
+ * rest will be paid; sharing and the way there; then the stadium's phone and cancelling. Every figure is the booking's own.
  */
 export function BookedPage() {
   const location = useLocation()
@@ -104,7 +103,6 @@ function Booked({ booking }: { booking: Booking }) {
 
       <BookingTiles booking={booking} stadium={stadium} />
       <BookingMoreList
-        booking={booking}
         stadium={stadium}
         onCancel={CANCELLABLE.has(booking.status) ? () => setCancelling(true) : undefined}
       />

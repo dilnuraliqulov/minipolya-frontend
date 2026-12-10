@@ -37,7 +37,7 @@ import { bookingDay, bookingSoon, bookingTimeRange, bookingWhen, isAhead, isEnde
 
 const CANCELLABLE = new Set(['pending', 'confirmed'])
 const LIVE = new Set(['confirmed', 'completed'])
-/** A booking still to be played: worth sharing, finding the way to, putting in a calendar. */
+/** A booking still to be played: worth sharing and finding the way to. */
 const LIVE_AHEAD = new Set(['pending', 'confirmed'])
 
 /** Bron: one booking — time and place, payment, pay the rest, cancel. */
@@ -179,7 +179,7 @@ function BookingContent({ booking }: { booking: Booking }) {
       {LIVE_AHEAD.has(booking.status) && (
         <>
           <BookingTiles booking={booking} stadium={stadium} />
-          <BookingMoreList booking={booking} stadium={stadium} />
+          <BookingMoreList stadium={stadium} />
         </>
       )}
 

@@ -216,14 +216,10 @@ describe('Band qilindi', () => {
     expect(screen.getByText('Mirobod tumani')).toBeInTheDocument()
   })
 
-  it('adds the game to Google Calendar', async () => {
-    const telegram = installFakeTelegram()
+  it('offers no calendar entry', async () => {
     renderDone(makeBooking({ startsAt: '2027-01-08T15:00:00Z', endsAt: '2027-01-08T16:00:00Z' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Kalendarga qoʻshish' }))
-    const url = new URL(vi.mocked(telegram.webApp.openLink).mock.calls[0]?.[0] ?? '')
-    expect(url.hostname).toBe('calendar.google.com')
-    expect(url.searchParams.get('text')).toBe('Futbol: Bunyodkor Arena')
-    expect(url.searchParams.get('dates')).toBe('20270108T150000Z/20270108T160000Z')
+    await screen.findByRole('heading', { name: 'Broningiz tasdiqlandi!' })
+    expect(screen.queryByRole('button', { name: /kalendar/i })).toBeNull()
   })
 
   it('goes to Oʻyinlarim when opened without a booking', async () => {

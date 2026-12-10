@@ -502,15 +502,15 @@ describe('Booking detail — what is left to pay (E10)', () => {
     expect(screen.queryByRole('button', { name: 'Qolganini hozir toʻlash' })).toBeNull()
   })
 
-  it('offers sharing, the way there and the calendar for a game still ahead', async () => {
+  it('offers sharing and the way there, and no calendar, for a game still ahead', async () => {
     stub({
       ...partial,
       startsAt: '2027-01-08T15:00:00Z',
       endsAt: '2027-01-08T16:00:00Z',
     })
     renderApp('/bookings/b1')
-    expect(await screen.findByRole('button', { name: 'Kalendarga qoʻshish' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Yoʻnalish' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Yoʻnalish' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /kalendar/i })).toBeNull()
   })
 
   it('keeps the remainder (and paying it) when the owner marked it not paid', async () => {

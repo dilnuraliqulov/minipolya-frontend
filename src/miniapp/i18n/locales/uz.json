@@ -511,7 +511,6 @@
     "progress": "Toʻlov holati",
     "depositPaid": "Depozit toʻlangan",
     "progressValue": "{{paid}} / {{total}}",
-    "calendarTitle": "Futbol: {{stadium}}",
     "subtitle": "Maydon siz uchun band qilindi. Endi jamoangizni yigʻing!",
     "methodTitle": "Qolgan toʻlov usulini tanlang",
     "methodApp": "Ilova orqali toʻlash",
@@ -526,7 +525,6 @@
     "cashWaiting": "Kutilmoqda",
     "cashHint": "Stadion egasi pulni olganini belgilagach, toʻlov tasdiqlanadi.",
     "change": "Oʻzgartirish",
-    "calendarAdd": "Kalendarga qoʻshish",
     "contact": "Stadion bilan bogʻlanish"
   },
   "booking": {

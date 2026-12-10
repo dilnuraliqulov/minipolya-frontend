@@ -1,6 +1,5 @@
 import {
   Banknote,
-  CalendarPlus,
   ChevronRight,
   CircleX,
   Navigation,
@@ -15,18 +14,17 @@ import { formatSomParts } from '../../shared/format'
 import { mapLink } from '../../shared/map'
 import type { Booking } from '../api/bookings'
 import type { StadiumDetail } from '../api/stadiums'
-import { googleCalendarLink } from '../booking/calendarLink'
 import { Badge, Button, Card, cx } from '../components'
 import { formatMoney } from '../format'
 import { DirectionsSheet } from '../map/DirectionsSheet'
 import { buildInviteLink, haptic, openExternalLink, shareLink } from '../telegram'
 import { isCashChosen, setCashChosen } from './cashChoice'
-import { bookingWhen, isAhead } from './when'
+import { bookingWhen } from './when'
 
 /**
  * The pieces "Bron tasdiqlandi" and the booking's own page share, so a booking reads the
  * same right after paying and every time after: the payment bar, how the rest is paid,
- * "Doʻstlarni taklif qilish | Yoʻnalish", and the calendar / phone / cancel list.
+ * "Doʻstlarni taklif qilish | Yoʻnalish", and the phone / cancel list.
  */
 
 /** "Toʻlov holati": a bar of the booking's own paid and total figures — nothing decided by it. */
@@ -299,22 +297,19 @@ function Tile({
 }
 
 /**
- * "Kalendarga qoʻshish" (a Google Calendar entry, while the game is ahead), "Stadion bilan
- * bogʻlanish" (the stadium's phone, when it has one) and, with `onCancel`, "Bronni bekor
- * qilish" — the caller's cancel sheet, which shows the refund before anything is done.
+ * "Stadion bilan bogʻlanish" (the stadium's phone, when it has one) and, with `onCancel`,
+ * "Bronni bekor qilish" — the caller's cancel sheet, which shows the refund before anything
+ * is done.
  */
 export function BookingMoreList({
-  booking,
   stadium,
   onCancel,
 }: {
-  booking: Booking
   stadium?: StadiumDetail
   onCancel?: () => void
 }) {
   const { t } = useTranslation()
-  const ahead = isAhead(booking.startsAt)
-  if (!ahead && !stadium?.phone && !onCancel) return null
+  if (!stadium?.phone && !onCancel) return null
   const row =
     'flex min-h-13 w-full items-center gap-3 border-b border-border px-4 py-2 text-left last:border-b-0 active:bg-hover'
   const inner = (Icon: LucideIcon, label: string) => (
@@ -326,25 +321,6 @@ export function BookingMoreList({
   )
   return (
     <Card className="flex flex-col overflow-hidden p-0">
-      {ahead && (
-        <button
-          type="button"
-          className={row}
-          onClick={() => {
-            haptic.light()
-            openExternalLink(
-              googleCalendarLink({
-                title: t('booked.calendarTitle', { stadium: booking.stadiumName }),
-                startsAt: booking.startsAt,
-                endsAt: booking.endsAt,
-                location: stadium?.address,
-              }),
-            )
-          }}
-        >
-          {inner(CalendarPlus, t('booked.calendarAdd'))}
-        </button>
-      )}
       {stadium?.phone && (
         <a href={`tel:${stadium.phone}`} className={row}>
           {inner(Phone, t('booked.contact'))}

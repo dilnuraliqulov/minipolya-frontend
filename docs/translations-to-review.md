@@ -1442,3 +1442,7 @@ takes `{{price}}`.
 |---|---|---|---|
 | `errors.opponentTooLate` | Oʻyin boshlanishiga 3 soatdan kam qoldi — endi raqib qidirib boʻlmaydi. Maydonni oʻzingiz band qilishingiz mumkin. | До игры меньше 3 часов — искать соперника уже нельзя. Поле можно забронировать самому. | The game starts in less than 3 hours — it is too late to look for an opponent. You can still book the pitch yourself. |
 | `choice.opponentTooLate` | Oʻyinga 3 soatdan kam qoldi — raqib qidirib boʻlmaydi. | До игры меньше 3 часов — искать соперника уже нельзя. | Less than 3 hours to go — too late to look for an opponent. |
+
+## No calendar entry (2026-12-10)
+
+"Kalendarga qoʻshish" is taken off the success screen and the booking page. Removed: `booked.calendarTitle`, `booked.calendarAdd`.
