@@ -21,9 +21,22 @@ const POINTS: Array<{ icon: LucideIcon; title: ParseKeys; text: ParseKeys }> = [
 ]
 
 /**
- * "Xush kelibsiz", once, before the first Bosh sahifa: what MiniPolya does and the language
- * to use it in. Only for a newcomer (no name saved yet — anyone who has booked has one) on a
- * plain launch; a launch from an invite link goes straight to its screen.
+ * An account this young is a newcomer's. The backend fills the first name from Telegram at
+ * the very first sign-in, so a missing name cannot tell a newcomer; the account's own
+ * `createdAt` can. A day lets someone who opened the bot and came back later still be greeted,
+ * and keeps everyone who used the app before this screen from meeting it out of the blue.
+ */
+const NEWCOMER_MS = 24 * 60 * 60_000
+
+function isNewcomer(createdAt: string | undefined, now = Date.now()): boolean {
+  const created = createdAt ? Date.parse(createdAt) : NaN
+  return Number.isFinite(created) && now - created < NEWCOMER_MS
+}
+
+/**
+ * "Xush kelibsiz", once per device, before the first Bosh sahifa: what MiniPolya does and the
+ * language to use it in. Only for a newcomer (an account under a day old) on a plain launch;
+ * a launch from an invite link goes straight to its screen.
  */
 export function WelcomeGate({ children }: { children: ReactNode }) {
   const state = useSessionState()
@@ -31,7 +44,7 @@ export function WelcomeGate({ children }: { children: ReactNode }) {
     () =>
       !welcomeSeen() &&
       state.status === 'ready' &&
-      !state.user.firstName &&
+      isNewcomer(state.user.createdAt) &&
       startRoute(getStartParam()) === null,
   )
   if (!show) return <>{children}</>

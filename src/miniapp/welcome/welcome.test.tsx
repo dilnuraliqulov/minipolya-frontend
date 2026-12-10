@@ -32,9 +32,18 @@ function renderGate(user: User) {
   )
 }
 
+/** A newcomer as the backend really sends one: Telegram's first name, an account just made. */
+function newcomer(overrides: Partial<User> = {}): User {
+  return makeUser({
+    firstName: 'Aziz',
+    createdAt: new Date(Date.now() - 60_000).toISOString(),
+    ...overrides,
+  })
+}
+
 describe('Xush kelibsiz', () => {
   it('greets a newcomer once, then opens the app', () => {
-    const { unmount } = renderGate(makeUser())
+    const { unmount } = renderGate(newcomer())
     expect(screen.getByRole('heading', { name: 'Xush kelibsiz!' })).toBeInTheDocument()
     expect(screen.getByText('Jamoa bilan oʻynang')).toBeInTheDocument()
     expect(screen.queryByText('Bosh sahifa')).toBeNull()
@@ -43,17 +52,22 @@ describe('Xush kelibsiz', () => {
     expect(screen.getByText('Bosh sahifa')).toBeInTheDocument()
 
     unmount()
-    renderGate(makeUser())
+    renderGate(newcomer())
     expect(screen.getByText('Bosh sahifa')).toBeInTheDocument()
   })
 
-  it('is not shown to someone who already has a name saved', () => {
-    renderGate(makeUser({ firstName: 'Aziz' }))
+  it('greets a newcomer even though Telegram already gave the first name', () => {
+    renderGate(newcomer({ firstName: 'Aziz' }))
+    expect(screen.getByRole('heading', { name: 'Xush kelibsiz!' })).toBeInTheDocument()
+  })
+
+  it('is not shown to someone whose account is older than a day', () => {
+    renderGate(newcomer({ createdAt: new Date(Date.now() - 25 * 60 * 60_000).toISOString() }))
     expect(screen.getByText('Bosh sahifa')).toBeInTheDocument()
   })
 
   it('switches and saves the language at once', async () => {
-    const user = makeUser()
+    const user = newcomer()
     const api = stubApi({ 'PATCH /api/users/me': (body) => ({ ...user, ...(body as object) }) })
     renderGate(user)
     expect(screen.getByRole('radio', { name: 'Oʻzbekcha' })).toHaveAttribute('aria-checked', 'true')
