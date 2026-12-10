@@ -71,10 +71,86 @@ waits on; the panel shows "Tez orada" for those until they ship.
 `src/miniapp/api/missing.ts` is the same list for the Mini App. Both lists
 hold only the entries of requests that are still open.
 
-R24 and R25 are listed in `src/miniapp/api/missing.ts`; Bosh sahifa
+R24, R25, R46, R47 and R48 are listed in `src/miniapp/api/missing.ts`; Bosh sahifa
 requests neither and shows no "Yaqin atrofda" or "Boʻsh maydonlar" section
 yet. R31 shipped on backend branch `feature/start-banner` (under Done). R27 was superseded by the per-slot
 `depositAmount` / `remainderAmount`; R30 and R33 shipped (all under Done).
+
+### R46 — The pitch's size on the stadium detail
+
+**What's needed**
+The stadium page's "Maydon haqida" table has a "Maydon oʻlchami" row (e.g. 40 × 20 m) in
+the design. `StadiumDetailResponse` has no size, and the owner has nowhere to enter one.
+
+**Which screen needs it**
+Mini App player — Maydon, "Maydon haqida". Mini App owner mode — Maydon qoʻshish and
+Maydonim → Maʼlumotlar, to enter it.
+
+**Proposed endpoint**
+`GET /api/stadiums/{id}` — public, as today. Two new optional fields, omitted when not set
+(`NON_NULL`); the owner's create and update requests take the same two fields.
+
+| Field | Type | Notes |
+|---|---|---|
+| `lengthMeters` | integer | whole metres, 10–120 |
+| `widthMeters` | integer | whole metres, 5–90, not more than `lengthMeters` |
+
+Error cases — 400 when one is sent without the other, or out of range.
+
+**Priority**
+Low — the row is hidden until it ships; nothing else depends on it.
+
+### R47 — The nearest metro station on the stadium detail
+
+**What's needed**
+The address card in the design shows "Novza metro bekati · 1.4 km". The detail has only
+the owner's free-text `landmark`; the client must not work out the nearest station itself.
+
+**Which screen needs it**
+Mini App player — Maydon, "Manzil" (and the same card on a team game and a challenge).
+
+**Proposed endpoint**
+`GET /api/stadiums/{id}` — public, as today. One new optional object, omitted when the
+stadium has no coordinates or no station within 3 km.
+
+| Field | Type | Notes |
+|---|---|---|
+| `nearestMetro.name` | string | the station's name, as the city writes it (e.g. "Novza") |
+| `nearestMetro.distanceMeters` | integer | straight-line distance from the pitch, whole metres |
+
+The station list (Tashkent metro, with coordinates) lives on the backend. Adding the same
+object to a game's and a challenge's `location` would let those screens show it too.
+
+**Priority**
+Low — the line is hidden until it ships; `landmark` covers the need meanwhile.
+
+### R48 — The cancellation deadline on each free availability slot
+
+**What's needed**
+Before paying, the checkout should say either "10-dekabr, 09:00 gacha bepul bekor qilish
+mumkin" or, when the hour is already inside the window, "Bu bron uchun toʻlov
+qaytarilmaydi". Both need the deadline for the chosen hour. A booking has
+`cancellationDeadline`, and a team game quote has it too (`TeamGameQuoteResponse`), but a
+plain availability slot does not — and the client must not work it out from `startsAt`
+minus `cancellationHours` (CLAUDE.md, "Never re-implement business rules").
+
+**Which screen needs it**
+Mini App player — Bronni tasdiqlash (checkout): the line above the pay button.
+
+**Proposed endpoint**
+`GET /api/stadiums/{id}/availability?date=` — public, as today. One new optional field on
+each slot, sent with the prices (free slots only):
+
+| Field | Type | Notes |
+|---|---|---|
+| `cancellationDeadline` | ISO-8601 UTC | `CancellationPolicy.deadline(startsAt, cancellationHours)`, the same instant the booking will carry |
+
+The client shows "free until" while the deadline is ahead and the no-refund warning once
+it has passed; it never compares hours itself.
+
+**Priority**
+Medium — until it ships the checkout keeps its general note ("… {{hours}} soat oldingacha
+bekor qilsangiz, toʻlov toʻliq qaytariladi").
 
 ### R24 — Sort the stadium list by distance or rating
 

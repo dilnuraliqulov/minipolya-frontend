@@ -86,6 +86,11 @@ export interface StadiumDetail extends Omit<Stadium, 'coverPhotoUrl'> {
   minBookingAmount?: number
   /** "Moʻljal": a landmark near the pitch. */
   landmark?: string
+  /** R46 — not shipped; read only while `STADIUM_FIELD_SIZE` is available. Whole metres. */
+  lengthMeters?: number
+  widthMeters?: number
+  /** R47 — not shipped; read only while `STADIUM_NEAREST_METRO` is available. */
+  nearestMetro?: NearestMetro
   cancellationPolicy: { cancellationHours: number }
   photos: Photo[]
   amenities: Amenities
@@ -127,6 +132,11 @@ export interface TimeSlot {
   remainderAmount?: number
   /** Why only full payment exists (`minimum_not_above_fee` / `minimum_not_below_full`). */
   minimumUnavailableReason?: string
+  /**
+   * R48 — not shipped; read only while `SLOT_CANCELLATION_DEADLINE` is available. UTC: the
+   * last moment a cancellation of this hour is refunded, as the booking will carry it.
+   */
+  cancellationDeadline?: string
   discountPercent?: number
   promotionName?: string
   hasWaitingGame: boolean
@@ -163,6 +173,23 @@ export interface Review {
   /** UTC */
   createdAt: string
 }
+
+/** R47: the metro station nearest the pitch, worked out by the backend from its coordinates. */
+export interface NearestMetro {
+  name: string
+  /** Straight-line distance from the pitch, whole metres. */
+  distanceMeters: number
+}
+
+/** R46: the pitch's length and width on the stadium detail. Not shipped; "Maydon haqida" hides the row. */
+export const STADIUM_FIELD_SIZE = 'GET /api/stadiums/{id} lengthMeters/widthMeters'
+
+/** R47: the nearest metro station on the stadium detail. Not shipped; "Manzil" hides the line. */
+export const STADIUM_NEAREST_METRO = 'GET /api/stadiums/{id} nearestMetro'
+
+/** R48: `cancellationDeadline` on each free slot. Not shipped; the checkout shows its general note. */
+export const SLOT_CANCELLATION_DEADLINE =
+  'GET /api/stadiums/{id}/availability slots[].cancellationDeadline'
 
 /** R24: `sort=distance|rating` with `lat`, `lng` ("Yaqin atrofda"). Not shipped; nothing calls it. */
 export const STADIUMS_NEARBY = 'GET /api/stadiums?sort=distance'

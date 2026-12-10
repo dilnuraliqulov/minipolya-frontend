@@ -136,7 +136,7 @@ describe('Choosing a slot', () => {
     stub()
     renderApp(`/stadiums/${ID}`)
     const bar = () => screen.getByRole('button', { name: /Band qilish|Vaqtni tanlang/ })
-    expect(await screen.findByRole('button', { name: 'Vaqtni tanlang' })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: 'Vaqtni tanlang' })).toBeEnabled()
 
     fireEvent.click(await screen.findByRole('radio', { name: /^20:00/ }))
     expect(slot('20:00')).toHaveAttribute('aria-checked', 'true')
@@ -167,7 +167,7 @@ describe('Choosing a slot', () => {
     stub()
     renderApp(`/stadiums/${ID}?date=2026-11-01&start=19:00`)
     await screen.findByRole('radio', { name: /^20:00/ })
-    expect(screen.getByRole('button', { name: 'Vaqtni tanlang' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Vaqtni tanlang' })).toBeEnabled()
   })
 
   it('labels an hour that has already started today', async () => {
@@ -187,7 +187,7 @@ describe('Choosing a slot', () => {
     stub()
     renderApp(`/stadiums/${ID}`)
     fireEvent.click(await screen.findByRole('radio', { name: /^19:00/ }))
-    expect(screen.getByRole('button', { name: 'Vaqtni tanlang' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Vaqtni tanlang' })).toBeEnabled()
   })
 
   it('drops the selection when the day changes', async () => {
@@ -196,7 +196,7 @@ describe('Choosing a slot', () => {
     fireEvent.click(await screen.findByRole('radio', { name: /^20:00/ }))
     const strip = screen.getByRole('radiogroup', { name: 'Sana' })
     fireEvent.click(within(strip).getAllByRole('radio')[1]!)
-    expect(await screen.findByRole('button', { name: 'Vaqtni tanlang' })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: 'Vaqtni tanlang' })).toBeEnabled()
   })
 
   it('says when a day has no free hour and offers the next day', async () => {

@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } fro
 import { useTranslation } from 'react-i18next'
 import { TASHKENT, type LatLon } from '../../shared/map'
 import { cx } from '../components/cx'
-import { PITCH_PIN_HTML } from '../lib/mapPin'
+import { PIN_HTML } from '../lib/mapPin'
 import {
   createYandexMap,
   explainYandexFallback,
@@ -39,7 +39,7 @@ function subscribeTheme(onChange: () => void) {
 
 function pinElement(draggable: boolean): HTMLElement {
   const pin = document.createElement('div')
-  pin.innerHTML = PITCH_PIN_HTML
+  pin.innerHTML = PIN_HTML
   pin.style.position = 'absolute'
   // The tip of the pin is the point.
   pin.style.transform = 'translate(-50%, -100%)'
@@ -54,6 +54,8 @@ interface YandexMapProps {
   onPick?: (point: LatLon) => void
   /** Changes when the point was set from outside (my location, a link): the map flies there. */
   focus?: number
+  /** Edge to edge at the top of a card: no border or corners of its own (the card clips it). */
+  flush?: boolean
 }
 
 /**
@@ -61,7 +63,7 @@ interface YandexMapProps {
  * finger scrolls the page until the map is tapped; two fingers always work.
  * Yandex's logo, copyright and "Open in Yandex Maps" are never covered.
  */
-export function YandexMap({ point, onPick, focus = 0 }: YandexMapProps) {
+export function YandexMap({ point, onPick, focus = 0, flush = false }: YandexMapProps) {
   const { t, i18n } = useTranslation()
   const picker = onPick !== undefined
   const box = useRef<HTMLDivElement>(null)
@@ -137,28 +139,24 @@ export function YandexMap({ point, onPick, focus = 0 }: YandexMapProps) {
   }, [focus])
 
   const height = picker ? 'h-50' : 'h-40'
+  const frame = flush ? '' : 'rounded-xl border border-border'
 
   if (status === 'failed') {
     return (
       <Suspense
-        fallback={
-          <div aria-hidden className={cx(height, 'animate-pulse rounded-xl bg-skeleton')} />
-        }
+        fallback={<div aria-hidden className={cx(height, frame, 'animate-pulse bg-skeleton')} />}
       >
         {onPick ? (
           <LeafletPicker point={point} focus={focus} onPick={onPick} />
         ) : (
-          point && <LeafletStill latitude={point.lat} longitude={point.lon} />
+          point && <LeafletStill latitude={point.lat} longitude={point.lon} flush={flush} />
         )}
       </Suspense>
     )
   }
 
   return (
-    <div
-      ref={box}
-      className={cx(height, 'relative isolate overflow-hidden rounded-xl border border-border')}
-    >
+    <div ref={box} className={cx(height, frame, 'relative isolate overflow-hidden')}>
       <div
         ref={container}
         role={picker ? 'application' : 'img'}
@@ -169,7 +167,7 @@ export function YandexMap({ point, onPick, focus = 0 }: YandexMapProps) {
         <div aria-hidden className="absolute inset-0 animate-pulse bg-skeleton" />
       )}
       {status === 'ready' && !unlocked && (
-        <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-image-overlay px-2.5 py-1 text-xs font-medium text-on-accent">
+        <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-image-overlay px-2.5 py-1 text-xs font-medium text-on-fill">
           {t('stadium.mapTapHint')}
         </span>
       )}

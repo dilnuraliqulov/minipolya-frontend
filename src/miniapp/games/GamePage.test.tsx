@@ -515,8 +515,11 @@ describe('Oʻyin — Joylashuv: where the game is played, for everyone in every 
       'href',
       '/stadiums/s1',
     )
-    fireEvent.click(within(section).getByRole('button', { name: 'Yandex Mapsʼda ochish' }))
-    expect(webApp.openLink).toHaveBeenCalledWith('https://yandex.uz/maps/?pt=69.2,41.28&z=17&l=map')
+    fireEvent.click(within(section).getByRole('button', { name: 'Yoʻnalishni koʻrsatish' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Yandex Maps' }))
+    expect(webApp.openLink).toHaveBeenCalledWith(
+      'https://yandex.uz/maps/?rtext=~41.28,69.2&rtt=auto',
+    )
     // The interactive map only on request.
     expect(within(section).queryByTestId('map')).toBeNull()
     fireEvent.click(within(section).getByRole('button', { name: 'Xaritani koʻrsatish' }))

@@ -1335,9 +1335,27 @@ Removed: `team.join.later` (`team.inviteCard.*` stays: the redesigned Jamoam use
 | `team.captainYou` | Siz — sardor | Вы — капитан | You’re the captain |
 | `team.rosterAll` | Hammasi | Все | See all |
 | `team.addPlayer` | Oʻyinchi qoʻshish | Добавить игрока | Add a player |
+| `team.squadProgress` | {{n}}/{{goal}} oʻyinchi | Игроки: {{n}}/{{goal}} | Players: {{n}}/{{goal}} |
+| `team.squadCount` | {{n}} oʻyinchi | Игроков: {{n}} | Players: {{n}} |
 | `team.leaderCreatesGames` | Hozircha oʻyin yoʻq. Uni sardor {{name}} eʼlon qiladi. | Игр пока нет. Её объявит капитан {{name}}. | No game yet. Captain {{name}} will announce one. |
 | `team.stats.games` | oʻyin | игры | games |
 | `team.stats.members` | aʼzo | игроки | players |
 | `team.find.board` | Eʼlonlar | Объявления | Announcements |
 | `team.find.boardCount` | {{count}} ta eʼlon | Объявлений: {{count}} | {{count}} announcements |
 | `team.nextGame.confirmed` | Tasdiqlangan | Подтверждена | Confirmed |
+
+## Stadium page: one address card, directions (2026-12-09)
+
+`stadium.openYandex` and `stadium.openGoogle` are gone (the three map buttons became one card).
+`metro`, `distanceKm`, `distanceM`, `fieldSizeRow` and `fieldSize` show only once R47 / R46 ship.
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `stadium.directions` | Yoʻnalishni koʻrsatish | Проложить маршрут | Get directions |
+| `stadium.routeYandex` | Yandex Maps | Яндекс Карты | Yandex Maps |
+| `stadium.routeGoogle` | Google Maps | Google Карты | Google Maps |
+| `stadium.metro` | {{name}} · {{distance}} | {{name}} · {{distance}} | {{name}} · {{distance}} |
+| `stadium.distanceKm` | {{value}} km | {{value}} км | {{value}} km |
+| `stadium.distanceM` | {{value}} m | {{value}} м | {{value}} m |
+| `stadium.fieldSizeRow` | Maydon oʻlchami | Размер поля | Pitch size |
+| `stadium.fieldSize` | {{length}} × {{width}} m | {{length}} × {{width}} м | {{length}} × {{width}} m |

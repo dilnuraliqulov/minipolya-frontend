@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { googleMapsLink, isInUzbekistan, mapLink, yandexMapsLink } from './mapLink'
+import {
+  googleMapsLink,
+  googleRouteLink,
+  isInUzbekistan,
+  mapLink,
+  yandexMapsLink,
+  yandexRouteLink,
+} from './mapLink'
 
 describe('mapLink — "Xaritada ochish"', () => {
   it('points OpenStreetMap at the coordinates when the stadium has them', () => {
@@ -25,6 +32,20 @@ describe('Yandex and Google links', () => {
   it('searches the point on Google', () => {
     expect(googleMapsLink(41.2995, 69.2401)).toBe(
       'https://www.google.com/maps/search/?api=1&query=41.2995,69.2401',
+    )
+  })
+})
+
+describe('route links — "Yoʻnalishni koʻrsatish"', () => {
+  it('routes to the point on Yandex from the current location, latitude first', () => {
+    expect(yandexRouteLink(41.31, 69.27)).toBe(
+      'https://yandex.uz/maps/?rtext=~41.31,69.27&rtt=auto',
+    )
+  })
+
+  it('asks Google for directions to the point', () => {
+    expect(googleRouteLink(41.31, 69.27)).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=41.31,69.27',
     )
   })
 })

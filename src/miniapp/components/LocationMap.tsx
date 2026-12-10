@@ -4,7 +4,7 @@ import { Minus, Plus } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TASHKENT, type LatLon } from '../../shared/map'
-import { OSM_TILES, PIN_HTML } from '../lib/mapPin'
+import { OSM_TILES, PIN_HEIGHT, PIN_HTML, PIN_WIDTH } from '../lib/mapPin'
 
 const START_ZOOM = 12
 const POINT_ZOOM = 17
@@ -73,7 +73,13 @@ export function LocationMap({ point, focus, onPick }: LocationMapProps) {
       return
     }
     const created = L.marker([lat, lon], {
-      icon: L.divIcon({ className: '', html: PIN_HTML, iconSize: [36, 36], iconAnchor: [18, 18] }),
+      icon: L.divIcon({
+        className: '',
+        html: PIN_HTML,
+        iconSize: [PIN_WIDTH, PIN_HEIGHT],
+        // The tip is the point.
+        iconAnchor: [PIN_WIDTH / 2, PIN_HEIGHT],
+      }),
       draggable: true,
       keyboard: false,
     }).addTo(instance)

@@ -381,7 +381,7 @@ open in pen.dev. Never read, grep or diff a `.pen` file as raw text — they are
 encrypted and the content is meaningless as bytes.
 
 - Light and dark mode, both required everywhere:
-  - All colours are design tokens (CSS variables) with a light and a dark value, taken from the design files through the pencil MCP. Brand: accent #2563EB in both modes (white text on it); in dark mode, links and accent icons use the lighter #60A5FA so they stay readable on black. Status colours (success, warning, danger) also have light and dark values.
+  - All colours are design tokens (CSS variables) with a light and a dark value, taken from the design files through the pencil MCP. Brand: accent #2563EB in both modes (white text on it); in dark mode, links and accent icons use the lighter #60A5FA so they stay readable on black. **The Mini App's brand is green instead** (`src/miniapp/index.css`): #1F9D55 in both modes, with white semibold text on it (`text-on-accent`, the owner's choice 2026-12-09; 3.5:1, held to the 3:1 large-text bar in `contrast.test.ts`); green text and icons #15803D (light) / #5FCF8C (dark). White on photos and on the danger/success fills is `text-on-fill`, never `text-on-accent`. Status colours (success, warning, danger) also have light and dark values.
   - Components never use hard-coded colours (no hex values or fixed Tailwind colours like bg-white in components), only the tokens, so every screen switches automatically.
   - Mini App: follows the user's Telegram setting (light or dark), using OUR palette, not Telegram's colours, and switches live if the user changes it while the app is open.
   - Admin panel: a light/dark toggle in the sidebar; the first visit follows the computer's setting; the choice is remembered in the browser.
@@ -646,9 +646,12 @@ Leaflet). The admin panel keeps Leaflet.
   Yandex developer cabinet **restrict it by HTTP Referer to our domains** (the
   production Mini App domain, plus `localhost` for development).
 - **Save the daily limit (100 requests/day on the free key):** the stadium page and the
-  team game / accept screens show `map/LocationCard.tsx` — a static card (address,
-  district, Moʻljal, "Yandex/Google Mapsʼda ochish" via Telegram `openLink`) — and mount
-  the Yandex map only after "Xaritani koʻrsatish". Only the owner's pickers (wizard,
+  team game / accept screens show `map/LocationCard.tsx` — one card: map, address,
+  district, Moʻljal, and "Yoʻnalishni koʻrsatish" (a sheet with Yandex / Google Maps routes,
+  via Telegram `openLink`). **The stadium page shows the live map at once** (`mapOpen`, the
+  owner's choice, 2026-12-09: every stadium view spends a map load); the team game and
+  accept screens show a drawn preview and mount the Yandex map only after "Xaritani
+  koʻrsatish". The pin is `lib/mapPin.ts` `PIN_HTML`, the same on Yandex and Leaflet. Only the owner's pickers (wizard,
   Maʼlumotlar) and the wizard's review load it directly. Team game screens read the
   pitch from `location` on the game detail and the challenge board.
 - **Lazy:** the script loads only when a screen with a map opens. With no key, or
