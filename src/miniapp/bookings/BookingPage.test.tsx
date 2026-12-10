@@ -285,6 +285,15 @@ describe('Booking detail', () => {
       makePayment({ bookingId: 'b1', paymentType: 'booking', status: 'failed', amount: 5_500_000 }),
     ])
 
+    it('offers no sharing or directions while the hold is unpaid', async () => {
+      const expiresAt = new Date(Date.now() + 5 * 60_000).toISOString()
+      stub(pending(expiresAt), { 'GET /api/payments/my': firstAttempt })
+      renderApp('/bookings/b1')
+      expect(await screen.findByText('Kutilmoqda')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Yoʻnalish' })).toBeNull()
+      expect(screen.queryByRole('button', { name: /Doʻstlarni taklif qilish/ })).toBeNull()
+    })
+
     it('shows the hold and pays it again for the amount of the first attempt', async () => {
       const expiresAt = new Date(Date.now() + 5 * 60_000).toISOString()
       const api = stub(pending(expiresAt), {

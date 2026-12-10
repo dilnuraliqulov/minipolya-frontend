@@ -37,8 +37,11 @@ import { bookingDay, bookingSoon, bookingTimeRange, bookingWhen, isAhead, isEnde
 
 const CANCELLABLE = new Set(['pending', 'confirmed'])
 const LIVE = new Set(['confirmed', 'completed'])
-/** A booking still to be played: worth sharing and finding the way to. */
-const LIVE_AHEAD = new Set(['pending', 'confirmed'])
+/**
+ * A booking still to be played: worth sharing and finding the way to. Not a `pending` one —
+ * an unpaid hold that may lapse in minutes is paid first, not shared.
+ */
+const LIVE_AHEAD = new Set(['confirmed'])
 
 /** Bron: one booking — time and place, payment, pay the rest, cancel. */
 export function BookingPage() {
