@@ -1,8 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { configureApiClient, createMemoryTokenStore } from '../../shared/api'
+import { configureApiClient, createMemoryTokenStore, createQueryClient } from '../../shared/api'
 import type { Booking } from '../api/bookings'
 import { isCashChosen } from '../bookings/cashChoice'
 import { SessionProvider } from '../auth/SessionProvider'
@@ -42,8 +42,10 @@ function renderDone(booking?: Booking, extra: Parameters<typeof stubApi>[0] = {}
   const router = createMemoryRouter(routes, {
     initialEntries: [{ pathname: '/checkout/done', state: booking ? { booking } : null }],
   })
+  // The app's own client, with its staleness: a page reached from here must not open on a
+  // booking this screen cached before paying or cancelling.
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={createQueryClient()}>
       <SessionProvider session={readySession()}>
         <ToastProvider>
           <RouterProvider router={router} />
@@ -256,6 +258,55 @@ describe('Band qilindi', () => {
     await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/bookings/${partial.id}`), {
       timeout: 5000,
     })
+  })
+
+  it('opens the booking’s page on the paid booking after paying the rest here', async () => {
+    const partial = makeBooking({
+      paymentStatus: 'partially_paid',
+      paidAmount: 5_500_000,
+      remainingAmount: 10_000_000,
+    })
+    const paid: Booking = {
+      ...partial,
+      paymentStatus: 'paid',
+      paidAmount: 15_500_000,
+      remainingAmount: 0,
+    }
+    let live: Booking = partial
+    const router = renderDone(partial, {
+      [`GET /api/bookings/${partial.id}`]: () => live,
+      'GET /api/cards': [makeCard({ id: 'c1' })],
+      'GET /api/payments/my': { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 },
+      [`POST /api/bookings/${partial.id}/pay-remainder`]: () => {
+        live = paid
+        return paid
+      },
+    })
+    fireEvent.click(await screen.findByRole('button', { name: 'Qolganini hozir toʻlash' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Qolganini toʻlash' })
+    fireEvent.click(await within(sheet).findByRole('button', { name: /Toʻlash · / }))
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/bookings/${partial.id}`))
+    await vi.waitFor(() => expect(screen.queryByText(/Qolgan/)).toBeNull())
+    expect(screen.queryByRole('button', { name: /toʻlash/i })).toBeNull()
+  })
+
+  it('opens the booking’s page on the cancelled booking after cancelling here', async () => {
+    const booking = makeBooking({ cancellationDeadline: '2099-11-05T15:00:00Z' })
+    let live: Booking = booking
+    const router = renderDone(booking, {
+      [`GET /api/bookings/${booking.id}`]: () => live,
+      [`POST /api/bookings/${booking.id}/cancel`]: () => {
+        live = { ...booking, status: 'cancelled_by_user' }
+        return live
+      },
+    })
+    fireEvent.click(await screen.findByRole('button', { name: /Bronni bekor qilish/ }))
+    const sheet = await screen.findByRole('dialog')
+    fireEvent.click(within(sheet).getByRole('button', { name: /bekor qilish/i }))
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/bookings/${booking.id}`))
+    await vi.waitFor(() =>
+      expect(screen.queryByRole('button', { name: /Bronni bekor qilish/ })).toBeNull(),
+    )
   })
 
   it('offers no calendar entry', async () => {

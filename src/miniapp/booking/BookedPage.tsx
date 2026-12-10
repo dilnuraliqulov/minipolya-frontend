@@ -1,10 +1,11 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { BellRing, CalendarClock, CircleCheck, MapPin } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { mediaUrl } from '../../shared/api'
 import { formatTime } from '../../shared/format'
-import type { Booking } from '../api/bookings'
+import { BOOKINGS_KEY, bookingKey, type Booking } from '../api/bookings'
 import type { StadiumDetail } from '../api/stadiums'
 import { BottomSheet, ButtonLink, Card, Header, Screen } from '../components'
 import { formatLongDate, formatMoney } from '../format'
@@ -48,6 +49,7 @@ function Booked({ booking: fromCheckout }: { booking: Booking }) {
   // The checkout's answer paints the screen at once; the live booking replaces it as soon as
   // it loads, so paying the rest or cancelling never works from a stale figure.
   const booking = useBooking(fromCheckout.id).data ?? fromCheckout
+  const toBooking = useToBooking(booking.id)
   const navigate = useNavigate()
   // Read once: whether the reminder is still ahead when the screen opens.
   const [openedAt] = useState(() => Date.now())
@@ -114,7 +116,7 @@ function Booked({ booking: fromCheckout }: { booking: Booking }) {
         open={cancelling}
         booking={booking}
         onClose={() => setCancelling(false)}
-        onDone={() => navigate(`/bookings/${booking.id}`, { replace: true })}
+        onDone={toBooking}
       />
 
       {reminded && (
@@ -189,13 +191,29 @@ function Payment({ booking }: { booking: Booking }) {
 }
 
 /**
+ * To the booking's own page after a payment or a cancellation here. The booking, the lists
+ * and the payment rows are marked stale first: this screen has just cached the booking, and
+ * its page would otherwise open on the figures from before — "Qolganini toʻlash" still
+ * offered for a rest already paid, or a cancelled booking still shown as confirmed.
+ */
+function useToBooking(id: string) {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: bookingKey(id) })
+    void queryClient.invalidateQueries({ queryKey: BOOKINGS_KEY })
+    void queryClient.invalidateQueries({ queryKey: ['payments', 'my'] })
+    navigate(`/bookings/${id}`, { replace: true })
+  }
+}
+
+/**
  * How the rest is paid; paying it in the app hands over to the booking's own page, since
  * these figures were the checkout's.
  */
 function Rest({ booking }: { booking: Booking }) {
-  const navigate = useNavigate()
   const [paying, setPaying] = useState(false)
-  const toBooking = () => navigate(`/bookings/${booking.id}`, { replace: true })
+  const toBooking = useToBooking(booking.id)
   return (
     <>
       <RestMethod booking={booking} mode="ask" onPayApp={() => setPaying(true)} />
