@@ -304,6 +304,19 @@ describe('Maydon — booking choice for captains', () => {
 
   it('a captain chooses between booking alone and finding an opponent', async () => {
     stub({
+      // The pitch price and the service fee apart: the card shows what the checkout charges.
+      [`GET /api/stadiums/${SID}/availability`]: {
+        stadiumId: SID,
+        stadiumName: 'Bunyodkor Arena',
+        date: DATE,
+        slots: [
+          makeSlot('20:00', {
+            pricePerHour: 15_000_000,
+            serviceFee: 500_000,
+            totalAmount: 15_500_000,
+          }),
+        ],
+      },
       'GET /api/users/me': {
         id: ME,
         name: 'Test User',
@@ -328,6 +341,7 @@ describe('Maydon — booking choice for captains', () => {
     fireEvent.click(screen.getByRole('button', { name: /Band qilish ·/ }))
     const sheet = await screen.findByRole('dialog', { name: 'Qanday band qilasiz?' })
     expect(sheet).toHaveTextContent('155 000 soʻm')
+    expect(sheet).not.toHaveTextContent('150 000 soʻm')
     expect(sheet).toHaveTextContent('Bu imkoniyat faqat jamoa sardorlari uchun mavjud.')
     expect(within(sheet).getByRole('button', { name: /Orqaga qaytish/ })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Raqib jamoa topaman/ }))

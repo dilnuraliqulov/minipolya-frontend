@@ -241,7 +241,9 @@ function StadiumContent({ stadium, header }: { stadium: StadiumDetail; header: R
           <BookingChoiceSheet
             open
             subtitle={`${stadium.name} · ${dayTitle(date)}, ${slotLabel(choosing.slot)}`}
-            priceText={formatMoney(choosing.slot.pricePerHour ?? 0)}
+            // What the checkout will charge for this hour (service fee included), not the bare
+            // pitch price — the same figure the pay button then shows.
+            priceText={formatMoney(choosing.slot.totalAmount ?? choosing.slot.pricePerHour ?? 0)}
             opponentTooLate={choosing.slot.teamGameTooLate === true}
             onClose={() => setChoosing(null)}
             onSelf={() => navigate(`/checkout?${choosing.query}`)}
