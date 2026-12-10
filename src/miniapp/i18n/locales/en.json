@@ -8,27 +8,6 @@
     "challengesTitle": "Teams looking for an opponent",
     "challengesAll": "See all",
     "captainAccepts": "Your captain can accept",
-    "whyUs": {
-      "label": "Why MiniPolya",
-      "roledescription": "carousel",
-      "close": "Close",
-      "verified": {
-        "title": "Verified pitches",
-        "text": "We check every pitch and sign a contract with its owner."
-      },
-      "payment": {
-        "title": "Secure payment",
-        "text": "With Uzcard and Humo. Cancel before the deadline and you get a full refund."
-      },
-      "opponent": {
-        "title": "Find an opposing team",
-        "text": "Create a game with your team and an opponent joins."
-      },
-      "quick": {
-        "title": "Book in 1 minute",
-        "text": "Pick a free time and book it right away."
-      }
-    },
     "otherDate": "Other date",
     "pickDateTitle": "Choose a date",
     "vs": "vs",
@@ -222,7 +201,6 @@
     "allCount": "Pitches · {{count}}",
     "foundCount": "Pitches found · {{count}}",
     "perHour": "UZS/hour",
-    "perHourShort": "/hour",
     "book": "Book",
     "more": "Show more",
     "emptyTitle": "No pitches yet",
@@ -237,7 +215,6 @@
     "chooseDistrict": "Choose a district",
     "apply": "Apply",
     "resetFilters": "Reset filters",
-    "freeSlots": "{{day}}: free hours — {{count}}",
     "noFreeSlots": "No free time on this day",
     "dayMonth": "{{month}} {{day}}",
     "freeCount": "Free hours: {{count}}",
@@ -637,8 +614,6 @@
     "challenges": "Teams looking for an opponent",
     "challengesEmpty": "No team is looking for an opponent right now.",
     "leaderAccepts": "Only the team captain can accept an announcement.",
-    "payNow": "Your team pays: {{amount}}",
-    "payFrom": "Your team pays: from {{amount}}",
     "accept": "Accept",
     "more": "Show more",
     "createTitle": "Create a team",

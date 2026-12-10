@@ -158,7 +158,6 @@ Placeholders such as `{{count}}` must stay as they are.
 | `stadiums.bannerText` | Toʻlov xavfsiz · Bekor qilish shartlari aniq | Оплата безопасна · Условия отмены понятны | Secure payment · Clear cancellation terms |
 | `stadiums.bannerClose` | Yopish | Закрыть | Close |
 | `stadiums.perHour` | soʻm/soat | сум/час | UZS/hour |
-| `stadiums.perHourShort` | /soat | /час | /hour |
 | `stadiums.book` | Band qilish | Забронировать | Book |
 | `stadiums.more` | Yana koʻrsatish | Показать ещё | Show more |
 | `stadiums.emptyTitle` | Hozircha maydonlar yoʻq | Пока нет полей | No pitches yet |
@@ -415,8 +414,6 @@ Placeholders such as `{{count}}` must stay as they are.
 | `team.challenges` | Raqib qidirayotgan jamoalar | Команды ищут соперника | Teams looking for an opponent |
 | `team.challengesEmpty` | Hozircha raqib qidirayotgan jamoa yoʻq. | Сейчас никто не ищет соперника. | No team is looking for an opponent right now. |
 | `team.leaderAccepts` | Chaqiriqlarni jamoa sardori qabul qiladi. | Вызовы принимает капитан команды. | The team captain accepts challenges. |
-| `team.payNow` | Jamoangiz toʻlaydi: {{amount}} | Ваша команда платит: {{amount}} | Your team pays: {{amount}} |
-| `team.payFrom` | Jamoangiz toʻlaydi: {{amount}}dan | Ваша команда платит: от {{amount}} | Your team pays: from {{amount}} |
 | `team.accept` | Qabul qilish | Принять | Accept |
 | `team.more` | Yana koʻrsatish | Показать ещё | Show more |
 | `team.createTitle` | Jamoa yaratish | Создание команды | Create a team |
@@ -924,27 +921,14 @@ Placeholders such as `{{count}}` must stay as they are.
 
 | Key | uz | ru | en |
 |---|---|---|---|
-| `home.whyUs.label` | Nega MiniPolya | Почему MiniPolya | Why MiniPolya |
-| `home.whyUs.roledescription` | karusel | карусель | carousel |
-| `home.whyUs.close` | Yopish | Закрыть | Close |
-| `home.whyUs.verified.title` | Tasdiqlangan maydonlar | Проверенные поля | Verified pitches |
-| `home.whyUs.verified.text` | Har bir maydonni tekshiramiz va egasi bilan shartnoma tuzamiz. | Мы проверяем каждое поле и заключаем договор с его владельцем. | We check every pitch and sign a contract with its owner. |
-| `home.whyUs.payment.title` | Xavfsiz toʻlov | Безопасная оплата | Secure payment |
-| `home.whyUs.payment.text` | Uzcard va Humo orqali. Belgilangan muddatgacha bekor qilsangiz, pul toʻliq qaytariladi. | Через Uzcard и Humo. При отмене до установленного срока деньги вернутся полностью. | With Uzcard and Humo. Cancel before the deadline and you get a full refund. |
-| `home.whyUs.opponent.title` | Raqib jamoa toping | Найдите команду-соперника | Find an opposing team |
-| `home.whyUs.opponent.text` | Jamoangiz bilan oʻyin yarating, raqib jamoa qoʻshiladi. | Создайте игру своей командой, соперник присоединится. | Create a game with your team and an opponent joins. |
-| `home.whyUs.quick.title` | 1 daqiqada bron | Бронь за 1 минуту | Book in 1 minute |
-| `home.whyUs.quick.text` | Boʻsh vaqtni tanlang va darhol band qiling. | Выберите свободное время и сразу забронируйте. | Pick a free time and book it right away. |
 | `home.otherDate` | Boshqa sana | Другая дата | Other date |
 | `home.pickDateTitle` | Sanani tanlang | Выберите дату | Choose a date |
 | `home.vs` | vs | vs | vs |
 | `home.opponentWanted` | Raqib kutilmoqda | Ждём соперника | Waiting for an opponent |
-| `stadiums.freeSlots` | {{day}} {{count}} ta boʻsh vaqt | {{day}}: свободно часов — {{count}} | {{day}}: free hours — {{count}} |
 | `stadiums.noFreeSlots` | Bu kunga boʻsh vaqt yoʻq | На этот день свободного времени нет | No free time on this day |
 | `stadiums.dayMonth` | {{day}}-{{month}} | {{day}} {{month}} | {{month}} {{day}} |
 | `stadiums.allTitle` | Maydonlar | Поля | Pitches |
 | `stadiums.allCount` | Maydonlar · {{count}} | Поля · {{count}} | Pitches · {{count}} |
-| `team.payFrom` | Jamoangiz toʻlaydi: {{amount}} dan | Ваша команда платит: от {{amount}} | Your team pays: from {{amount}} |
 | `phoneBanner.title` | Telefon raqamingizni ulashing | Поделитесь номером телефона | Share your phone number |
 | `phoneBanner.send` | Telegram orqali yuborish | Отправить через Telegram | Send via Telegram |
 | `phoneBanner.type` | Raqamni kiritish | Ввести номер | Type it in |
@@ -1011,7 +995,6 @@ Placeholders such as `{{count}}` must stay as they are.
 | `team.nextGame.title` | Keyingi oʻyin | Следующая игра | Next game |
 | `team.nextGame.opponent` | Raqib: {{name}} | Соперник: {{name}} | Opponent: {{name}} |
 | `team.nextGame.waiting` | Raqib kutilmoqda | Ждём соперника | Waiting for an opponent |
-| `team.nextGame.open` | Oʻyinga oʻtish | Перейти к игре | Open the game |
 | `team.inviteCard.title` | Aʼzo taklif qilish | Пригласить участника | Invite a member |
 | `team.inviteCard.text` | Havolani yuboring — doʻstlaringiz bir bosishda qoʻshiladi. | Отправьте ссылку — друзья присоединятся в одно касание. | Send the link — your friends join in one tap. |
 | `team.findOpponent` | Raqib qidirish | Найти соперника | Find an opponent |
