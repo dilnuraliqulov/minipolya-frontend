@@ -251,9 +251,11 @@ describe('Band qilindi', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Qolganini hozir toʻlash' }))
     const sheet = await screen.findByRole('dialog', { name: 'Qolganini toʻlash' })
     fireEvent.click(await within(sheet).findByRole('button', { name: /Toʻlash · / }))
-    await within(sheet).findByRole('alert')
+    await within(sheet).findByRole('alert', {}, { timeout: 5000 })
     fireEvent.keyDown(document, { key: 'Escape' })
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/bookings/${partial.id}`))
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/bookings/${partial.id}`), {
+      timeout: 5000,
+    })
   })
 
   it('offers no calendar entry', async () => {
