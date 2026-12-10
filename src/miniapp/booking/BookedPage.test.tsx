@@ -9,8 +9,8 @@ import { SessionProvider } from '../auth/SessionProvider'
 import { ToastProvider } from '../components/ToastProvider'
 import '../i18n'
 import { routes } from '../routes'
-import { stubApi } from '../test/api'
-import { makeBooking } from '../test/bookings'
+import { jsonResponse, stubApi } from '../test/api'
+import { makeBooking, makeCard } from '../test/bookings'
 import { installFakeTelegram, removeFakeTelegram } from '../test/fakeTelegram'
 import { makeDetail } from '../test/stadiums'
 import { readySession } from '../test/renderApp'
@@ -24,9 +24,11 @@ afterEach(() => {
 
 const STADIUM_ID = '018f3a2c-0000-7000-8000-0000000000a1'
 
-function renderDone(booking?: Booking) {
+function renderDone(booking?: Booking, extra: Parameters<typeof stubApi>[0] = {}) {
   stubApi({
     'GET /api/bookings': { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 },
+    // The live booking: the same as the checkout's unless a test says otherwise.
+    ...(booking ? { [`GET /api/bookings/${booking.id}`]: booking } : {}),
     [`GET /api/stadiums/${STADIUM_ID}`]: makeDetail({
       id: STADIUM_ID,
       address: 'Bunyodkor shoh koʻchasi 1',
@@ -34,6 +36,7 @@ function renderDone(booking?: Booking) {
       longitude: 69.2,
       phone: '+998901234567',
     }),
+    ...extra,
   })
   configureApiClient({ tokenStore: createMemoryTokenStore() })
   const router = createMemoryRouter(routes, {
@@ -214,6 +217,43 @@ describe('Band qilindi', () => {
       expect.stringContaining('/api/uploads/cover.jpg'),
     )
     expect(screen.getByText('Mirobod tumani')).toBeInTheDocument()
+  })
+
+  it('replaces the checkout’s figures with the live booking once it loads', async () => {
+    const partial = makeBooking({
+      paymentStatus: 'partially_paid',
+      paidAmount: 5_500_000,
+      remainingAmount: 10_000_000,
+    })
+    renderDone(partial, {
+      [`GET /api/bookings/${partial.id}`]: {
+        ...partial,
+        paymentStatus: 'paid',
+        paidAmount: 15_500_000,
+        remainingAmount: 0,
+      },
+    })
+    await vi.waitFor(() => expect(screen.queryByText('Qolgan toʻlov')).toBeNull())
+    expect(screen.queryByRole('button', { name: 'Qolganini hozir toʻlash' })).toBeNull()
+  })
+
+  it('sends an unclear remainder payment to the booking’s page instead of offering it again', async () => {
+    const partial = makeBooking({
+      paymentStatus: 'partially_paid',
+      paidAmount: 5_500_000,
+      remainingAmount: 10_000_000,
+    })
+    const router = renderDone(partial, {
+      'GET /api/cards': [makeCard({ id: 'c1' })],
+      [`POST /api/bookings/${partial.id}/pay-remainder`]: () =>
+        jsonResponse(500, null, 'Internal server error'),
+    })
+    fireEvent.click(await screen.findByRole('button', { name: 'Qolganini hozir toʻlash' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Qolganini toʻlash' })
+    fireEvent.click(await within(sheet).findByRole('button', { name: /Toʻlash · / }))
+    await within(sheet).findByRole('alert')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/bookings/${partial.id}`))
   })
 
   it('offers no calendar entry', async () => {

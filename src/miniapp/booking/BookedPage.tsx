@@ -16,6 +16,7 @@ import {
 } from '../bookings/BookingActions'
 import { CancelSheet } from '../bookings/CancelSheet'
 import { PayRemainderSheet } from '../bookings/PayRemainderSheet'
+import { useBooking } from '../bookings/queries'
 import { RefundLine } from '../bookings/RefundLine'
 import { bookingDay, bookingTimeRange, isAhead } from '../bookings/when'
 import { useStadium } from '../stadiums/queries'
@@ -42,8 +43,11 @@ export function BookedPage() {
   return <Booked booking={booking} />
 }
 
-function Booked({ booking }: { booking: Booking }) {
+function Booked({ booking: fromCheckout }: { booking: Booking }) {
   const { t } = useTranslation()
+  // The checkout's answer paints the screen at once; the live booking replaces it as soon as
+  // it loads, so paying the rest or cancelling never works from a stale figure.
+  const booking = useBooking(fromCheckout.id).data ?? fromCheckout
   const navigate = useNavigate()
   // Read once: whether the reminder is still ahead when the screen opens.
   const [openedAt] = useState(() => Date.now())
@@ -200,8 +204,10 @@ function Rest({ booking }: { booking: Booking }) {
         booking={booking}
         onClose={(outcome) => {
           setPaying(false)
-          // Still being confirmed: the booking's page follows it until it settles.
-          if (outcome === 'checking') toBooking()
+          // Only a card that said no may be tried again here. Anything else — still being
+          // confirmed, no clear answer, the hold gone — goes to the booking's own page,
+          // which follows the payment until it settles and never offers a blind retry.
+          if (outcome !== 'idle' && outcome !== 'declined') toBooking()
         }}
         onPaid={toBooking}
       />
