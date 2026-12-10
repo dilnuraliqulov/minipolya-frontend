@@ -76,6 +76,33 @@ requests neither and shows no "Yaqin atrofda" or "Boʻsh maydonlar" section
 yet. R31 shipped on backend branch `feature/start-banner` (under Done). R27 was superseded by the per-slot
 `depositAmount` / `remainderAmount`; R30 and R33 shipped (all under Done).
 
+### R50 — When the bot will remind the player, on the booking
+
+**What's needed**
+"Broningiz tasdiqlandi" promises "Oʻyindan oldin botda eslatamiz" only when the reminder
+will really be sent. The client decides that today with a copy of the backend's
+`ReminderJob` window (`REMINDER_LEAD_MS` = 150 minutes in `booking/BookedPage.tsx`: the
+job runs every 30 minutes and picks starts 1.5–2.5 hours ahead, so a booking starting
+sooner is never reminded). That is a business rule living in TypeScript: if the job's
+timing changes, the promise is silently wrong.
+
+**Which screen needs it**
+Mini App player — Bron tasdiqlandi (and the booking's own page, if it shows the reminder).
+
+**Proposed endpoint**
+`BookingResponse` — logged-in user, on `POST /api/bookings`, `GET /api/bookings/{id}` and
+the list. One new optional field, omitted when no reminder will be sent (`NON_NULL`):
+
+| Field | Type | Notes |
+|---|---|---|
+| `reminderAt` | string, ISO-8601 **UTC** | when the bot will send the reminder; absent when it will not (too close to the start, already sent, not confirmed) |
+
+Error cases — none; it is a read-only field.
+
+**Priority**
+Low — the line is correct today; this removes the copied rule. When it ships, the client
+shows the line from `reminderAt` and drops `REMINDER_LEAD_MS`.
+
 ### R46 — The pitch's size on the stadium detail
 
 **What's needed**

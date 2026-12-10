@@ -1375,8 +1375,9 @@ the three. `membersCanInvite` is audited `TEAM_INVITE_SHARING_CHANGED`.
 
 ### `GET /api/teams/{id}` — user
 
-**Response** — `TeamDetailResponse`, including `level`, `gamesPlayed` (confirmed
-team games of this team whose hour has started) and `upcomingGame` (the soonest
+**Response** — `TeamDetailResponse`, including `level`, `gamesPlayed` (team games
+of this team whose hour has started, `confirmed` or — once `GameCompletionJob` has
+closed them — `completed`; backend `e51a6f5`) and `upcomingGame` (the soonest
 waiting or confirmed team game ahead of it, absent when there is none). Any
 logged-in user may read any team (no membership check).
 
