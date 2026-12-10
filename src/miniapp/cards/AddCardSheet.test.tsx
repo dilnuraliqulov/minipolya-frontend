@@ -54,6 +54,18 @@ async function toCodeStep() {
 }
 
 describe('AddCardSheet', () => {
+  it('says the card is not kept before the number is typed, once', () => {
+    stubApi({})
+    setup()
+    const privacy = screen.getAllByText('Karta maʼlumotlari MiniPolyaʼda saqlanmaydi.')
+    expect(privacy).toHaveLength(1)
+    const number = screen.getByLabelText('Karta raqami')
+    // Above the number field, so the keyboard never covers it.
+    expect(
+      privacy[0]!.compareDocumentPosition(number) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it('moves on to the expiry once 16 valid digits are typed', () => {
     stubApi({})
     setup()
