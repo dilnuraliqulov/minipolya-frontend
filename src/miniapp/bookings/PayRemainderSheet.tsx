@@ -2,7 +2,12 @@ import { Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { payBooking, payRemainder, type Booking } from '../api/bookings'
-import { declineMessageKey, errorTone } from '../api/errors'
+import {
+  declineMessageKey,
+  errorTone,
+  isUnclearPaymentKey,
+  unclearPaymentMessageKey,
+} from '../api/errors'
 import { AddCardSheet } from '../cards/AddCardSheet'
 import { CardRow } from '../cards/CardRow'
 import { useCards } from '../cards/queries'
@@ -88,16 +93,24 @@ function OpenPayRemainder({
     void payment.pay(() => payRemainder(booking.id, card.id), { paymentType: 'remainder' })
   }
 
+  // No clear answer to the charge: it may have gone through, so it is not offered again —
+  // the sheet only goes back, and reports it as still being checked, so the page behind it
+  // holds its own pay button until the booking says where the payment stands.
+  const unclear = state.kind === 'failed' && isUnclearPaymentKey(state.errorKey)
+  const outcome: PaymentState['kind'] = unclear ? 'checking' : state.kind
+
   const problem =
-    state.kind === 'declined'
-      ? t(declineMessageKey(state.reason))
-      : state.kind === 'checking'
-        ? t('checkout.checkingText')
-        : state.kind === 'holdExpired'
-          ? t('checkout.holdExpiredText')
-          : state.kind === 'failed'
-            ? (state.message ?? t(state.errorKey))
-            : null
+    state.kind === 'failed' && unclear
+      ? t(unclearPaymentMessageKey(state.errorKey))
+      : state.kind === 'declined'
+        ? t(declineMessageKey(state.reason))
+        : state.kind === 'checking'
+          ? t('checkout.checkingText')
+          : state.kind === 'holdExpired'
+            ? t('checkout.holdExpiredText')
+            : state.kind === 'failed'
+              ? (state.message ?? t(state.errorKey))
+              : null
 
   return (
     <>
@@ -105,11 +118,11 @@ function OpenPayRemainder({
         open={!adding}
         title={mode === 'pending' ? t('booking.payPendingTitle') : t('booking.payRestTitle')}
         onClose={() => {
-          if (!paying) onClose(state.kind)
+          if (!paying) onClose(outcome)
         }}
         actions={
-          state.kind === 'checking' || state.kind === 'holdExpired' ? (
-            <Button variant="secondary" onClick={() => onClose(state.kind)}>
+          state.kind === 'checking' || state.kind === 'holdExpired' || unclear ? (
+            <Button variant="secondary" onClick={() => onClose(outcome)}>
               {t('cards.back')}
             </Button>
           ) : (
@@ -157,7 +170,15 @@ function OpenPayRemainder({
               <p className="text-sm text-secondary">{t('checkout.addCardFirst')}</p>
             )}
             {problem && (
-              <Notice tone={state.kind === 'failed' ? errorTone(state.errorKey) : 'danger'}>
+              <Notice
+                tone={
+                  unclear
+                    ? 'warning'
+                    : state.kind === 'failed'
+                      ? errorTone(state.errorKey)
+                      : 'danger'
+                }
+              >
                 {problem}
               </Notice>
             )}

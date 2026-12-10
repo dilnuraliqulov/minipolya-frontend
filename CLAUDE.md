@@ -616,14 +616,17 @@ ahead, the backend's 4-week window (`app.booking.max-weeks-ahead`).
 (`usePayment`). A declined card is **HTTP 200** with `paymentStatus: unpaid`;
 the payment row in `GET /api/payments/my` tells `failed` (declined) from
 `processing` (polled 5 × 3 s, then "Toʻlov tekshirilmoqda" — never shown as
-a failure). Only a request that errored offers "Qayta urinish"; retrying a
-declined booking waits for R28. The hold countdown reads `expiresAt`.
+a failure). Only a request the backend clearly refused (a 4xx) offers "Qayta
+urinish"; a declined card pays the same held booking again (R28). The hold
+countdown reads `expiresAt`.
 
 **Unclear payment outcomes.** After a money request with no clear answer
 (no response, 5xx, a payment step still being confirmed —
-`isUnclearPaymentError` in `api/errors.ts`) the app never offers a retry: it
-shows `UnclearOutcome` ("Natijani tekshiring" → Oʻyinlarim) and refreshes the
-lists. Only a declined card may be retried with another card.
+`isUnclearPaymentError` / `isUnclearPaymentKey` in `api/errors.ts`) the app never
+offers a retry: the checkout, team game and accept screens show `UnclearOutcome`
+("Natijani tekshiring" → Oʻyinlarim) and refresh the lists; the pay-the-rest sheet
+only goes back ("Ortga"), reported as still being checked. Only a declined card
+may be retried with another card.
 
 **Owner mode** (`/owner/*`, entered from Profil → Ega rejimi) shows the
 **owner's own prices**; amounts the owner types are soʻm → `somToTiyin`.

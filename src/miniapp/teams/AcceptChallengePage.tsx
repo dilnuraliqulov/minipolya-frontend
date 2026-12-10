@@ -270,7 +270,7 @@ function AcceptForm({
   if (accept.isError && isUnclearPaymentError(accept.error)) {
     return (
       <Screen header={header}>
-        <UnclearOutcome error={accept.error} />
+        <UnclearOutcome errorKey={errorMessageKey(accept.error)} />
       </Screen>
     )
   }

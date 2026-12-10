@@ -253,8 +253,12 @@ describe('Band qilindi', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Qolganini hozir toʻlash' }))
     const sheet = await screen.findByRole('dialog', { name: 'Qolganini toʻlash' })
     fireEvent.click(await within(sheet).findByRole('button', { name: /Toʻlash · / }))
-    await within(sheet).findByRole('alert', {}, { timeout: 5000 })
-    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(await within(sheet).findByRole('alert', {}, { timeout: 5000 })).toHaveTextContent(
+      /qayta urinmang/,
+    )
+    // No second charge from the sheet: only "Ortga".
+    expect(within(sheet).queryByRole('button', { name: /Toʻlash · / })).toBeNull()
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Ortga' }))
     await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/bookings/${partial.id}`), {
       timeout: 5000,
     })

@@ -490,18 +490,45 @@ describe('Checkout', () => {
     await vi.waitFor(() => expect(api.queries(AVAILABILITY).length).toBeGreaterThan(before))
   })
 
-  it('offers Qayta urinish after a network error and re-posts once', async () => {
+  it('after a network error sends the player to check, never to pay again', async () => {
+    const api = stub({
+      [BOOK]: () => {
+        throw new TypeError('Failed to fetch')
+      },
+    })
+    renderApp(URL)
+    fireEvent.click(await payButton())
+    expect(await screen.findByRole('heading', { name: 'Natijani tekshiring' })).toBeInTheDocument()
+    expect(screen.getByText(/qayta urinmang/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Oʻyinlarimga oʻtish' })).toHaveAttribute(
+      'href',
+      '/games',
+    )
+    expect(screen.queryByRole('button', { name: 'Qayta urinish' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /toʻlab, bron qilish/ })).toBeNull()
+    expect(api.calls(BOOK)).toHaveLength(1)
+  })
+
+  it('after a server error the same: the booking may exist, so it is not posted again', async () => {
+    const api = stub({ [BOOK]: () => jsonResponse(500, null, 'Internal server error') })
+    renderApp(URL)
+    fireEvent.click(await payButton())
+    expect(await screen.findByRole('heading', { name: 'Natijani tekshiring' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Qayta urinish' })).toBeNull()
+    expect(api.calls(BOOK)).toHaveLength(1)
+  })
+
+  it('still offers Qayta urinish after a clear refusal', async () => {
     let calls = 0
     const api = stub({
       [BOOK]: () => {
         calls += 1
-        if (calls === 1) throw new TypeError('Failed to fetch')
-        return makeBooking()
+        return calls === 1 ? jsonResponse(400, null, 'Invalid request') : makeBooking()
       },
     })
     const { router } = renderApp(URL)
     fireEvent.click(await payButton())
-    expect(await screen.findByRole('alert')).toHaveTextContent('Internet aloqasi yoʻq')
+    await screen.findByRole('alert')
     fireEvent.click(screen.getByRole('button', { name: 'Qayta urinish' }))
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/checkout/done'))
     expect(api.calls(BOOK)).toHaveLength(2)

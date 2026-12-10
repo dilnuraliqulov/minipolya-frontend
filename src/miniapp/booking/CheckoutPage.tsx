@@ -26,7 +26,7 @@ import {
   type PaymentOption,
 } from '../api/bookings'
 import type { SavedCard } from '../api/cards'
-import { declineMessageKey, errorTone } from '../api/errors'
+import { declineMessageKey, errorTone, isUnclearPaymentKey } from '../api/errors'
 import { isAvailable } from '../api/missing'
 import {
   getAvailability,
@@ -38,6 +38,7 @@ import { useLoginUser } from '../auth/sessionContext'
 import { AddCardSheet } from '../cards/AddCardSheet'
 import { CardRow } from '../cards/CardRow'
 import { useCards } from '../cards/queries'
+import { UnclearOutcome } from '../games/UnclearOutcome'
 import {
   BottomBar,
   Button,
@@ -247,21 +248,27 @@ function CheckoutForm({
   // R48: the slot's own refund deadline, from the backend; until it ships, the general note.
   const deadline = isAvailable(SLOT_CANCELLATION_DEADLINE) ? slot.cancellationDeadline : undefined
 
+  // No clear answer to the charge (no response, a server error, a payment still being
+  // settled): it may have gone through, so it is never offered again — the player checks
+  // Oʻyinlarim instead. A retry could charge twice, or meet a 409 for the player's own hour.
+  const unclear = state.kind === 'failed' && isUnclearPaymentKey(state.errorKey)
+
   useEffect(() => {
     // The hold (or the unsettled payment) now occupies the hour: drop the cached
     // "free" so the stadium page shows the truth when the player goes back.
-    if (state.kind === 'declined' || state.kind === 'checking') {
+    if (state.kind === 'declined' || state.kind === 'checking' || unclear) {
       void queryClient.invalidateQueries({
         queryKey: availabilityKey(params.stadiumId, params.date),
       })
     }
+    if (unclear) void queryClient.invalidateQueries({ queryKey: BOOKINGS_KEY })
     if (state.kind !== 'success') return
     void queryClient.invalidateQueries({ queryKey: BOOKINGS_KEY })
     void queryClient.invalidateQueries({
       queryKey: availabilityKey(params.stadiumId, params.date),
     })
     navigate('/checkout/done', { replace: true, state: { booking: state.booking } })
-  }, [state, queryClient, navigate, params.stadiumId, params.date])
+  }, [state, unclear, queryClient, navigate, params.stadiumId, params.date])
 
   const pay = () => {
     if (!card) return
@@ -363,6 +370,14 @@ function CheckoutForm({
             </ButtonLink>
           </div>
         </StateView>
+      </Screen>
+    )
+  }
+
+  if (state.kind === 'failed' && unclear) {
+    return (
+      <Screen header={header}>
+        <UnclearOutcome errorKey={state.errorKey} />
       </Screen>
     )
   }

@@ -204,7 +204,7 @@ function Opponent({ params }: { params: CheckoutParams }) {
   if (create.isError && isUnclearPaymentError(create.error)) {
     return (
       <Screen header={header}>
-        <UnclearOutcome error={create.error} />
+        <UnclearOutcome errorKey={errorMessageKey(create.error)} />
       </Screen>
     )
   }
