@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import i18n from '../i18n'
-import { bookingWhen } from './when'
+import { bookingSoon, bookingWhen } from './when'
 
 afterEach(async () => {
   await i18n.changeLanguage('uz')
@@ -48,5 +48,14 @@ describe('bookingWhen', () => {
         afterMidnight: true,
       }),
     ).toBe(`Dushanba, 16-noyabr · 00:00${WJ}–${WJ}01:00`)
+  })
+})
+
+describe('bookingSoon', () => {
+  it('says Bugun / Ertaga by the real Tashkent date, and nothing further out', () => {
+    // 2026-11-06 20:00 Tashkent; an hour after midnight already falls on the 7th.
+    expect(bookingSoon({ startsAt: '2026-11-06T15:00:00Z' }, '2026-11-06')).toBe('Bugun')
+    expect(bookingSoon({ startsAt: '2026-11-06T20:00:00Z' }, '2026-11-06')).toBe('Ertaga')
+    expect(bookingSoon({ startsAt: '2026-11-08T15:00:00Z' }, '2026-11-06')).toBeNull()
   })
 })

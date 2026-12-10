@@ -1,6 +1,7 @@
 import { mediaUrl } from '../../shared/api'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  CalendarCheck,
   CalendarX,
   ChevronRight,
   CircleAlert,
@@ -15,7 +16,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { tashkentToday } from '../../shared/format'
+import { formatTime, tashkentToday } from '../../shared/format'
 import {
   BOOKINGS_KEY,
   createBooking,
@@ -25,7 +26,13 @@ import {
 } from '../api/bookings'
 import type { SavedCard } from '../api/cards'
 import { declineMessageKey, errorTone } from '../api/errors'
-import { getAvailability, type StadiumDetail, type TimeSlot } from '../api/stadiums'
+import { isAvailable } from '../api/missing'
+import {
+  getAvailability,
+  SLOT_CANCELLATION_DEADLINE,
+  type StadiumDetail,
+  type TimeSlot,
+} from '../api/stadiums'
 import { useLoginUser } from '../auth/sessionContext'
 import { AddCardSheet } from '../cards/AddCardSheet'
 import { CardRow } from '../cards/CardRow'
@@ -42,13 +49,14 @@ import {
   StateView,
   Notice,
 } from '../components'
-import { formatMoney } from '../format'
+import { formatLongDate, formatMoney } from '../format'
+import { isAhead } from '../bookings/when'
 import { useGoBack } from '../lib/useGoBack'
 import { useCountdown } from '../payment/useCountdown'
 import { usePayment } from '../payment/usePayment'
 import { usePhoneGate } from '../phone/usePhoneGate'
 import { useMe } from '../profile/queries'
-import { dayTitle, slotLabel, slotStartsAt, weekdayOf } from '../stadiums/dates'
+import { dayTitle, nextDate, slotLabel, slotStartsAt, weekdayOf } from '../stadiums/dates'
 import { formatLabel } from '../stadiums/labels'
 import { availabilityKey, useStadium } from '../stadiums/queries'
 import { parseCheckoutParams, type CheckoutParams } from './checkoutParams'
@@ -234,6 +242,8 @@ function CheckoutForm({
   const phone = usePhoneGate()
   const needsPhone = me.data?.phoneVerified === false
   const holdOver = (held !== null && hold.expired && !paying) || state.kind === 'holdExpired'
+  // R48: the slot's own refund deadline, from the backend; until it ships, the general note.
+  const deadline = isAvailable(SLOT_CANCELLATION_DEADLINE) ? slot.cancellationDeadline : undefined
 
   useEffect(() => {
     // The hold (or the unsettled payment) now occupies the hour: drop the cached
@@ -398,6 +408,7 @@ function CheckoutForm({
       ) : needsPhone ? (
         <>
           <Notice tone="info">{t('phone.checkoutNote')}</Notice>
+          {deadline && <CancelLine deadline={deadline} />}
           <PayNowLine amount={amount} />
           <Button haptic disabled={!card || phone.busy} onClick={() => phone.share(pay)}>
             {t('phone.shareAndContinue')}
@@ -405,6 +416,7 @@ function CheckoutForm({
         </>
       ) : (
         <>
+          {deadline && <CancelLine deadline={deadline} />}
           <PayNowLine amount={amount} />
           <Button haptic disabled={!card || phone.busy} onClick={pay}>
             {t('checkout.payAndBook', { amount: formatMoney(amount) })}
@@ -518,12 +530,14 @@ function CheckoutForm({
         <Notice tone={errorTone(state.errorKey)}>{state.message ?? t(state.errorKey)}</Notice>
       )}
 
-      <Card className="flex gap-3 p-3">
-        <Info size={18} className="mt-0.5 shrink-0 text-link" aria-hidden />
-        <p className="text-sm text-secondary">
-          {t('checkout.cancelNote', { hours: stadium.cancellationPolicy.cancellationHours })}
-        </p>
-      </Card>
+      {!deadline && (
+        <Card className="flex gap-3 p-3">
+          <Info size={18} className="mt-0.5 shrink-0 text-link" aria-hidden />
+          <p className="text-sm text-secondary">
+            {t('checkout.cancelNote', { hours: stadium.cancellationPolicy.cancellationHours })}
+          </p>
+        </Card>
+      )}
 
       {phone.sheet}
       <AddCardSheet
@@ -562,10 +576,18 @@ function Summary({
     slot.afterMidnight === true
       ? ' ' + t('bookings.workingNight', { weekday: weekdayOf(date).toLocaleLowerCase() })
       : ''
-  const rows: Array<[string, string]> = [
-    [t('checkout.date'), dayTitle(realDate) + night],
-    [t('checkout.gameTime'), slotLabel(slot)],
-    [t('checkout.duration'), t('checkout.oneHour')],
+  // "Bugun" / "Ertaga" beside the date, against Tashkent's today.
+  const today = tashkentToday()
+  const soon =
+    realDate === today
+      ? t('slots.today')
+      : realDate === nextDate(today)
+        ? t('slots.tomorrow')
+        : null
+  const rows: Array<[string, string, string | null]> = [
+    [t('checkout.date'), dayTitle(realDate) + night, soon],
+    [t('checkout.gameTime'), slotLabel(slot), null],
+    [t('checkout.duration'), t('checkout.oneHour'), null],
   ]
   return (
     <Card className="flex flex-col gap-3 p-4">
@@ -590,13 +612,45 @@ function Summary({
         </div>
       </div>
       <dl className="flex flex-col gap-2 border-t border-border pt-3">
-        {rows.map(([label, value]) => (
+        {rows.map(([label, value, tag]) => (
           <div key={label} className="flex justify-between gap-3 text-base">
             <dt className="text-secondary">{label}</dt>
-            <dd className="text-right text-primary">{value}</dd>
+            <dd className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-right text-primary">
+              {tag && (
+                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-link-text">
+                  {tag}
+                </span>
+              )}
+              {value}
+            </dd>
           </div>
         ))}
       </dl>
     </Card>
+  )
+}
+
+/**
+ * Above the pay button (R48): free cancellation until the backend's deadline for this hour,
+ * or — once that has passed — that this payment is not refunded. Nothing is worked out here.
+ */
+function CancelLine({ deadline }: { deadline: string }) {
+  const { t } = useTranslation()
+  if (isAhead(deadline)) {
+    return (
+      <p className="flex items-center gap-2 px-1 text-sm text-success-text">
+        <CalendarCheck size={16} className="shrink-0" aria-hidden />
+        {t('checkout.freeCancelUntil', {
+          date: formatLongDate(deadline),
+          time: formatTime(deadline),
+        })}
+      </p>
+    )
+  }
+  return (
+    <p className="flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-sm text-warning-text">
+      <CircleAlert size={16} className="mt-0.5 shrink-0" aria-hidden />
+      {t('checkout.noRefundWarning')}
+    </p>
   )
 }

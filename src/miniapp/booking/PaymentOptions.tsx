@@ -38,7 +38,7 @@ export function PaymentOptions({
   reason?: MinimumReason
   disabled?: boolean
   /**
-   * The booking checkout's larger cards: the minimum "Tavsiya etiladi", its amount large with
+   * The booking checkout's larger cards: the minimum's amount large with
    * "Hozir toʻlaysiz", the rest on its own row, and "Tanlangan" on the chosen one.
    */
   detailed?: boolean
@@ -60,7 +60,6 @@ export function PaymentOptions({
             id={`${id}-MINIMUM`}
             title={t('checkout.minimumTitle')}
             amount={formatMoney(deposit)}
-            badge={t('checkout.recommended')}
             checked={value === 'MINIMUM'}
             disabled={disabled}
             onSelect={() => onChange('MINIMUM')}
@@ -213,12 +212,11 @@ function OptionCard({
   )
 }
 
-/** One option in the booking checkout: title (and badge), the amount large, then details. */
+/** One option in the booking checkout: title, the amount large, then details. */
 function DetailedCard({
   id,
   title,
   amount,
-  badge,
   checked,
   disabled,
   onSelect,
@@ -227,7 +225,6 @@ function DetailedCard({
   id: string
   title: string
   amount: string
-  badge?: string
   checked: boolean
   disabled?: boolean
   /** Absent: a lone card with nothing to choose (not a radio). */
@@ -237,15 +234,8 @@ function DetailedCard({
   const { t } = useTranslation()
   const body = (
     <>
-      <span className="flex items-center justify-between gap-3">
-        <span id={id} className="text-md font-semibold text-primary">
-          {title}
-        </span>
-        {badge && (
-          <span className="shrink-0 rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success-text">
-            {badge}
-          </span>
-        )}
+      <span id={id} className="text-md font-semibold text-primary">
+        {title}
       </span>
       <span
         id={`${id}-amount`}

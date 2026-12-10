@@ -15,7 +15,8 @@ import { formatMoney } from '../format'
  * While a card payment of it is still being checked (`paymentState === 'processing'`) the
  * outstanding amount is badged "Toʻlov tekshirilmoqda" rather than "Toʻlanmagan": nothing is
  * known to be unpaid yet, and the money has usually already left the card — ATMOS answers
- * the confirmation with a connection error for payments it has in fact taken. The page polls
+ * the confirmation with a connection error for payments it has in fact taken. Before the game
+ * the rest reads "Oʻyin kuni toʻlanadi" — it is due then, nothing is late. The page polls
  * while that lasts (`useBooking`), so the badge resolves by itself.
  */
 export function PaymentSummary({ booking, children }: { booking: Booking; children?: ReactNode }) {
@@ -29,6 +30,9 @@ export function PaymentSummary({ booking, children }: { booking: Booking; childr
   // waiting for its first payment, which is the case with no remainder card above it.
   const checking = booking.paymentState === 'processing' && !ended && state === null
   const cash = booking.paidInCash ?? 0
+  // A deposit with the game still ahead: the rest is simply due on the day, not overdue.
+  // "Toʻlanmagan" is kept for a game already played, or the owner's own "not paid" mark.
+  const dueOnDay = state === 'remainder' && booking.status === 'confirmed'
   return (
     <Card className="flex flex-col gap-3 p-4" role="region" aria-labelledby="booking-payment">
       <h3
@@ -81,8 +85,12 @@ export function PaymentSummary({ booking, children }: { booking: Booking; childr
             <dt className="text-secondary">{t('booking.remaining')}</dt>
             <dd className="flex items-center gap-2 font-semibold text-primary">
               {formatMoney(booking.remainingAmount)}
-              <Badge tone={checking ? 'neutral' : 'warning'}>
-                {checking ? t('checkout.checkingTitle') : t('booking.unpaid')}
+              <Badge tone={checking || dueOnDay ? 'neutral' : 'warning'}>
+                {checking
+                  ? t('checkout.checkingTitle')
+                  : dueOnDay
+                    ? t('booking.dueOnGameDay')
+                    : t('booking.unpaid')}
               </Badge>
             </dd>
           </div>

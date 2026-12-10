@@ -1359,3 +1359,65 @@ Removed: `team.join.later` (`team.inviteCard.*` stays: the redesigned Jamoam use
 | `stadium.distanceM` | {{value}} m | {{value}} м | {{value}} m |
 | `stadium.fieldSizeRow` | Maydon oʻlchami | Размер поля | Pitch size |
 | `stadium.fieldSize` | {{length}} × {{width}} m | {{length}} × {{width}} м | {{length}} × {{width}} m |
+
+## Checkout and "Broningiz tasdiqlandi": clearer terms, directions, invite (2026-12-10)
+
+Removed: `checkout.recommended` ("Tavsiya etiladi").
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `checkout.serviceFeeAbout` | Xizmat haqi nima? | Что такое сервисный сбор? | What is the service fee? |
+| `checkout.serviceFeeInfo` | Xizmat haqi MiniPolya platformasi uchun: onlayn bron, xavfsiz karta orqali toʻlov va qoʻllab-quvvatlash. | Сервисный сбор идёт платформе MiniPolya: онлайн-бронирование, безопасная оплата картой и поддержка. | The service fee goes to the MiniPolya platform: online booking, secure card payment and support. |
+| `checkout.freeCancelUntil` | {{date}}, {{time}} gacha bepul bekor qilish mumkin | Бесплатная отмена до {{date}}, {{time}} | Free cancellation until {{date}}, {{time}} |
+| `checkout.noRefundWarning` | Bekor qilish muddati oʻtgan: bu bron bekor qilinsa, toʻlov qaytarilmaydi. | Срок бесплатной отмены прошёл: при отмене этой брони оплата не возвращается. | The free cancellation period has passed: if this booking is cancelled, the payment is not refunded. |
+| `booked.directions` | Yoʻnalish | Маршрут | Directions |
+| `booked.invite` | Doʻstlarni taklif qilish | Пригласить друзей | Invite friends |
+| `booked.shareText` | Futbol: {{stadium}}, {{when}}. Qoʻshiling! ⚽ | Футбол: {{stadium}}, {{when}}. Присоединяйтесь! ⚽ | Football: {{stadium}}, {{when}}. Join us! ⚽ |
+| `booked.reminder` | Oʻyindan 2 soat oldin Telegramʼda eslatamiz | Напомним в Telegram за 2 часа до игры | We will remind you in Telegram 2 hours before the game |
+| `booked.terms` | Bekor qilish shartlari | Условия отмены | Cancellation terms |
+
+## "Broningiz tasdiqlandi": photo, date and time, payment details, next step, calendar (2026-12-10)
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `booked.dateLabel` | Sana | Дата | Date |
+| `booked.timeLabel` | Vaqt | Время | Time |
+| `booked.paymentTitle` | Toʻlov tafsilotlari | Детали оплаты | Payment details |
+| `booked.totalRow` | Umumiy summa | Общая сумма | Total |
+| `booked.progress` | Toʻlov holati | Статус оплаты | Payment status |
+| `booked.depositPaid` | Depozit toʻlangan | Предоплата внесена | Deposit paid |
+| `booked.progressValue` | {{paid}} / {{total}} | {{paid}} / {{total}} | {{paid}} / {{total}} |
+| `booked.calendarTitle` | Futbol: {{stadium}} | Футбол: {{stadium}} | Football: {{stadium}} |
+
+Removed: `booked.waiting`, `booked.timeRow` (the screen now shows the stadium's name and separate Sana / Vaqt).
+
+### The same screen: how the rest is paid, and a list of actions (2026-12-10)
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `booked.subtitle` | Maydon siz uchun band qilindi. Endi jamoangizni yigʻing! | Поле забронировано за вами. Теперь соберите команду! | The pitch is yours. Now get your team together! |
+| `booked.methodTitle` | Qolgan toʻlov usulini tanlang | Выберите способ оплаты остатка | Choose how to pay the rest |
+| `booked.methodApp` | Ilova orqali toʻlash | Оплатить в приложении | Pay in the app |
+| `booked.methodAppSub` | Saqlangan Uzcard yoki Humo karta bilan | Сохранённой картой Uzcard или Humo | With a saved Uzcard or Humo card |
+| `booked.methodCash` | Stadionda naqd toʻlash | Наличными на стадионе | Pay cash at the stadium |
+| `booked.methodCashSub` | Oʻyinga kelganda stadion egasiga | Владельцу стадиона, когда придёте на игру | To the stadium owner when you arrive |
+| `booked.payRestNow` | Qolganini hozir toʻlash | Оплатить остаток сейчас | Pay the rest now |
+| `booked.chooseCash` | Naqd toʻlayman | Оплачу наличными | I'll pay cash |
+| `booked.methodLabel` | Toʻlov usuli | Способ оплаты | Payment method |
+| `booked.cashChosen` | Stadionda naqd | Наличными на стадионе | Cash at the stadium |
+| `booked.cashChosenSub` | Oʻyin kuni stadion egasiga {{amount}} toʻlaysiz | В день игры вы платите владельцу стадиона {{amount}} | You pay the stadium owner {{amount}} on game day |
+| `booked.cashWaiting` | Kutilmoqda | Ожидается | Pending |
+| `booked.cashHint` | Stadion egasi pulni olganini belgilagach, toʻlov tasdiqlanadi. | Оплата подтвердится, когда владелец стадиона отметит, что получил деньги. | The payment is confirmed once the stadium owner marks the money as received. |
+| `booked.change` | Oʻzgartirish | Изменить | Change |
+| `booked.calendarAdd` | Kalendarga qoʻshish | Добавить в календарь | Add to calendar |
+| `booked.contact` | Stadion bilan bogʻlanish | Связаться со стадионом | Contact the stadium |
+
+Removed: `booked.nextTitle`, `booked.nextText`, `booked.payRest`, `booked.calendar`.
+
+## Booking page: the same layout as "Bron tasdiqlandi" (2026-12-10)
+
+The booking's own page now reuses the success screen's payment bar, the choice between the app and cash, the "Doʻstlarni taklif qilish | Yoʻnalish" buttons and the calendar and phone list (the `booked.*` keys above). One new key: before the game, the rest is marked as due on the day instead of "Toʻlanmagan".
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `booking.dueOnGameDay` | Oʻyin kuni toʻlanadi | Оплата в день игры | Due on game day |
