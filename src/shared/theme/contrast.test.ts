@@ -110,16 +110,22 @@ function pairs(mini: boolean): Pair[] {
   list.push(
     // A disabled slot's state chip (bg-border).
     { fg: 'text-secondary', on: ['border'], min: TEXT },
-    // White text on fills: primary / danger buttons, badges, the UZCARD tile.
-    { fg: 'on-accent', on: ['accent'], min: TEXT },
-    { fg: 'on-accent', on: ['danger-fill'], min: TEXT },
-    { fg: 'on-accent', on: ['success-fill'], min: TEXT },
-    // Selected slot price: accent text on white (bg-on-accent).
-    { fg: 'accent', on: ['on-accent'], min: TEXT },
+    // Text on the brand fill: primary buttons, chips, badges.
+    // The Mini App's white-on-green is semibold/bold button text: the large-text bar (3:1),
+    // the owner's choice over a darker green (2026-12-09).
+    { fg: 'on-accent', on: ['accent'], min: mini ? NON_TEXT : TEXT },
+    // White on the danger / success fills: danger buttons, the UZCARD tile. The Mini App's
+    // brand text is dark green, so it has its own white (--on-fill) for these.
+    { fg: mini ? 'on-fill' : 'on-accent', on: ['danger-fill'], min: TEXT },
+    { fg: mini ? 'on-fill' : 'on-accent', on: ['success-fill'], min: TEXT },
+    // Selected slot price: accent text on the inverted chip (bg-on-accent).
+    { fg: 'accent', on: ['on-accent'], min: mini ? NON_TEXT : TEXT },
     // Switches, radio dots, focus outlines, chart bars.
     { fg: 'accent', on: ['bg'], min: NON_TEXT },
     { fg: 'accent', on: ['page-bg'], min: NON_TEXT },
   )
+  // Mini App HUMO tile: bg-primary with text-background.
+  if (mini) list.push({ fg: 'bg', on: ['text'], min: TEXT })
   // Admin chart tooltip: bg-primary with text-background and text-background/75.
   if (!mini) list.push({ fg: 'bg', on: ['text'], min: TEXT, fgOpacity: 0.75 })
   return list

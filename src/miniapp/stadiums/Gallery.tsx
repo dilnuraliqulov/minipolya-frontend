@@ -55,7 +55,7 @@ export function Gallery({
       </div>
       {sorted.length > 1 && (
         <>
-          <span className="absolute top-4 right-4 flex h-6.5 items-center rounded-xl bg-image-overlay px-3 text-xs font-semibold text-on-accent">
+          <span className="absolute top-4 right-4 flex h-6.5 items-center rounded-xl bg-image-overlay px-3 text-xs font-semibold text-on-fill">
             {index + 1}/{sorted.length}
           </span>
           <span
@@ -66,7 +66,7 @@ export function Gallery({
               <span
                 key={photo.id}
                 className={cx(
-                  'rounded-full bg-on-accent',
+                  'rounded-full bg-on-fill',
                   i === index ? 'size-2' : 'size-1.5 opacity-50',
                 )}
               />

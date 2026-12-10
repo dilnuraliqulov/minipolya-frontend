@@ -232,7 +232,7 @@ function PhotoTile({
   const alt = t('owner.photos.alt', { n })
   const inFlight = photo.state === 'queued' || photo.state === 'uploading'
   const iconButton =
-    'flex size-11 items-center justify-center text-on-accent disabled:opacity-30 [&>span]:flex [&>span]:size-8 [&>span]:items-center [&>span]:justify-center [&>span]:rounded-full [&>span]:bg-image-overlay'
+    'flex size-11 items-center justify-center text-on-fill disabled:opacity-30 [&>span]:flex [&>span]:size-8 [&>span]:items-center [&>span]:justify-center [&>span]:rounded-full [&>span]:bg-image-overlay'
 
   return (
     <li className="relative aspect-4/3 overflow-hidden rounded-xl bg-surface">
@@ -273,7 +273,7 @@ function PhotoTile({
         </button>
       )}
       {photo.state === 'failed' ? (
-        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-danger-fill px-2 py-1 text-xs font-semibold text-on-accent">
+        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-danger-fill px-2 py-1 text-xs font-semibold text-on-fill">
           <span className="truncate">{t('owner.photos.failed')}</span>
           {onRetry && (
             <button
@@ -288,7 +288,7 @@ function PhotoTile({
         </div>
       ) : inFlight ? (
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-image-overlay px-3 py-2">
-          <span className="text-xs font-semibold text-on-accent tabular-nums">
+          <span className="text-xs font-semibold text-on-fill tabular-nums">
             {t('owner.photos.progress', { percent: Math.round((photo.progress ?? 0) * 100) })}
           </span>
           <span className="h-1 overflow-hidden rounded-full bg-overlay">

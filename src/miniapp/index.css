@@ -12,6 +12,13 @@
  *   p3-success(-soft), p3-warning(-soft) → same names
  *   p3-red → --danger        p3-red-soft → --danger-soft
  *   p3-scrim → --overlay     p3-image-overlay → --image-overlay
+ *
+ * Brand green (2026-12-09), replacing the design's blue; the .pen file still has the blue.
+ * #1F9D55 in both modes with WHITE semibold text on it (owner's choice, 2026-12-09: white
+ * reads like the competitor apps; 3.5:1, the large/bold-text bar, not 4.5:1 — the brighter
+ * #33BA6C is only 2.5:1 under white). Green text on a light page is #15803D (AA); in dark
+ * it is #5FCF8C. --on-accent is the text ON the green; --on-fill is the plain white on
+ * photos and on the red / status fills, which must not turn green with the brand.
  */
 @import '../shared/theme/index.css';
 
@@ -41,13 +48,15 @@
   /* p3-text-2 is #6B7280 (4.39:1 on surface); darkened for WCAG AA, as in tokens.css. */
   --text-secondary: #5b6270;
 
-  --accent: #2563eb;
-  --accent-soft: #dbeafe;
+  --accent: #1f9d55;
+  --accent-soft: #e3f5ea;
   --on-accent: #ffffff;
-  --link: #2563eb;
+  --on-fill: #ffffff;
+  --link: #15803d;
+  --link-text: #166534;
 
   /* The glow under the owner tile (the same in both themes). */
-  --accent-glow: #2563eb66;
+  --accent-glow: #1f9d5566;
 
   --success: #16a34a;
   --success-soft: #dcfce7;
@@ -86,10 +95,12 @@
   --text: #f5f7fa;
   --text-secondary: #9ca3af;
 
-  --accent: #2563eb;
-  --accent-soft: #172554;
+  --accent: #1f9d55;
+  --accent-soft: #0f2a1b;
   --on-accent: #ffffff;
-  --link: #60a5fa;
+  --on-fill: #ffffff;
+  --link: #5fcf8c;
+  --link-text: #5fcf8c;
 
   --success: #22c55e;
   --success-soft: #14532d;
@@ -103,7 +114,9 @@
   /* Header, bottom navigation, bottom bars and sheets (p3-bg). */
   --color-bar: var(--bar-bg);
   --color-image-overlay: var(--image-overlay);
-  /* A soft brand-blue glow under the owner tile. */
+  /* White on photos and on the danger / success fills, whatever the brand colour. */
+  --color-on-fill: var(--on-fill);
+  /* A soft brand-green glow under the owner tile. */
   --shadow-glow: 0 10px 24px -8px var(--accent-glow);
 }
 

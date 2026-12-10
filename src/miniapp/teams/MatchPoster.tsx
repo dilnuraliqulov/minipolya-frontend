@@ -28,8 +28,8 @@ export function MatchBanner({
   const { t } = useTranslation()
   const [broken, setBroken] = useState(false)
   const photo = photoUrl && !broken ? mediaUrl(photoUrl) : null
-  const chip = photo ? 'bg-image-overlay text-on-accent' : 'bg-background text-primary'
-  const onPhoto = photo ? 'text-on-accent' : 'text-primary'
+  const chip = photo ? 'bg-image-overlay text-on-fill' : 'bg-background text-primary'
+  const onPhoto = photo ? 'text-on-fill' : 'text-primary'
   return (
     <span className="relative flex h-36 flex-col justify-between bg-surface p-4">
       {photo ? (
@@ -58,7 +58,7 @@ export function MatchBanner({
       <span className="relative flex min-w-0 flex-col">
         <span className={cx('truncate text-md font-semibold', onPhoto)}>{stadiumName}</span>
         {district && (
-          <span className={cx('truncate text-xs', photo ? 'text-on-accent/85' : 'text-secondary')}>
+          <span className={cx('truncate text-xs', photo ? 'text-on-fill/85' : 'text-secondary')}>
             {t('stadium.districtName', { district })}
           </span>
         )}
