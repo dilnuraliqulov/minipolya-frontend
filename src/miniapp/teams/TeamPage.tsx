@@ -32,6 +32,7 @@ import {
 } from '../api/teams'
 import { useLoginUser } from '../auth/sessionContext'
 import {
+  Badge,
   BottomSheet,
   Button,
   Card,
@@ -157,11 +158,11 @@ function NoTeam() {
         <div className="relative flex flex-col gap-2 p-5">
           <h2
             id="no-team-title"
-            className="text-5xl leading-tight font-bold tracking-display text-on-accent"
+            className="text-5xl leading-tight font-bold tracking-display text-on-fill"
           >
             {t('team.noTeam.title')}
           </h2>
-          <p className="text-md text-on-accent/85">{t('team.noTeam.text')}</p>
+          <p className="text-md text-on-fill/85">{t('team.noTeam.text')}</p>
           <Button haptic className="mt-4" onClick={() => navigate('/team/new')}>
             {t('team.noTeam.create')}
           </Button>
@@ -240,22 +241,6 @@ function TeamContent({ team }: { team: TeamDetail }) {
     setMenu(false)
     open()
   }
-  const list = (
-    <RosterList
-      team={team}
-      isLeader={isLeader}
-      canInvite={canInvite}
-      nameOf={nameOf}
-      onAct={(member) => {
-        setRoster(false)
-        setActing(member)
-      }}
-      onInvite={() => {
-        setRoster(false)
-        setInviting(true)
-      }}
-    />
-  )
 
   return (
     <>
@@ -284,60 +269,61 @@ function TeamContent({ team }: { team: TeamDetail }) {
         )
       )}
 
-      <section className="flex flex-col gap-3" aria-labelledby="roster-title">
-        <div className="flex min-h-11 items-center justify-between gap-3">
-          <h3
-            id="roster-title"
-            className="text-sm font-semibold tracking-caps text-secondary uppercase"
-          >
-            {t('team.roster')}
-          </h3>
-          {compact && (
-            <button
-              type="button"
-              onClick={() => setRoster(true)}
-              className="flex min-h-11 items-center gap-0.5 text-base font-semibold text-link"
-            >
-              {t('team.rosterAll')}
-              <ChevronRight size={18} aria-hidden />
-            </button>
+      <Card className="p-0">
+        <section aria-labelledby="roster-title">
+          <div className="flex items-center justify-between gap-3 px-4 pt-4">
+            <h3 id="roster-title" className="text-2xl font-bold text-primary">
+              {t('team.roster')}
+            </h3>
+            <Badge tone={compact ? 'success' : 'neutral'}>
+              {compact
+                ? t('team.squadCount', { n: team.members.length })
+                : t('team.squadProgress', { n: team.members.length, goal: COMPACT_ROSTER })}
+            </Badge>
+          </div>
+          {!compact && (
+            <SquadSlots
+              team={team}
+              nameOf={nameOf}
+              onInvite={canInvite ? () => setInviting(true) : undefined}
+            />
           )}
-        </div>
-        {compact ? (
-          <button
-            type="button"
-            aria-label={t('team.memberCount', { count: team.members.length })}
-            onClick={() => setRoster(true)}
-            className="flex items-center self-start"
-          >
-            {team.members.slice(0, 7).map((member) => (
-              <span key={member.userId} className="-ml-2 rounded-full ring-2 ring-page first:ml-0">
-                <TeamAvatar name={nameOf(member)} id={member.userId} size="md" />
-              </span>
-            ))}
-            {team.members.length > 7 && (
-              <span
-                aria-hidden
-                className="-ml-2 flex size-12 items-center justify-center rounded-full bg-surface text-sm font-bold text-secondary ring-2 ring-page"
+          <div className="mt-3 border-t border-border">
+            <RosterList
+              members={team.members.slice(0, COMPACT_ROSTER)}
+              isLeader={isLeader}
+              nameOf={nameOf}
+              onAct={setActing}
+            />
+            {compact && (
+              <button
+                type="button"
+                onClick={() => setRoster(true)}
+                className="flex min-h-13 w-full items-center justify-between gap-3 border-t border-border px-4 text-left text-md font-semibold text-link active:bg-hover"
               >
-                +{team.members.length - 7}
-              </span>
+                {t('team.rosterAll')}
+                <ChevronRight size={18} className="text-secondary" aria-hidden />
+              </button>
             )}
-          </button>
-        ) : (
-          list
-        )}
-      </section>
+          </div>
+        </section>
+      </Card>
 
-      {canInvite && team.members.length < COMPACT_ROSTER && (
-        <Button haptic icon={Share2} onClick={() => setInviting(true)}>
+      {/* Until the team can field five, inviting is the page's main action; after, a quiet one. */}
+      {canInvite && (
+        <Button
+          haptic
+          variant={compact ? 'secondary' : 'primary'}
+          icon={Share2}
+          onClick={() => setInviting(true)}
+        >
           {t('team.inviteSheet.title')}
         </Button>
       )}
 
-      <Button variant="secondary" icon={Settings} onClick={() => setMenu(true)}>
-        {t('team.menu')}
-      </Button>
+      <Card className="p-0">
+        <ListRow icon={Settings} label={t('team.menu')} onClick={() => setMenu(true)} />
+      </Card>
 
       {canInvite && (
         <InviteSheet team={team} isLeader={isLeader} open={inviting} onClose={closeInvite} />
@@ -347,7 +333,17 @@ function TeamContent({ team }: { team: TeamDetail }) {
       )}
 
       <BottomSheet open={roster} title={t('team.roster')} onClose={() => setRoster(false)}>
-        {list}
+        <Card className="p-0">
+          <RosterList
+            members={team.members}
+            isLeader={isLeader}
+            nameOf={nameOf}
+            onAct={(member) => {
+              setRoster(false)
+              setActing(member)
+            }}
+          />
+        </Card>
       </BottomSheet>
 
       <BottomSheet open={menu} title={team.name} onClose={() => setMenu(false)}>
@@ -497,7 +493,7 @@ function Preparation({
         {steps.map((step) => (
           <li key={step.key} className="flex min-h-14 items-center gap-3 py-1.5">
             {step.done ? (
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-success-fill text-on-accent">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-success-fill text-on-fill">
                 <Check size={14} strokeWidth={3} aria-hidden />
               </span>
             ) : (
@@ -566,7 +562,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
 
 /**
  * "Raqib topish", the captain's two ways to a game: announce one (pick a pitch and an hour —
- * the stadium page then offers «Raqib jamoa qidiraman»), or open the board of teams waiting,
+ * the stadium page then offers «Raqib jamoa topaman»), or open the board of teams waiting,
  * with how many there are.
  */
 function FindOpponent({ teamId }: { teamId: string }) {
@@ -618,75 +614,100 @@ function FindOpponent({ teamId }: { teamId: string }) {
 }
 
 /**
- * The squad as rows: each player with "Sardor" under the captain, the captain's ⋯ on the
- * others, and the free place at the end — "Oʻyinchi qoʻshish" — for whoever may invite.
+ * A squad still short of five, as five places: the players' faces first, then empty dashed
+ * places. For whoever may invite, the strip is one button that opens the invite sheet.
  */
-function RosterList({
+function SquadSlots({
   team,
-  isLeader,
-  canInvite,
   nameOf,
-  onAct,
   onInvite,
 }: {
   team: TeamDetail
+  nameOf: (member: TeamMember) => string
+  onInvite?: () => void
+}) {
+  const { t } = useTranslation()
+  const empty = Math.max(0, COMPACT_ROSTER - team.members.length)
+  const slots = (
+    <>
+      {team.members.map((member) => (
+        <TeamAvatar key={member.userId} name={nameOf(member)} id={member.userId} size="md" />
+      ))}
+      {Array.from({ length: empty }, (_, index) => (
+        <span
+          key={index}
+          aria-hidden
+          className={cx(
+            'flex size-12 items-center justify-center rounded-full border-2 border-dashed',
+            onInvite ? 'border-link text-link' : 'border-border text-secondary',
+          )}
+        >
+          <Plus size={20} />
+        </span>
+      ))}
+    </>
+  )
+  const className = 'flex w-full items-center justify-between px-4 pt-4'
+  return onInvite ? (
+    <button
+      type="button"
+      aria-label={t('team.addPlayer')}
+      onClick={onInvite}
+      className={cx(className, 'active:opacity-70')}
+    >
+      {slots}
+    </button>
+  ) : (
+    <div className={className}>{slots}</div>
+  )
+}
+
+/** The squad as rows: each player with "Sardor" under the captain, the captain's ⋯ on the others. */
+function RosterList({
+  members,
+  isLeader,
+  nameOf,
+  onAct,
+}: {
+  members: TeamMember[]
   isLeader: boolean
-  canInvite: boolean
   nameOf: (member: TeamMember) => string
   onAct: (member: TeamMember) => void
-  onInvite: () => void
 }) {
   const { t } = useTranslation()
   const me = useLoginUser()
   return (
-    <Card className="p-0">
-      <ul aria-label={t('team.members')} className="divide-y divide-border">
-        {team.members.map((member) => (
-          <li key={member.userId} className="flex min-h-16 items-center gap-3 px-4 py-2">
-            <TeamAvatar name={nameOf(member)} size="md" />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-base font-semibold text-primary">
-                {nameOf(member)}
-                {member.userId === me.id && (
-                  <span className="font-normal text-secondary">{` (${t('team.you')})`}</span>
-                )}
-              </span>
-              {member.role === 'leader' && (
-                <span className="flex items-center gap-1 text-sm text-secondary">
-                  <Crown size={14} className="text-warning-text" aria-hidden />
-                  {t('team.leader')}
-                </span>
+    <ul aria-label={t('team.members')} className="divide-y divide-border">
+      {members.map((member) => (
+        <li key={member.userId} className="flex min-h-16 items-center gap-3 px-4 py-2">
+          <TeamAvatar name={nameOf(member)} id={member.userId} size="md" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-base font-semibold text-primary">
+              {nameOf(member)}
+              {member.userId === me.id && (
+                <span className="font-normal text-secondary">{` (${t('team.you')})`}</span>
               )}
             </span>
-            {isLeader && member.userId !== me.id && (
-              <button
-                type="button"
-                aria-label={t('team.memberActions', { name: nameOf(member) })}
-                onClick={() => onAct(member)}
-                className="flex size-11 items-center justify-center text-secondary"
-              >
-                <Ellipsis size={20} aria-hidden />
-              </button>
+            {member.role === 'leader' && (
+              <span className="flex items-center gap-1 text-sm text-secondary">
+                <Crown size={14} className="text-warning-text" aria-hidden />
+                {t('team.leader')}
+              </span>
             )}
-          </li>
-        ))}
-      </ul>
-      {canInvite && (
-        <button
-          type="button"
-          onClick={onInvite}
-          className="flex min-h-16 w-full items-center gap-3 border-t border-border px-4 py-2 text-left active:bg-hover"
-        >
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-link text-link">
-            <Plus size={20} aria-hidden />
           </span>
-          <span className="min-w-0 flex-1 text-base font-semibold text-primary">
-            {t('team.addPlayer')}
-          </span>
-          <ChevronRight size={20} className="shrink-0 text-secondary" aria-hidden />
-        </button>
-      )}
-    </Card>
+          {isLeader && member.userId !== me.id && (
+            <button
+              type="button"
+              aria-label={t('team.memberActions', { name: nameOf(member) })}
+              onClick={() => onAct(member)}
+              className="flex size-11 items-center justify-center text-secondary"
+            >
+              <Ellipsis size={20} aria-hidden />
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }
 

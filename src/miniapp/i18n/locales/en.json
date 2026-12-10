@@ -123,6 +123,7 @@
     "wrongOtp": "Wrong confirmation code. The payment did not go through; please try again.",
     "ownerNotConnected": "The pitch owner cannot accept card payments yet. Nothing was charged.",
     "tooLate": "The game starts in less than 3 hours — it can no longer be joined.",
+    "opponentTooLate": "The game starts in less than 3 hours — it is too late to look for an opponent. You can still book the pitch yourself.",
     "paymentConfirming": "The payment is still being confirmed — do not pay again; the result shows soon.",
     "paymentUnclear": "The payment was not confirmed. If money was taken, it comes back in full — check My games.",
     "paymentPending": "Your payment is being confirmed. You'll get the result in a notification.",
@@ -774,7 +775,9 @@
       "done": "done"
     },
     "rosterAll": "See all",
-    "addPlayer": "Add a player"
+    "addPlayer": "Add a player",
+    "squadProgress": "Players: {{n}}/{{goal}}",
+    "squadCount": "Players: {{n}}"
   },
   "game": {
     "title": "Game",
@@ -836,11 +839,12 @@
   "choice": {
     "title": "How do you want to book?",
     "self": "Book it myself",
-    "selfText": "A regular booking · {{price}}",
+    "selfText": "Book the pitch to play with your own team.",
     "opponent": "Find an opposing team",
-    "opponentText": "Team vs team · two teams share the price",
-    "note": "\"Find an opposing team\" is shown to team captains only.",
-    "back": "Back"
+    "opponentText": "Find an opponent for your team. The two teams split the pitch fee.",
+    "note": "Only team captains can do this.",
+    "opponentTooLate": "Less than 3 hours to go — too late to look for an opponent.",
+    "back": "Go back"
   },
   "opponent": {
     "title": "Find an opponent",

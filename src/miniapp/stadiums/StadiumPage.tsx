@@ -242,6 +242,7 @@ function StadiumContent({ stadium, header }: { stadium: StadiumDetail; header: R
             open
             subtitle={`${stadium.name} · ${dayTitle(date)}, ${slotLabel(choosing.slot)}`}
             priceText={formatMoney(choosing.slot.pricePerHour ?? 0)}
+            opponentTooLate={choosing.slot.teamGameTooLate === true}
             onClose={() => setChoosing(null)}
             onSelf={() => navigate(`/checkout?${choosing.query}`)}
             onOpponent={() => navigate(`/opponent?${choosing.query}`)}

@@ -626,6 +626,7 @@ free hour costs, and whether a team is waiting on it.
 | `minimumUnavailableReason` | string? | when only full is offered: `minimum_not_above_fee` / `minimum_not_below_full` |
 | `discountPercent` | number? | absent when there is no promotion |
 | `promotionName` | string? | |
+| `teamGameTooLate` | boolean? | free slots only, since 2026-12-10 (local backend change, `feature/profile-photo`): `true` once the hour's opponent deadline (`app.game.opponent-deadline-hours`, 3 h before it starts) has passed — it can still be booked, but a team game looking for an opponent can no longer be created on it. Absent otherwise |
 | `hasWaitingGame` | boolean | **`team_vs_team` only** — a team looking for an opponent. Casual games are private and never marked |
 | `waitingGameId` | UUID? | |
 | `waitingGameType` | string? | |
@@ -1530,7 +1531,7 @@ chosen option's amount (the quote's `amount`, §1.10); no slot is booked and `st
 
 | Status | `message` |
 |---|---|
-| 400 | validation; `"teamAId is required for a team_vs_team game"`; `"cardId is required to create a team game"` |
+| 400 | validation; `"teamAId is required for a team_vs_team game"`; `"cardId is required to create a team game"`; "O'yin boshlanishiga 3 soatdan kam qoldi, raqib qidirib bo'lmaydi" — a team game past its opponent deadline (since 2026-12-10; before, it was created, held the card and ended within the minute) |
 | 400 | `"Card payment was declined; the game was not created"`, `code` `INSUFFICIENT_FUNDS` / `CARD_EXPIRED` / `CARD_DECLINED` (R44, §1.2) |
 | 400 | `"A team game can be created at most <N> days before it is played"` — the hold would outlast `app.payments.hold-max-minutes` (default 43 200 min; with the 120-minute slack the message reads **29** days) |
 | 403 | `"Only the team leader can create a team game"` |
@@ -1559,7 +1560,7 @@ listed, show no choice.
 
 Creating ("Raqib qidirish"), side A. `startsAt` ISO-8601.
 
-**Errors** — 400 an hour that cannot be booked: `"startsAt must be in the future"`, the booking-window messages (off the hour, outside opening hours, closed), `"That time slot is already booked"`; 404 `"Stadium not found"` (unknown, not approved or inactive).
+**Errors** — 400 an hour that cannot be booked: `"startsAt must be in the future"`, the booking-window messages (off the hour, outside opening hours, closed), `"That time slot is already booked"`, "O'yin boshlanishiga 3 soatdan kam qoldi, raqib qidirib bo'lmaydi" (since 2026-12-10: past the hour's opponent deadline); 404 `"Stadium not found"` (unknown, not approved or inactive).
 
 #### `GET /api/games/{id}/join-quote` — user
 

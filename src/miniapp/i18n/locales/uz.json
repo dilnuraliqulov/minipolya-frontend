@@ -123,6 +123,7 @@
     "wrongOtp": "Tasdiqlash kodi notoʻgʻri. Toʻlov oʻtmadi, qaytadan urinib koʻring.",
     "ownerNotConnected": "Maydon egasi hali karta orqali toʻlov qabul qila olmaydi. Pul yechilmadi.",
     "tooLate": "Oʻyin boshlanishiga 3 soatdan kam qoldi — endi qoʻshilib boʻlmaydi.",
+    "opponentTooLate": "Oʻyin boshlanishiga 3 soatdan kam qoldi — endi raqib qidirib boʻlmaydi. Maydonni oʻzingiz band qilishingiz mumkin.",
     "paymentConfirming": "Toʻlov hali tasdiqlanmoqda — qayta toʻlamang, natija tez orada koʻrinadi.",
     "paymentUnclear": "Toʻlov tasdiqlanmadi. Pul yechilgan boʻlsa, toʻliq qaytariladi — Oʻyinlarim boʻlimida tekshiring.",
     "paymentPending": "Toʻlov tasdiqlanmoqda. Natija bildirishnoma orqali keladi.",
@@ -739,7 +740,7 @@
     "find": {
       "title": "Raqib topish",
       "announce": "Oʻyin eʼlon qilish",
-      "hint": "Maydon va vaqtni tanlang, soʻng «Raqib jamoa qidiraman»ni bosing",
+      "hint": "Maydon va vaqtni tanlang, soʻng «Raqib jamoa topaman»ni bosing",
       "board": "Eʼlonlar",
       "boardCount": "{{count}} ta eʼlon"
     },
@@ -774,7 +775,9 @@
       "done": "bajarildi"
     },
     "rosterAll": "Hammasi",
-    "addPlayer": "Oʻyinchi qoʻshish"
+    "addPlayer": "Oʻyinchi qoʻshish",
+    "squadProgress": "{{n}}/{{goal}} oʻyinchi",
+    "squadCount": "{{n}} oʻyinchi"
   },
   "game": {
     "title": "Oʻyin",
@@ -836,11 +839,12 @@
   "choice": {
     "title": "Qanday band qilasiz?",
     "self": "Oʻzim band qilaman",
-    "selfText": "Oddiy bron · {{price}}",
-    "opponent": "Raqib jamoa qidiraman",
-    "opponentText": "Jamoa vs jamoa · narxni ikki jamoa boʻlishadi",
-    "note": "«Raqib jamoa qidiraman» faqat jamoa sardorlariga koʻrinadi.",
-    "back": "Ortga"
+    "selfText": "Maydonni oʻz jamoangiz bilan oʻynash uchun band qiling.",
+    "opponent": "Raqib jamoa topaman",
+    "opponentText": "Jamoangizga raqib toping. Maydon toʻlovini ikki jamoa boʻlib toʻlang.",
+    "note": "Bu imkoniyat faqat jamoa sardorlari uchun mavjud.",
+    "opponentTooLate": "Oʻyinga 3 soatdan kam qoldi — raqib qidirib boʻlmaydi.",
+    "back": "Orqaga qaytish"
   },
   "opponent": {
     "title": "Raqib qidirish",

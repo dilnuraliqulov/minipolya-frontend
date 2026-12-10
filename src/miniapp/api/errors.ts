@@ -56,6 +56,7 @@ export type ErrorMessageKey =
   | 'errors.bindingNotFound'
   | 'errors.cardBindingFailed'
   | 'errors.tooLate'
+  | 'errors.opponentTooLate'
   | 'errors.paymentConfirming'
   | 'errors.alreadyPaid'
   | 'errors.paymentUnclear'
@@ -189,6 +190,7 @@ export function errorMessageKey(error: unknown): ErrorMessageKey {
       )
         return 'errors.cardDeclined'
       if (error.message === API_MESSAGES.joinTooLate) return 'errors.tooLate'
+      if (error.message === API_MESSAGES.createGameTooLate) return 'errors.opponentTooLate'
       if (error.message === API_MESSAGES.joinHasOpponent) return 'errors.hasOpponent'
       // Team-game cash from a backend before T10 (now a 409): card or cash got there first.
       if (error.message === API_MESSAGES.alreadyPaid) return 'errors.alreadyPaid'

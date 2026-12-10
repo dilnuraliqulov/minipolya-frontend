@@ -1,12 +1,19 @@
-import { ChevronRight, Swords, User } from 'lucide-react'
+import { ArrowLeft, ChevronRight } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BottomSheet, Button } from '../components'
 
-/** "Qanday band qilasiz?" — a captain books alone or looks for an opposing team. */
+/**
+ * "Qanday band qilasiz?" — a captain books alone (the slot's price, large) or looks for an
+ * opposing team; the note under the second card says only captains get that choice. Once the
+ * hour's opponent deadline has passed (`opponentTooLate`, the slot's `teamGameTooLate` from the
+ * backend) the second card is disabled and the note says why.
+ */
 export function BookingChoiceSheet({
   open,
   subtitle,
   priceText,
+  opponentTooLate = false,
   onSelf,
   onOpponent,
   onClose,
@@ -14,28 +21,33 @@ export function BookingChoiceSheet({
   open: boolean
   subtitle: string
   priceText: string
+  opponentTooLate?: boolean
   onSelf: () => void
   onOpponent: () => void
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const option = (icon: typeof User, title: string, text: string, onClick: () => void) => {
-    const Icon = icon
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-border bg-background px-4 py-3 text-left"
-      >
-        <Icon size={22} className="shrink-0 text-link" aria-hidden />
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-md font-semibold text-primary">{title}</span>
-          <span className="text-sm text-secondary">{text}</span>
-        </span>
+  const option = (
+    title: string,
+    text: string,
+    onClick: () => void,
+    price?: ReactNode,
+    disabled = false,
+  ) => (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="flex w-full flex-col gap-2 rounded-2xl border border-border bg-background px-4 py-4 text-left disabled:opacity-50"
+    >
+      <span className="flex items-center gap-3">
+        <span className="min-w-0 flex-1 text-lg font-semibold text-primary">{title}</span>
         <ChevronRight size={20} className="shrink-0 text-secondary" aria-hidden />
-      </button>
-    )
-  }
+      </span>
+      {price}
+      <span className="text-sm text-secondary">{text}</span>
+    </button>
+  )
   return (
     <BottomSheet
       open={open}
@@ -44,13 +56,29 @@ export function BookingChoiceSheet({
       onClose={onClose}
       actions={
         <Button variant="ghost" onClick={onClose}>
+          <ArrowLeft size={18} aria-hidden />
           {t('choice.back')}
         </Button>
       }
     >
-      {option(User, t('choice.self'), t('choice.selfText', { price: priceText }), onSelf)}
-      {option(Swords, t('choice.opponent'), t('choice.opponentText'), onOpponent)}
-      <p className="text-center text-xs text-secondary">{t('choice.note')}</p>
+      {option(
+        t('choice.self'),
+        t('choice.selfText'),
+        onSelf,
+        <span className="text-4xl font-bold text-link">{priceText}</span>,
+      )}
+      <div className="flex flex-col gap-2">
+        {option(
+          t('choice.opponent'),
+          t('choice.opponentText'),
+          onOpponent,
+          undefined,
+          opponentTooLate,
+        )}
+        <p className="px-1 text-xs text-secondary">
+          {opponentTooLate ? t('choice.opponentTooLate') : t('choice.note')}
+        </p>
+      </div>
     </BottomSheet>
   )
 }

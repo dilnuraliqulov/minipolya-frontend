@@ -1421,3 +1421,24 @@ The booking's own page now reuses the success screen's payment bar, the choice b
 | Key | uz | ru | en |
 |---|---|---|---|
 | `booking.dueOnGameDay` | Oʻyin kuni toʻlanadi | Оплата в день игры | Due on game day |
+
+## "Qanday band qilasiz?": the new choice cards (2026-12-10)
+
+The price now stands on its own under "Oʻzim band qilaman", so `choice.selfText` no longer
+takes `{{price}}`.
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `choice.selfText` | Maydonni oʻz jamoangiz bilan oʻynash uchun band qiling. | Забронируйте поле, чтобы играть своей командой. | Book the pitch to play with your own team. |
+| `choice.opponent` | Raqib jamoa topaman | Найду команду-соперника | Find an opposing team |
+| `choice.opponentText` | Jamoangizga raqib toping. Maydon toʻlovini ikki jamoa boʻlib toʻlang. | Найдите соперника для своей команды. Оплату поля две команды делят пополам. | Find an opponent for your team. The two teams split the pitch fee. |
+| `choice.note` | Bu imkoniyat faqat jamoa sardorlari uchun mavjud. | Эта возможность есть только у капитанов команд. | Only team captains can do this. |
+| `choice.back` | Orqaga qaytish | Вернуться назад | Go back |
+| `team.find.hint` | Maydon va vaqtni tanlang, soʻng «Raqib jamoa topaman»ni bosing | (unchanged) | (unchanged) |
+
+## Too late to look for an opponent (2026-12-10)
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `errors.opponentTooLate` | Oʻyin boshlanishiga 3 soatdan kam qoldi — endi raqib qidirib boʻlmaydi. Maydonni oʻzingiz band qilishingiz mumkin. | До игры меньше 3 часов — искать соперника уже нельзя. Поле можно забронировать самому. | The game starts in less than 3 hours — it is too late to look for an opponent. You can still book the pitch yourself. |
+| `choice.opponentTooLate` | Oʻyinga 3 soatdan kam qoldi — raqib qidirib boʻlmaydi. | До игры меньше 3 часов — искать соперника уже нельзя. | Less than 3 hours to go — too late to look for an opponent. |

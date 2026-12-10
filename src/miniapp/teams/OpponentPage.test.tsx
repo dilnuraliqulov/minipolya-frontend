@@ -233,6 +233,20 @@ describe('Raqib qidirish', () => {
     expect(screen.queryByRole('button', { name: START })).not.toBeInTheDocument()
   })
 
+  it('says when it is too late to look for an opponent', async () => {
+    stub({
+      'POST /api/games': jsonResponse(
+        400,
+        null,
+        "O'yin boshlanishiga 3 soatdan kam qoldi, raqib qidirib bo'lmaydi",
+      ),
+    })
+    renderApp(URL)
+    await screen.findByRole('radio', { name: /•••• 1234/ })
+    fireEvent.click(screen.getByRole('button', { name: START }))
+    expect(await screen.findByText(/endi raqib qidirib boʻlmaydi/)).toBeInTheDocument()
+  })
+
   it('explains a taken slot', async () => {
     stub({ 'POST /api/games': jsonResponse(409, null, 'That time slot is already booked') })
     renderApp(URL)
@@ -251,6 +265,43 @@ describe('Raqib qidirish', () => {
 })
 
 describe('Maydon — booking choice for captains', () => {
+  it('within 3 hours of kick-off the opponent choice is off, and says why', async () => {
+    stub({
+      'GET /api/users/me': {
+        id: ME,
+        name: 'Test User',
+        firstName: 'Test',
+        lastName: 'User',
+        phone: '+998901234567',
+        language: 'uz',
+        isOwner: false,
+        isAdmin: false,
+        createdAt: '2026-10-01T10:00:00Z',
+      },
+      [`GET /api/reviews/stadium/${SID}`]: {
+        content: [],
+        page: 0,
+        size: 3,
+        totalElements: 0,
+        totalPages: 0,
+      },
+      [`GET /api/stadiums/${SID}/availability`]: {
+        stadiumId: SID,
+        stadiumName: 'Bunyodkor Arena',
+        date: DATE,
+        slots: [makeSlot('20:00', { pricePerHour: 15_500_000, teamGameTooLate: true })],
+      },
+    })
+    renderApp(`/stadiums/${SID}?date=${DATE}`)
+    fireEvent.click(await screen.findByRole('radio', { name: /^20:00/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Band qilish ·/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Qanday band qilasiz?' })
+    expect(within(sheet).getByRole('button', { name: /Raqib jamoa topaman/ })).toBeDisabled()
+    expect(within(sheet).getByRole('button', { name: /Oʻzim band qilaman/ })).toBeEnabled()
+    expect(sheet).toHaveTextContent('Oʻyinga 3 soatdan kam qoldi — raqib qidirib boʻlmaydi.')
+    expect(sheet).not.toHaveTextContent('faqat jamoa sardorlari')
+  })
+
   it('a captain chooses between booking alone and finding an opponent', async () => {
     stub({
       'GET /api/users/me': {
@@ -276,8 +327,10 @@ describe('Maydon — booking choice for captains', () => {
     fireEvent.click(await screen.findByRole('radio', { name: /^20:00/ }))
     fireEvent.click(screen.getByRole('button', { name: /Band qilish ·/ }))
     const sheet = await screen.findByRole('dialog', { name: 'Qanday band qilasiz?' })
-    expect(sheet).toHaveTextContent('Oddiy bron · 155 000 soʻm')
-    fireEvent.click(screen.getByRole('button', { name: /Raqib jamoa qidiraman/ }))
+    expect(sheet).toHaveTextContent('155 000 soʻm')
+    expect(sheet).toHaveTextContent('Bu imkoniyat faqat jamoa sardorlari uchun mavjud.')
+    expect(within(sheet).getByRole('button', { name: /Orqaga qaytish/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Raqib jamoa topaman/ }))
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/opponent'))
   })
 })

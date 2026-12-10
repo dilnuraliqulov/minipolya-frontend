@@ -139,6 +139,11 @@ export interface TimeSlot {
   cancellationDeadline?: string
   discountPercent?: number
   promotionName?: string
+  /**
+   * True on a free slot whose opponent deadline (3 h before it starts) has passed: it can
+   * still be booked, but a team game can no longer be created on it. The backend decides.
+   */
+  teamGameTooLate?: boolean
   hasWaitingGame: boolean
   waitingGameId?: string
   waitingGameType?: string

@@ -99,7 +99,7 @@ describe('Jamoam', () => {
     expect(screen.queryByRole('region', { name: 'Raqib topish' })).not.toBeInTheDocument()
   })
 
-  it('shows a big squad as a row of faces, the full list one tap away', async () => {
+  it('shows a big squad as its first five, the full list one tap away', async () => {
     const members = ['Ali', 'Bek', 'Doston', 'Eldor', 'Farrux'].map((name, index) => ({
       userId: `018f3a2c-0000-7000-8000-00000000001${index}`,
       userName: name,
@@ -111,8 +111,10 @@ describe('Jamoam', () => {
     const sheet = screen.getByRole('dialog', { name: 'Tarkib' })
     expect(within(sheet).getAllByRole('listitem')).toHaveLength(7)
     expect(within(sheet).getByText('Farrux')).toBeInTheDocument()
-    // Seven players: the big invite button gives way to the squad's own "Oʻyinchi qoʻshish".
-    expect(screen.queryByRole('button', { name: 'Doʻstlarni taklif qilish' })).toBeNull()
+    // Seven players: five rows on the page, invite steps back to a secondary button.
+    expect(screen.getByText('7 oʻyinchi')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Oʻyinchi qoʻshish/ })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Doʻstlarni taklif qilish' })).toBeInTheDocument()
   })
 
   it('the leader invites: share sheet with the text, copy, QR, and a confirmed renew', async () => {
@@ -382,7 +384,7 @@ describe('Jamoam', () => {
     )
     // Announcing starts at the pitches: the stadium page then offers the opponent search.
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'))
-    expect(await screen.findByText(/«Raqib jamoa qidiraman»ni bosing/)).toBeInTheDocument()
+    expect(await screen.findByText(/«Raqib jamoa topaman»ni bosing/)).toBeInTheDocument()
   })
 
   it('tells a member only the captain creates games', async () => {
