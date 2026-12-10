@@ -626,7 +626,7 @@ free hour costs, and whether a team is waiting on it.
 | `minimumUnavailableReason` | string? | when only full is offered: `minimum_not_above_fee` / `minimum_not_below_full` |
 | `discountPercent` | number? | absent when there is no promotion |
 | `promotionName` | string? | |
-| `teamGameTooLate` | boolean? | free slots only, since 2026-12-10 (local backend change, `feature/profile-photo`): `true` once the hour's opponent deadline (`app.game.opponent-deadline-hours`, 3 h before it starts) has passed — it can still be booked, but a team game looking for an opponent can no longer be created on it. Absent otherwise |
+| `teamGameTooLate` | boolean? | free slots only, since backend `bef43b5` (2026-12-10, `feature/profile-photo`; `docs/frontend-field-changes-2026-12-10-team-game-deadline.md`): `true` once the hour's opponent deadline (`app.game.opponent-deadline-hours`, 3 h before it starts) has passed — it can still be booked, but a team game looking for an opponent can no longer be created on it. Absent otherwise |
 | `hasWaitingGame` | boolean | **`team_vs_team` only** — a team looking for an opponent. Casual games are private and never marked |
 | `waitingGameId` | UUID? | |
 | `waitingGameType` | string? | |
