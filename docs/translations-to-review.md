@@ -1446,3 +1446,13 @@ takes `{{price}}`.
 ## No calendar entry (2026-12-10)
 
 "Kalendarga qoʻshish" is taken off the success screen and the booking page. Removed: `booked.calendarTitle`, `booked.calendarAdd`.
+
+## Checkout without a phone: one quiet line (2026-12-10)
+
+The checkout keeps its pay button when the phone is missing; Telegram asks for the number when it is tapped. The green note goes.
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `phone.checkoutHint` | Telegram telefon raqamingizni soʻraydi | Telegram попросит ваш номер телефона | Telegram will ask for your phone number |
+
+Removed: `phone.checkoutNote`.

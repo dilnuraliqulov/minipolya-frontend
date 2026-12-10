@@ -1440,7 +1440,7 @@
     "writeSupport": "Contact support",
     "close": "Close",
     "updated": "Number updated",
-    "checkoutNote": "Bookings need your number. The pitch owner will contact you.",
+    "checkoutHint": "Telegram will ask for your phone number",
     "verified": "Confirmed through Telegram",
     "notVerified": "Not confirmed — share it again",
     "none": "No number linked",

@@ -11,6 +11,7 @@ import {
   Info,
   SearchCheck,
   ShieldCheck,
+  Smartphone,
   Store,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -236,8 +237,9 @@ function CheckoutForm({
   const [triedCardId, setTriedCardId] = useState<string | null>(null)
   const [choosing, setChoosing] = useState(false)
   const hold = useCountdown(held?.expiresAt)
-  // A booking needs a phone Telegram verified: without one the button shares it first
-  // and then pays — the same hour, option and card, nothing chosen again.
+  // A booking needs a phone Telegram verified: without one the same "pay" button asks
+  // Telegram for it first (one grey line says so, nothing more) and then pays — the same
+  // hour, option and card, nothing chosen again.
   const me = useMe()
   const phone = usePhoneGate()
   const needsPhone = me.data?.phoneVerified === false
@@ -405,25 +407,29 @@ function CheckoutForm({
         </>
       ) : paying ? (
         <Button loading>{t('checkout.paying')}</Button>
-      ) : needsPhone ? (
-        <>
-          <Notice tone="info">{t('phone.checkoutNote')}</Notice>
-          {deadline && <CancelLine deadline={deadline} />}
-          <PayNowLine amount={amount} />
-          <Button haptic disabled={!card || phone.busy} onClick={() => phone.share(pay)}>
-            {t('phone.shareAndContinue')}
-          </Button>
-        </>
       ) : (
         <>
           {deadline && <CancelLine deadline={deadline} />}
           <PayNowLine amount={amount} />
-          <Button haptic disabled={!card || phone.busy} onClick={pay}>
+          <Button
+            haptic
+            disabled={!card || phone.busy}
+            onClick={needsPhone ? () => phone.share(pay) : pay}
+          >
             {t('checkout.payAndBook', { amount: formatMoney(amount) })}
           </Button>
           <p className="-mt-1 flex items-center justify-center gap-1.5 text-xs text-secondary">
-            <ShieldCheck size={14} aria-hidden />
-            {t('checkout.secure')}
+            {needsPhone ? (
+              <>
+                <Smartphone size={14} aria-hidden />
+                {t('phone.checkoutHint')}
+              </>
+            ) : (
+              <>
+                <ShieldCheck size={14} aria-hidden />
+                {t('checkout.secure')}
+              </>
+            )}
           </p>
         </>
       )}

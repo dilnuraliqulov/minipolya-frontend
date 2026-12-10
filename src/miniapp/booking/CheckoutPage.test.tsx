@@ -645,11 +645,12 @@ describe('Checkout without a verified phone', () => {
     })
     const { router } = renderApp(URL)
 
-    expect(
-      await screen.findByText('Bron uchun raqamingiz kerak. Maydon egasi siz bilan bogʻlanadi.'),
-    ).toBeInTheDocument()
+    // One quiet line, and the button still says what it does: pay.
+    expect(await screen.findByText('Telegram telefon raqamingizni soʻraydi')).toBeInTheDocument()
+    expect(screen.queryByText(/Bron uchun raqamingiz kerak/)).toBeNull()
+    expect(screen.queryByRole('button', { name: /Raqamni ulashish/ })).toBeNull()
     fireEvent.click(await screen.findByRole('radio', { name: /•••• 5678/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Raqamni ulashish va davom etish' }))
+    fireEvent.click(screen.getByRole('button', { name: /toʻlab, bron qilish$/ }))
     expect(telegram.webApp.requestContact).toHaveBeenCalledOnce()
     expect(api.calls(BOOK)).toEqual([])
 

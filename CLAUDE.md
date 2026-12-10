@@ -579,9 +579,10 @@ registration (the wizard's submit) — and from Profil → Telefon raqam ("Raqam
 yangilash"). Never on app open or while browsing; a user with `phoneVerified`
 never sees it.
 
-- `gate.require(action)` → intro sheet → `share`; the checkout shows its own note
-  and calls `gate.share(pay)` from the main button ("Raqamni ulashish va davom
-  etish"). Render `gate.sheet` once; disable the trigger while `gate.busy`.
+- `gate.require(action)` → intro sheet → `share`; the checkout keeps its pay button
+  ("… toʻlab, bron qilish") and calls `gate.share(pay)` from it, with one grey line
+  under it ("Telegram telefon raqamingizni soʻraydi") — no note, no intro sheet.
+  Render `gate.sheet` once; disable the trigger while `gate.busy`.
 - Telegram 6.9+: `WebApp.requestContact()`. Shared → "Raqam tasdiqlanmoqda…": the
   signed answer (if Telegram gives one) is posted to `POST /api/users/me/phone`,
   and `GET /api/users/me` is polled every 1 s for 15 s until `phoneVerified`;

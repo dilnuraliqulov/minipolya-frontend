@@ -1440,7 +1440,7 @@
     "writeSupport": "Yordamga yozish",
     "close": "Yopish",
     "updated": "Raqam yangilandi",
-    "checkoutNote": "Bron uchun raqamingiz kerak. Maydon egasi siz bilan bogʻlanadi.",
+    "checkoutHint": "Telegram telefon raqamingizni soʻraydi",
     "verified": "Telegram orqali tasdiqlangan",
     "notVerified": "Tasdiqlanmagan — qayta ulashing",
     "none": "Raqam ulanmagan",
