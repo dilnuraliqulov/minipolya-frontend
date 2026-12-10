@@ -459,6 +459,18 @@ describe('Jamoam', () => {
 })
 
 describe('Jamoa yaratish', () => {
+  it('a second team: while the list still lacks it, the other team’s invite stays shut', async () => {
+    // The list has not caught up with the new team t7 yet, so Chilonzor Lions (led by me)
+    // is shown first: ?invite=1 is t7's, not theirs.
+    const api = stub({ 'GET /api/teams/t1/invite': { code: 'abc123' } })
+    renderApp('/team?team=t7&invite=1')
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Chilonzor Lions' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Doʻstlarni taklif qilish' })).toBeNull()
+    expect(api.calls('GET /api/teams/t1/invite')).toHaveLength(0)
+  })
+
   it('creates a team and opens it', async () => {
     const created = { ...lions, id: 't7', name: 'Yangi Arslonlar', members: [lions.members[0]] }
     const api = stubApi({

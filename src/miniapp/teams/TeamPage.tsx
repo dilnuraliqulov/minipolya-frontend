@@ -116,7 +116,8 @@ export function TeamPage() {
           })}
         </div>
       )}
-      {selectedId && <TeamView id={selectedId} />}
+      {/* Keyed: each team starts with its own sheets closed, never another team's open. */}
+      {selectedId && <TeamView key={selectedId} id={selectedId} />}
     </TabScreen>
   )
 }
@@ -218,8 +219,12 @@ function TeamContent({ team }: { team: TeamDetail }) {
   // Members share the link too when the leader allows it; only the leader renews it.
   const canInvite = isLeader || team.membersCanInvite === true
   const [search, setSearch] = useSearchParams()
-  // A team just created arrives with ?invite=1: its captain starts by inviting players.
-  const [inviting, setInviting] = useState(() => isLeader && search.get('invite') === '1')
+  // A team just created arrives with ?team=<it>&invite=1: its captain starts by inviting
+  // players. Only that team: while the list is still loading the new one, the page shows
+  // another team first, and its invite must not open.
+  const [inviting, setInviting] = useState(
+    () => isLeader && search.get('invite') === '1' && search.get('team') === team.id,
+  )
   const closeInvite = () => {
     setInviting(false)
     if (search.has('invite')) setSearch({ team: team.id }, { replace: true })
