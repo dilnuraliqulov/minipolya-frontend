@@ -1439,3 +1439,55 @@ The checkout keeps its pay button when the phone is missing; Telegram asks for t
 | `phone.checkoutHint` | Telegram telefon raqamingizni soʻraydi | Telegram попросит ваш номер телефона | Telegram will ask for your phone number |
 
 Removed: `phone.checkoutNote`.
+
+## Stadium page, slots and checkout redesign: keys not listed before (2026-12-10)
+
+These keys came with the stadium page, slot picker and checkout redesign on this branch but were never added here.
+
+### Stadium page and list
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `stadiums.freeCount` | {{count}} ta boʻsh vaqt | Свободно: {{count}} | Free hours: {{count}} |
+| `stadiums.noFreeShort` | Boʻsh vaqt yoʻq | Нет свободных | No free hours |
+| `stadiums.freeTimesOn` | {{day}} boʻsh vaqtlar | {{day}}: свободное время | {{day}}: free hours |
+| `stadiums.moreTimes` | +{{count}} ta | +{{count}} | +{{count}} |
+| `stadiums.bookAt` | {{time}} ga band qilish | Забронировать на {{time}} | Book at {{time}} |
+| `stadium.about` | Maydon haqida | О поле | About the pitch |
+| `stadium.surfaceRow` | Qoplama | Покрытие | Surface |
+| `stadium.formatRow` | Format | Формат | Format |
+| `stadium.coveredRow` | Yopiq / Ochiq | Крытое / открытое | Covered / open |
+| `stadium.coveredYes` | Yopiq maydon | Крытое поле | Covered pitch |
+| `stadium.coveredNo` | Ochiq maydon | Открытое поле | Open pitch |
+| `stadium.amenitiesMissing` | Mavjud emas | Нет на поле | Not available |
+| `stadium.photos` | Rasmlar | Фото | Photos |
+| `slots.dateTime` | Sana va vaqt | Дата и время | Date and time |
+| `slots.dayPart` | Kun qismi | Время суток | Part of the day |
+| `slots.part.morning` | Ertalab | Утро | Morning |
+| `slots.part.day` | Kunduz | День | Afternoon |
+| `slots.part.evening` | Kechqurun | Вечер | Evening |
+| `slots.part.night` | Tun | Ночь | Night |
+| `slots.partFree` | {{count}} boʻsh | Свободно: {{count}} | {{count}} free |
+| `slots.bookAt` | Band qilish · {{time}} | Забронировать · {{time}} | Book · {{time}} |
+| `slots.chosen` | {{day}}, {{time}} tanlandi | {{day}}, {{time}} — выбрано | {{day}}, {{time}} chosen |
+
+### Checkout and Bron tasdiqlandi
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `checkout.gameTime` | Oʻyin vaqti | Время игры | Game time |
+| `checkout.breakdownTitle` | Toʻlov tafsilotlari | Детали оплаты | Payment details |
+| `checkout.pitchRent` | Maydon ijarasi | Аренда поля | Pitch rental |
+| `checkout.totalSum` | Jami summa | Итого | Total |
+| `checkout.chooseMethod` | Toʻlov usulini tanlang | Выберите способ оплаты | Choose how to pay |
+| `checkout.cardTitle` | Toʻlov kartasi | Карта для оплаты | Payment card |
+| `checkout.cardKinds` | Uzcard yoki Humo | Uzcard или Humo | Uzcard or Humo |
+| `checkout.addNewCard` | Yangi karta qoʻshish | Добавить новую карту | Add a new card |
+| `checkout.payNowShort` | Hozir toʻlaysiz | Платите сейчас | You pay now |
+| `checkout.laterRow` | Oʻyin kuni toʻlaysiz | Оплатите в день игры | You pay on game day |
+| `checkout.selected` | Tanlangan | Выбрано | Selected |
+| `checkout.fullNoteDetailed` | Hammasini hozir toʻlang. Oʻyin kuni qoʻshimcha toʻlov qolmaydi. | Оплатите всё сейчас. В день игры доплачивать не нужно. | Pay it all now. Nothing left to pay on game day. |
+| `checkout.payAndBook` | {{amount}} toʻlab, bron qilish | Оплатить {{amount}} и забронировать | Pay {{amount}} and book |
+| `checkout.secure` | Xavfsiz onlayn toʻlov | Безопасная онлайн-оплата | Secure online payment |
+| `booked.paidRow` | Toʻlangan | Оплачено | Paid |
+| `booked.remainingRow` | Qolgan toʻlov | Осталось оплатить | Left to pay |
