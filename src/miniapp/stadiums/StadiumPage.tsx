@@ -421,7 +421,7 @@ function Amenities({ stadium }: { stadium: StadiumDetail }) {
           {absent.map(({ key, icon: Icon, label }) => (
             <li
               key={key}
-              className="flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm text-secondary line-through opacity-50"
+              className="flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm text-secondary line-through"
             >
               <Icon size={16} className="shrink-0" aria-hidden />
               {t(label)}

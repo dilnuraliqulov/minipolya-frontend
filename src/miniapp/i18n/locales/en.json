@@ -720,7 +720,6 @@
     "nextGame": {
       "title": "Next game",
       "waiting": "Waiting for an opponent",
-      "open": "Open the game",
       "confirmed": "Confirmed"
     },
     "findOpponent": "Find an opponent",

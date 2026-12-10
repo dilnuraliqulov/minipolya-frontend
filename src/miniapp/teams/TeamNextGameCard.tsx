@@ -24,7 +24,6 @@ export function TeamNextGameCard({
   return (
     <Link
       to={`/games/${game.gameId}`}
-      aria-label={t('team.nextGame.open')}
       className="flex flex-col gap-3 rounded-3xl border border-accent bg-linear-to-br from-accent-soft to-background p-4 active:opacity-90"
     >
       <span className="flex items-center justify-between gap-3">

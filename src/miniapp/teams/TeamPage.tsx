@@ -199,7 +199,7 @@ function NoTeam() {
         </ol>
       </section>
 
-      <p className="text-center text-base text-link">{t('team.noTeam.join')}</p>
+      <p className="text-center text-base text-secondary">{t('team.noTeam.join')}</p>
     </div>
   )
 }

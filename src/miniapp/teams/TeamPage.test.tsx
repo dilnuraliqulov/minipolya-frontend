@@ -310,7 +310,8 @@ describe('Jamoam', () => {
     })
     renderApp('/team')
 
-    const card = await screen.findByRole('link', { name: 'Oʻyinga oʻtish' })
+    // Named by what it shows, so a screen reader hears the match, not just "open".
+    const card = await screen.findByRole('link', { name: /^Keyingi oʻyin.*Delta FC/ })
     expect(card).toHaveAttribute('href', '/games/g7')
     expect(within(card).getByText('Delta FC')).toBeInTheDocument()
     expect(within(card).getByText('Bunyodkor Arena')).toBeInTheDocument()
@@ -334,7 +335,7 @@ describe('Jamoam', () => {
     renderApp('/team')
 
     await screen.findByRole('heading', { level: 2, name: 'Chilonzor Lions' })
-    expect(screen.queryByRole('link', { name: 'Oʻyinga oʻtish' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^Keyingi oʻyin/ })).not.toBeInTheDocument()
   })
 
   it('shows only the figures the API sent', async () => {
