@@ -1,4 +1,5 @@
 import { createBrowserRouter, RouterProvider } from 'react-router'
+import { EnvBadge } from './components/EnvBadge'
 import { ToastProvider } from './components/ToastProvider'
 import { routes } from './routes'
 import { getStartParam } from './telegram'
@@ -14,6 +15,7 @@ const router = createBrowserRouter(routes)
 export function App() {
   return (
     <ToastProvider>
+      <EnvBadge />
       <WelcomeGate>
         <RouterProvider router={router} />
       </WelcomeGate>

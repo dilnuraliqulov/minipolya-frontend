@@ -4,6 +4,7 @@ import i18n from '../i18n'
 import { jsonResponse, makeUser, stubApi } from '../test/api'
 import { renderApp } from '../test/renderApp'
 import { THEME_STORAGE_KEY } from '../theme'
+import { stubRuntimeConfig } from '../../test/runtimeConfig'
 
 afterEach(async () => {
   vi.unstubAllGlobals()

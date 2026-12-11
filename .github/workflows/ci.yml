@@ -1,0 +1,123 @@
+# CI: check every pull request and every push to main.
+#
+# The one check to require in branch protection is "CI result" (the last job). It is always
+# reported, whatever else ran, so a docs-only pull request is not stuck waiting for a check
+# that never comes:
+#
+#   pull_request   every PR runs this workflow; `changes` decides whether anything but
+#                  docs/** and *.md changed, and `check` / `image` are skipped when not.
+#   push to main   docs-only pushes do not run it at all (paths-ignore), so they also never
+#                  publish a new image (publish.yml follows a successful run of this one).
+#
+# Same shape as minipolyaBackend's ci.yml. Docs: docs/deployment.md.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  # A new push to a PR cancels its older run; runs on main always finish (publish needs them).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Changed paths
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"   # paths-ignore already filtered pushes
+            exit 0
+          fi
+          files="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')"
+          echo "$files"
+          if echo "$files" | grep -qvE '^docs/|\.md$'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Only docs/** and *.md changed: checks skipped."
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  check:
+    name: Typecheck, lint, test, build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # The e2e suite is not run here; its browser is not needed.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+
+  image:
+    # The Dockerfile still builds (not pushed). Runs beside `check`, so it adds no time.
+    name: Docker build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: false
+          build-args: |
+            GIT_SHA=${{ github.event.pull_request.head.sha || github.sha }}
+          # Read-only here: only publish.yml writes the cache.
+          cache-from: type=gha,scope=web
+
+  result:
+    # The required check. Green when every job above passed or was skipped on purpose.
+    name: CI result
+    needs: [changes, check, image]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          CHECK: ${{ needs.check.result }}
+          IMAGE: ${{ needs.image.result }}
+        run: |
+          echo "changes=$CHANGES check=$CHECK image=$IMAGE"
+          [ "$CHANGES" = "success" ] || exit 1
+          for r in "$CHECK" "$IMAGE"; do
+            case "$r" in success|skipped) ;; *) exit 1 ;; esac
+          done

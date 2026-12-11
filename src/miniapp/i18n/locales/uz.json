@@ -168,6 +168,7 @@
     "sectionApp": "Ilova",
     "phoneNotSet": "Kiritilmagan",
     "version": "MiniPolya v{{version}} · Telegram ilovasi",
+    "build": "Ilova {{web}} · Server {{api}} · {{env}}",
     "versionOwner": "MiniPolya v{{version}} · Ega rejimi",
     "ownerCard": {
       "noneTitle": "Maydoningiz bormi?",

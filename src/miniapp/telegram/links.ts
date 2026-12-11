@@ -1,3 +1,4 @@
+import { runtimeConfig } from '../../shared/config/runtime'
 import { getTelegramWebApp } from './webApp'
 
 /** Telegram allows A–Z, a–z, 0–9, _ and - in `startapp`, up to 512 characters. */
@@ -8,21 +9,20 @@ const START_PAYLOAD = /^[A-Za-z0-9_-]{1,64}$/
 
 /**
  * A link that opens the Mini App with `startapp=<param>` — for team and game invites.
- * With VITE_TELEGRAM_APP_NAME it is the direct link `https://t.me/<bot>/<app>?startapp=<param>`.
+ * With a Mini App short name it is the direct link `https://t.me/<bot>/<app>?startapp=<param>`.
  * Without one (a bot with no registered Mini App name) it is the bot's own deep link
  * `https://t.me/<bot>?start=<param>`: the bot answers /start with its "open" button carrying
  * the same parameter, so the invite still lands on the right screen, one tap later.
- * Both names are public values (VITE_TELEGRAM_BOT_USERNAME / VITE_TELEGRAM_APP_NAME).
+ * Both names are public runtime settings (BOT_USERNAME / MINIAPP_SHORT_NAME, runtimeConfig()).
  */
 export function buildInviteLink(param: string): string {
   if (!START_PARAM.test(param)) {
     throw new Error(`Invalid startapp parameter: ${JSON.stringify(param)}`)
   }
-  const bot = import.meta.env.VITE_TELEGRAM_BOT_USERNAME
-  const app = import.meta.env.VITE_TELEGRAM_APP_NAME
-  if (!bot) throw new Error('VITE_TELEGRAM_BOT_USERNAME is not set')
+  const { botUsername: bot, miniAppShortName: app } = runtimeConfig()
+  if (!bot) throw new Error('BOT_USERNAME is not set')
   if (app) return `https://t.me/${bot}/${app}?startapp=${param}`
-  if (!START_PAYLOAD.test(param)) throw new Error('VITE_TELEGRAM_APP_NAME is not set')
+  if (!START_PAYLOAD.test(param)) throw new Error('MINIAPP_SHORT_NAME is not set')
   return `https://t.me/${bot}?start=${param}`
 }
 
@@ -59,16 +59,16 @@ export function openTelegramLink(url: string): void {
 /**
  * `https://t.me/<bot>?start=share_phone`: the bot answers with its "📱 Raqamni ulashish"
  * keyboard — the fallback when the Mini App cannot ask Telegram for the contact itself.
- * Null when VITE_TELEGRAM_BOT_USERNAME is not set.
+ * Null when BOT_USERNAME is not set.
  */
 export function sharePhoneBotLink(): string | null {
-  const bot = import.meta.env.VITE_TELEGRAM_BOT_USERNAME?.replace(/^@/, '').trim()
+  const bot = runtimeConfig().botUsername
   return bot ? `https://t.me/${bot}?start=share_phone` : null
 }
 
-/** The public support account from VITE_TELEGRAM_SUPPORT_USERNAME (no @), or null. */
+/** The public support account from SUPPORT_USERNAME (no @), or null. */
 export function supportUsername(): string | null {
-  const name = import.meta.env.VITE_TELEGRAM_SUPPORT_USERNAME?.replace(/^@/, '').trim()
+  const name = runtimeConfig().supportUsername
   return name ? name : null
 }
 

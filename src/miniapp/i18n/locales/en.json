@@ -168,6 +168,7 @@
     "sectionApp": "App",
     "phoneNotSet": "Not set",
     "version": "MiniPolya v{{version}} · Telegram app",
+    "build": "App {{web}} · Server {{api}} · {{env}}",
     "versionOwner": "MiniPolya v{{version}} · Owner mode",
     "ownerCard": {
       "noneTitle": "Own a pitch?",

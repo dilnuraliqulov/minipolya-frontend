@@ -7,6 +7,9 @@
     <title>MiniPolya</title>
     <!-- Telegram Mini App bridge: the Mini App only, never admin.html. -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- This deployment's public settings (window.__MINIPOLYA_CONFIG__), written when the web
+         container starts; before the bundle, which reads them. Never under /assets/. -->
+    <script src="/runtime-config.js"></script>
     <!-- Classic script: runs before the bundle so the splash and first paint use the chosen theme. -->
     <script>
       try {

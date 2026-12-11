@@ -1,3 +1,4 @@
+import { runtimeConfig } from '../../shared/config/runtime'
 import type { LatLon } from '../../shared/map'
 
 /** The parts of the Yandex Maps JS API v3 we use. Coordinates are [longitude, latitude]. */
@@ -82,8 +83,8 @@ let loading: Promise<YandexApi> | null = null
 export function loadYandexMaps(appLanguage: string): Promise<YandexApi> {
   if (loading) return loading
   loading = (async () => {
-    const key = import.meta.env.VITE_YANDEX_MAPS_API_KEY?.trim()
-    if (!key) throw new Error('VITE_YANDEX_MAPS_API_KEY is not set where Vite can see it')
+    const key = runtimeConfig().yandexMapsApiKey
+    if (!key) throw new Error('YANDEX_MAPS_API_KEY is not set (runtime config)')
     if (!window.ymaps3) await injectScript(key, yandexLanguage(appLanguage))
     const api = window.ymaps3
     if (!api) throw new Error('the Yandex script loaded but defined no ymaps3')
@@ -99,7 +100,7 @@ let fallbackExplained = false
 export function explainYandexFallback(error: unknown): void {
   if (!import.meta.env.DEV || fallbackExplained) return
   fallbackExplained = true
-  const key = import.meta.env.VITE_YANDEX_MAPS_API_KEY?.trim()
+  const key = runtimeConfig().yandexMapsApiKey
   const reason = error instanceof Error ? error.message : String(error)
   console.warn(`[YandexMap] using Leaflet: ${key ? reason.replaceAll(key, '***') : reason}`)
 }

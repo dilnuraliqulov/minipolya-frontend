@@ -168,6 +168,7 @@
     "sectionApp": "Приложение",
     "phoneNotSet": "Не указан",
     "version": "MiniPolya v{{version}} · приложение в Telegram",
+    "build": "Приложение {{web}} · Сервер {{api}} · {{env}}",
     "versionOwner": "MiniPolya v{{version}} · режим владельца",
     "ownerCard": {
       "noneTitle": "У вас есть поле?",

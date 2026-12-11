@@ -83,11 +83,15 @@ src/
 │   └── theme.ts      #   system setting on first visit, toggle, remembered
 ├── shared/           # used by both; imports from neither
 │   ├── api/          #   client, ApiError, message strings, token stores, query client
+│   ├── config/       #   runtime.ts = runtimeConfig(), THE getter for deployment settings; version.ts = GET /api/version
 │   ├── brand/        #   logoMark.ts, logo-mark.svg (LogoMark, LogoSpinner, favicon)
 │   ├── format/       #   formatSom, soʻm input ⇄ tiyin, Tashkent date/time helpers, tashkentToday
 │   ├── map/          #   mapLink (OSM), yandexMapsLink / googleMapsLink, parseMapLink, isInUzbekistan
 │   └── theme/        #   tokens.css, index.css (Tailwind mapping), applyTheme
-└── test/setup.ts     # Vitest setup
+├── test/setup.ts     # Vitest setup; test/runtimeConfig.ts = stubRuntimeConfig()
+public/runtime-config.js  → placeholder; the container overwrites it at start
+docker/               → entrypoint.sh (writes runtime-config.js, then Caddy) and a fallback Caddyfile
+.github/workflows/    → ci.yml, publish.yml, release.yml (see "Deploying")
 ```
 
 Two Vite entries, one build. **Admin code must never end up in the Mini App
@@ -126,6 +130,10 @@ plain browser; the page still renders and follows the computer's theme.
   link → coordinates) from `shared/map`. **Uploads with progress:**
   `uploadWithProgress` (XHR, same base URL and token) from `shared/api`.
 - **Endpoint types** go next to the feature that uses them, not in `shared/api`.
+- **Deployment settings:** `runtimeConfig()` from `shared/config/runtime` — the bot
+  username, Mini App short name, support username, Yandex key, `appEnv` and the image's
+  `commit`. **Never read `import.meta.env.VITE_*` for these** (see "Runtime config").
+  `environmentBadge()` and `shortSha()` live there too.
 - **JWT claims:** `readJwtClaims` / `isJwtExpired` from `shared/api` — for
   client decisions only (skip an expired token, notice role changes); the
   signature is never checked client-side.
@@ -528,7 +536,7 @@ main actions give light haptic feedback (`haptic.light()` / the `Button`
 `haptic` prop). Deep links: `getStartParam()` reads `start_param`, then the
 URL's `?startapp=` and `?tgWebAppStartParam=` (the bot opens the app as
 `MINIAPP_URL?startapp=<payload>`); `buildInviteLink(param)` builds
-`https://t.me/<VITE_TELEGRAM_BOT_USERNAME>/<VITE_TELEGRAM_APP_NAME>?startapp=<param>`.
+`https://t.me/<BOT_USERNAME>/<MINIAPP_SHORT_NAME>?startapp=<param>` (runtime config).
 **Team invites**: the link is `teamInviteLink(code)` →
 `https://t.me/<bot>/<app>?startapp=team_<code>`; `consumeStartRoute` (`telegram/startRoute.ts`)
 sends a launch with `team_<code>` to `/join/<code>` **once per launch** (sessionStorage), and
@@ -561,8 +569,8 @@ screen. A blocked account (403 `"Account is blocked"`, or `code:
 ACCOUNT_BLOCKED`) → the full "Hisobingiz bloklangan" screen. Never log or
 store card numbers, SMS codes or JWTs (no `console.log` of them, no
 localStorage/sessionStorage, no query cache keys containing them). Secrets
-never go in `VITE_` variables; public values (bot username, Mini App name)
-are fine.
+never go in `VITE_` variables or the runtime config; public values (bot username,
+Mini App name) are fine.
 
 **Profile setup.** Only the **first name** is required. The backend fills it from
 Telegram's `first_name` at sign-in, so most users never see "Profilingizni
@@ -646,7 +654,8 @@ component `src/miniapp/map/YandexMap.tsx` (stadium page, owner location picker,
 the wizard's review step; `map/onlyYandex.test.ts` fails on any other route to
 Leaflet). The admin panel keeps Leaflet.
 
-- **Key:** `VITE_YANDEX_MAPS_API_KEY` (public, like every `VITE_` value). In the
+- **Key:** `YANDEX_MAPS_API_KEY` in the runtime config (`VITE_YANDEX_MAPS_API_KEY` in
+  `.env.local` for dev); public, readable in the browser. In the
   Yandex developer cabinet **restrict it by HTTP Referer to our domains** (the
   production Mini App domain, plus `localhost` for development).
 - **Save the daily limit (100 requests/day on the free key):** the stadium page and the
@@ -672,13 +681,43 @@ Leaflet). The admin panel keeps Leaflet.
 - **Gestures:** until the map is tapped, one finger scrolls the page and two
   fingers zoom. A tap outside locks it again.
 
+## Runtime config
+
+One image runs on staging and prod, so **nothing that differs between them is a
+build-time `VITE_*` value.** At container start `docker/entrypoint.sh` writes
+`/srv/runtime-config.js` (`window.__MINIPOLYA_CONFIG__`) from the container's environment;
+both HTML files load it before the bundle; `runtimeConfig()` reads it.
+
+| Runtime variable | `runtimeConfig()` | Dev fallback in `.env.local` |
+|---|---|---|
+| `APP_ENV` (required: `staging`/`prod`) | `appEnv` | `VITE_APP_ENV` (optional) |
+| `BOT_USERNAME` | `botUsername` | `VITE_TELEGRAM_BOT_USERNAME` |
+| `MINIAPP_SHORT_NAME` | `miniAppShortName` | `VITE_TELEGRAM_APP_NAME` |
+| `SUPPORT_USERNAME` | `supportUsername` | `VITE_TELEGRAM_SUPPORT_USERNAME` |
+| `YANDEX_MAPS_API_KEY` | `yandexMapsApiKey` | `VITE_YANDEX_MAPS_API_KEY` |
+| `GIT_SHA` / `BUILD_TIME` (image build args) | `commit` / `built` | — |
+
+- An empty value turns its feature off; it never crashes. The entrypoint refuses to start
+  without `APP_ENV` or `SITE_HOST`, or with a value outside its character set.
+- The dev fallback is inside `import.meta.env.DEV`, so it is dropped from production builds.
+- `VITE_API_URL` stays a build value and stays **empty** in the image (same-origin `/api`).
+  `VITE_DEV_LOGIN_KEY` stays dev-only.
+- Tests set values with `stubRuntimeConfig({...})` (`src/test/runtimeConfig.ts`); setup
+  clears them after each test and blanks the `VITE_*` fallbacks.
+- On screen: "STAGING" badge whenever `appEnv` is not `prod` (admin header / top bar, Mini
+  App top centre); admin Sozlamalar footer and Mini App Profil show the frontend `commit`
+  and the backend's from `GET /api/version`.
+
+Details, server setup and releasing: `docs/deployment.md`.
+
 ## Secrets
 
-**Everything starting with `VITE_` is inlined into the public bundle.** Anyone
-can read it. Never put a secret behind a `VITE_` name:
+**Everything starting with `VITE_` is inlined into the public bundle**, and everything in
+the runtime config is served to every visitor. Anyone can read both. Never put a secret
+behind either:
 
 - ❌ bot token, JWT secret, payment/ATMOS keys, database credentials
-- ✅ `VITE_API_URL`, and other values that are already public
+- ✅ `VITE_API_URL`, the runtime config's names and the Yandex key — already public
 
 Local values go in **`.env.local`**, which git ignores (`*.local` in
 `.gitignore`). Never commit a real `.env*` file with values in it; a committed
@@ -735,24 +774,28 @@ layout.
 
 ## Deploying
 
-**`Dockerfile`** in this repository builds the deployed frontend: `npm ci`, `npm run build`,
-then `dist/` copied into a Caddy image. Every `VITE_*` value is a **build argument**,
-because Vite inlines them at build time — so changing one means rebuilding the image, not
-restarting a container. `VITE_DEV_LOGIN_KEY` is deliberately not among them.
+**Read `docs/deployment.md` before changing the Dockerfile, `docker/`, the workflows or
+cutting a release.** The backend repository owns the servers, the compose files and the
+Caddyfile (`minipolyaBackend/docs/claude/environments.md`; this repo must match its "What
+this repo expects from the web image").
 
-**`minipolyaBackend/deploy/DEPLOYMENT-AWS.md`** is the step-by-step guide for the **test**
-deployment: one AWS EC2 server, Docker Compose, three containers (postgres, backend, caddy),
-automatic HTTPS, the first admin user, @BotFather, Yandex, backups and costs. It is the
-single copy — this repository does not keep a duplicate, because the old pair of identical
-`DEPLOYMENT.md` files drifted apart. `minipolyaBackend/deploy/` also holds the
-`docker-compose.yml` that builds **this** repository's image (as `../../minipolyaFrontend`,
-so the two checkouts sit side by side on the server) and the `Caddyfile` that serves it.
-
-In that deployment **Caddy** serves the build and forwards `/api` — uploaded photos
-included — to the backend container's private address, so one origin serves the Mini App at
-`/`, the admin panel at `/admin`, and the API at `/api`. That is why `VITE_API_URL` is empty
-there: the apps call `/api` on their own origin, so the backend needs no public address and
-no CORS.
+- **`Dockerfile`** → `ghcr.io/dilnuraliqulov/minipolya-web`: `npm ci` in its own layer
+  (BuildKit cache mount for `/root/.npm`), `npm run build`, then `dist/` into
+  `caddy:2.10-alpine` with `docker/entrypoint.sh` and a fallback Caddyfile. No `VITE_*`
+  build arguments any more — only `GIT_SHA` and `BUILD_TIME` (→ runtime config `commit` /
+  `built`, label `org.opencontainers.image.revision`). `.dockerignore` keeps every `.env*`
+  out, and the build fails if one gets in anyway.
+- **The servers do not build.** `.github/workflows/`: **`ci.yml`** (PRs and pushes to main:
+  typecheck, lint, test, build, plus an unpushed docker build; the required check is
+  "CI result"); **`publish.yml`** (after CI on main: push `sha-<7>`, move `staging`
+  forward); **`release.yml`** (a published `vX.Y.Z` release, approved on the `production`
+  environment: retag `sha-<7>` as `vX.Y.Z` and `prod`, no rebuild; run by hand to roll
+  back). Each server's auto-update pulls `staging` or `prod`.
+- **Releases share the backend's version number, and the backend is released first.**
+- On the servers the backend's `deploy/Caddyfile` is mounted at `/etc/caddy/Caddyfile`:
+  one origin serves the Mini App at `/`, the admin panel at `/admin`, `/runtime-config.js`
+  uncached, and `/api` forwarded to the backend — why `VITE_API_URL` is empty and no CORS
+  is needed.
 
 `npm run preview` / `npm start` still serve the build locally with the same routing and the
 same security headers (`preview` in `vite.config.ts`), which is the quickest way to check a
