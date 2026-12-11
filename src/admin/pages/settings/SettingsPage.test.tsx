@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { AuditEntry } from '../../api/audit'
 import { mockBackend, page, renderAt, signIn, stats, useAdminTestSetup } from '../../test-utils'
+import { stubRuntimeConfig } from '../../../test/runtimeConfig'
 
 const settings = {
   id: 's1',
@@ -362,5 +363,41 @@ describe('Sozlamalar', () => {
     fail = false
     fireEvent.click(within(alert).getByRole('button', { name: 'Qayta urinish' }))
     expect(await screen.findByLabelText('Jamoa xizmat haqi')).toHaveValue('25 000')
+  })
+})
+
+describe('Sozlamalar — versiya', () => {
+  useAdminTestSetup()
+
+  it('names both builds and the environment in the footer', async () => {
+    stubRuntimeConfig({
+      appEnv: 'staging',
+      commit: '9a1b2c3d4e5f60718293a4b5c6d7e8f901234567',
+      built: '2026-12-08T09:00:00Z',
+    })
+    mockBackend({
+      ...base,
+      '/api/version': [
+        200,
+        {
+          commit: '4d55e25e0123456789abcdef0123456789abcdef',
+          built: '2026-12-08T10:15:30Z',
+          env: 'staging',
+        },
+      ],
+    })
+    signIn()
+    renderAt('/sozlamalar')
+    expect(await screen.findByText('Backend 4d55e25 · Frontend 9a1b2c3 · staging')).toHaveAttribute(
+      'title',
+      'Backend: 2026-12-08T10:15:30Z\nFrontend: 2026-12-08T09:00:00Z',
+    )
+  })
+
+  it('shows — for a backend without /api/version and a local build', async () => {
+    mockBackend({ ...base, '/api/version': [404, 'Not found'] })
+    signIn()
+    renderAt('/sozlamalar')
+    expect(await screen.findByText('Backend — · Frontend — · —')).toBeInTheDocument()
   })
 })

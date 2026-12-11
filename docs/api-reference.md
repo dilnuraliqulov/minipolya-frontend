@@ -438,6 +438,19 @@ the defaults in `AppProperties.AdminLogin`.
 
 ---
 
+### `GET /api/version` — public
+
+Added 2026-12-08 (backend `e1f0ba7`, `docs/frontend-field-changes-2026-12-08-version.md`):
+which backend build is answering. No JWT, nothing secret, the usual envelope:
+
+```json
+{ "success": true, "data": { "commit": "<40-char sha or 'unknown'>", "built": "2026-12-08T10:15:30Z", "env": "staging" }, "message": null }
+```
+
+`env` is `staging`, `prod`, `dev` or `local`; `commit` / `built` are `unknown` in a local
+run. Used by the admin Sozlamalar footer and the Mini App Profil build line
+(`shared/config/version.ts`), next to the frontend's own commit from the runtime config.
+
 ## 3. Users and profile
 
 `UserResponse` (`NON_NULL`)

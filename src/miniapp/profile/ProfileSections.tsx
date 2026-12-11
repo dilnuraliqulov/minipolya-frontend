@@ -9,9 +9,12 @@ import {
   SunMoon,
   User as UserIcon,
 } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { runtimeConfig, shortSha } from '../../shared/config/runtime'
+import { BACKEND_VERSION_QUERY } from '../../shared/config/version'
 import type { User } from '../api/users'
 import { Card, ListRow } from '../components'
 import { isLanguage } from '../i18n'
@@ -117,12 +120,25 @@ export function AppSection({ user }: { user: User }) {
   )
 }
 
-/** "MiniPolya v1.0.0 · Telegram ilovasi" at the bottom of both profiles. */
+/**
+ * "MiniPolya v1.0.0 · Telegram ilovasi" at the bottom of both profiles, and under it the
+ * builds this is: "Ilova 9a1b2c3 · Server 4d55e25 · staging" — the frontend's commit from
+ * the runtime config, the backend's from `GET /api/version`, `—` for anything unknown.
+ */
 export function AppVersion({ owner = false }: { owner?: boolean }) {
   const { t } = useTranslation()
+  const backend = useQuery(BACKEND_VERSION_QUERY)
+  const config = runtimeConfig()
   return (
-    <p className="pt-2 text-center text-xs text-secondary">
-      {t(owner ? 'profile.versionOwner' : 'profile.version', { version: __APP_VERSION__ })}
-    </p>
+    <div className="flex flex-col gap-0.5 pt-2 text-center text-xs text-secondary">
+      <p>{t(owner ? 'profile.versionOwner' : 'profile.version', { version: __APP_VERSION__ })}</p>
+      <p className="text-2xs tabular-nums">
+        {t('profile.build', {
+          web: shortSha(config.commit),
+          api: backend.data ? shortSha(backend.data.commit) : '—',
+          env: config.appEnv || backend.data?.env || '—',
+        })}
+      </p>
+    </div>
   )
 }

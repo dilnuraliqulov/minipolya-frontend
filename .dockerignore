@@ -2,26 +2,34 @@
 #
 # node_modules and dist are the big ones: `npm ci` installs the tree inside the image and
 # `npm run build` writes dist there, so copying either from the host would be slow and, with
-# node_modules built for Windows, wrong. .env.local is a secrets file and the build gets its
-# VITE_* values as build arguments instead.
-
-# Local environment files. .env.example is a committed template and is harmless.
+# node_modules built for Windows, wrong.
+#
+# Every .env file stays out — .env.local holds the developer's keys, and even the template
+# has no business in the image. The image gets its settings at RUN time (docker/entrypoint.sh);
+# the Dockerfile fails the build if a .env file ever gets through.
 .env
 .env.*
-!.env.example
+**/.env
+**/.env.*
 
 # Installed and built output: the image produces both itself.
 node_modules
 dist
 dist-ssr
 coverage
+test-results
+playwright-report
 
-# Git history and local tooling.
+# Git history, CI and local tooling.
 .git
 .gitignore
 .gitattributes
+.github
 .idea
 .vscode
+.claude
+.agents
+.superpowers
 
 # Documentation and design sources: not part of the bundle.
 *.md

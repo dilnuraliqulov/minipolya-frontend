@@ -1300,3 +1300,9 @@ Removed: `team.join.later` (`team.inviteCard.*` stays: the redesigned Jamoam use
 | `team.join.offlineTitle` | Internet aloqasi yoʻq | Нет подключения к интернету | No internet connection |
 | `team.join.offlineText` | Aloqani tekshirib, qayta urinib koʻring. | Проверьте подключение и попробуйте ещё раз. | Check your connection and try again. |
 | `notifications.types.team_member_joined` | Jamoangizga yangi aʼzo qoʻshildi | В вашу команду вступил новый игрок | A new player joined your team |
+
+## 2026-12-08 — build line on Profil
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `profile.build` | Ilova {{web}} · Server {{api}} · {{env}} | Приложение {{web}} · Сервер {{api}} · {{env}} | App {{web}} · Server {{api}} · {{env}} |
