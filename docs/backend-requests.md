@@ -76,6 +76,50 @@ requests neither and shows no "Yaqin atrofda" or "Boʻsh maydonlar" section
 yet. R31 shipped on backend branch `feature/start-banner` (under Done). R27 was superseded by the per-slot
 `depositAmount` / `remainderAmount`; R30 and R33 shipped (all under Done).
 
+### R51 — The Caddyfile CSP must allow Yandex Maps v3
+
+**What's needed**
+On staging the Yandex map never loads in the Mini App and every map falls back to
+OpenStreetMap, although the key and its HTTP Referer list are correct. The policy the
+servers send comes from `deploy/Caddyfile` (`Content-Security-Policy` line), and it lacks
+sources that Yandex lists for the JS API v3's **basic** operation
+(<https://yandex.com/maps-api/docs/js-api/common/connection/csp.html>, "CSP rules for basic
+API operation"): `https://*.api-maps.yandex.ru` and `https://yastatic.net` (the API's
+chunks, styles, images and workers) and `'unsafe-eval'` in `script-src` ("required for the
+vector engine to parse tiles"). The frontend's `vite.config.ts` (`npm run preview`) now
+sends the policy below; the Caddyfile has to send the same one.
+
+**Which screen needs it**
+Mini App player and owner mode — every map: the stadium page, the team game and accept
+screens, the owner's location pickers and the wizard's review step.
+
+**Proposed change**
+Not an endpoint: replace the `Content-Security-Policy` value in `deploy/Caddyfile` with
+this one (still **one line**), and add the new sources to the comment above it:
+
+```
+default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://telegram.org https://api-maps.yandex.ru https://*.api-maps.yandex.ru https://yastatic.net https://*.maps.yandex.net; style-src 'self' 'unsafe-inline' https://api-maps.yandex.ru https://*.api-maps.yandex.ru https://yastatic.net; img-src 'self' data: blob: https://*.maps.yandex.net https://api-maps.yandex.ru https://*.api-maps.yandex.ru https://yastatic.net https://*.openstreetmap.org https://*.tile.openstreetmap.org https://t.me https://*.telesco.pe https://*.cdn-telegram.org; font-src 'self' data:; connect-src 'self' https://api-maps.yandex.ru https://*.api-maps.yandex.ru https://*.maps.yandex.net; worker-src 'self' blob: data: https://api-maps.yandex.ru https://*.api-maps.yandex.ru https://yastatic.net; frame-src 'self'; frame-ancestors https://web.telegram.org https://*.telegram.org https://telegram.org; base-uri 'self'; form-action 'self'; object-src 'none'
+```
+
+Changes from the current line, nothing else touched (`frame-ancestors` unchanged):
+
+| Directive | Added |
+|---|---|
+| `script-src` | `'unsafe-eval'`, `https://*.api-maps.yandex.ru`, `https://yastatic.net` |
+| `style-src` | `https://api-maps.yandex.ru`, `https://*.api-maps.yandex.ru`, `https://yastatic.net` |
+| `img-src` | `https://*.api-maps.yandex.ru`, `https://yastatic.net` |
+| `connect-src` | `https://*.api-maps.yandex.ru` |
+| `worker-src` | `data:`, `https://api-maps.yandex.ru`, `https://*.api-maps.yandex.ru`, `https://yastatic.net` |
+
+Not added: `suggest-maps.yandex.ru`, `search-maps.yandex.ru`, `api.routing.yandex.net`. Yandex
+lists those only for `ymaps3.suggest`, `ymaps3.search` and `ymaps3.route`, and the app uses
+none of them. Check after deploying: `curl -sI https://<SITE_HOST>/ | grep -i content-security-policy`.
+If the map still falls back, the Mini App's console line `[YandexMap] using OpenStreetMap
+(Leaflet) — <kind>: …` names the reason and any source the CSP still blocks.
+
+**Priority**
+High — no Yandex map anywhere on the servers. The OpenStreetMap fallback keeps the screens usable.
+
 ### R50 — When the bot will remind the player, on the booking
 
 **What's needed**

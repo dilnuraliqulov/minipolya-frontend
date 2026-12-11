@@ -36,25 +36,35 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   // 'self': our own bundles. 'unsafe-inline': index.html runs a classic script before the
   // bundle so the first paint uses the saved theme. telegram.org: the Mini App bridge
-  // (telegram-web-app.js). The Yandex hosts: the Maps JS API v3 and the further chunks it
-  // fetches. 'wasm-unsafe-eval' lets the map renderer compile its WebAssembly — it does
-  // not allow eval() of strings.
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://telegram.org " +
-    'https://api-maps.yandex.ru https://*.maps.yandex.net',
-  // Tailwind and the splash both inject style, and Leaflet's CSS is bundled.
-  "style-src 'self' 'unsafe-inline'",
-  // data:/blob: are canvas and marker images; the rest are map tiles — Yandex's, and
-  // OpenStreetMap's for the Leaflet fallback and the admin panel. https://t.me is the
+  // (telegram-web-app.js). The Yandex sources are the Maps JS API v3's "basic API
+  // operation" list (yandex.com/maps-api/docs/js-api/common/connection/csp.html): the
+  // loader on api-maps.yandex.ru, its chunks on *.api-maps.yandex.ru and yastatic.net, and
+  // 'unsafe-eval', which Yandex requires for its vector engine to parse tiles — without it
+  // the map never becomes ready and the app falls back to OpenStreetMap.
+  // 'wasm-unsafe-eval' lets the map renderer compile WebAssembly. *.maps.yandex.net stays
+  // from before. We use no suggest/search/routing, so those hosts are not here.
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://telegram.org " +
+    'https://api-maps.yandex.ru https://*.api-maps.yandex.ru https://yastatic.net ' +
+    'https://*.maps.yandex.net',
+  // Tailwind and the splash both inject style, and Leaflet's CSS is bundled. The Yandex
+  // hosts: the map's own stylesheets.
+  "style-src 'self' 'unsafe-inline' https://api-maps.yandex.ru https://*.api-maps.yandex.ru " +
+    'https://yastatic.net',
+  // data:/blob: are canvas and marker images; the rest are map tiles and icons — Yandex's,
+  // and OpenStreetMap's for the Leaflet fallback and the admin panel. https://t.me is the
   // user's own Telegram profile photo on Profil (images only); it redirects to Telegram's
   // CDN (cdn4.telesco.pe), so those hosts are needed too.
   "img-src 'self' data: blob: https://*.maps.yandex.net https://api-maps.yandex.ru " +
+    'https://*.api-maps.yandex.ru https://yastatic.net ' +
     'https://*.openstreetmap.org https://*.tile.openstreetmap.org https://t.me ' +
     'https://*.telesco.pe https://*.cdn-telegram.org',
   "font-src 'self' data:",
   // 'self' is our own API through the proxy below; the Yandex hosts are the map's own calls.
-  "connect-src 'self' https://api-maps.yandex.ru https://*.maps.yandex.net",
-  // The map renderer runs in a worker it creates from a blob.
-  "worker-src 'self' blob:",
+  "connect-src 'self' https://api-maps.yandex.ru https://*.api-maps.yandex.ru " +
+    'https://*.maps.yandex.net',
+  // The map renderer runs its workers from blob: and data: URLs and from Yandex's hosts.
+  "worker-src 'self' blob: data: https://api-maps.yandex.ru https://*.api-maps.yandex.ru " +
+    'https://yastatic.net',
   "frame-src 'self'",
   // The Mini App is opened inside Telegram's web clients, and must be embeddable by
   // nobody else. This replaces X-Frame-Options, which cannot name an allowed origin.
