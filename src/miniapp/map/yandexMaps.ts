@@ -48,61 +48,157 @@ export function yandexLanguage(appLanguage: string): string {
   return appLanguage === 'en' ? 'en_US' : 'ru_RU'
 }
 
-function injectScript(key: string, language: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script')
-    script.src = `${SCRIPT_URL}?apikey=${encodeURIComponent(key)}&lang=${language}`
-    script.async = true
+/**
+ * Why the maps fell back to OpenStreetMap:
+ * - `no-key`: the runtime config has no Yandex key;
+ * - `load-error`: the script did not load (network, CSP, or Yandex refused the request);
+ * - `timeout`: the script or `ymaps3.ready` did not finish in time — a CSP that blocks
+ *   the API's chunks or its `eval` usually ends here;
+ * - `auth-error`: Yandex refused the key or this site's Referer;
+ * - `api-error`: anything else the API threw.
+ */
+export type YandexFallbackKind = 'no-key' | 'load-error' | 'timeout' | 'auth-error' | 'api-error'
+
+export class YandexLoadError extends Error {
+  readonly kind: YandexFallbackKind
+  constructor(kind: YandexFallbackKind, message: string) {
+    super(message)
+    this.name = 'YandexLoadError'
+    this.kind = kind
+  }
+}
+
+const AUTH_PATTERN = /api ?key|apikey|referr?er|forbidden|\b40[13]\b|unauthori[sz]ed|invalid key/i
+
+function withTimeout<T>(promise: Promise<T>, what: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
     const timer = window.setTimeout(
-      () => reject(new Error('the Yandex script timed out')),
+      () =>
+        reject(new YandexLoadError('timeout', `${what} did not finish in ${LOAD_TIMEOUT_MS} ms`)),
       LOAD_TIMEOUT_MS,
     )
-    script.onload = () => {
-      window.clearTimeout(timer)
-      resolve()
-    }
-    script.onerror = () => {
-      window.clearTimeout(timer)
-      reject(
-        new Error(
-          'the Yandex script did not load: invalid key, this HTTP Referer not allowed, or a blocked network',
-        ),
-      )
-    }
-    document.head.appendChild(script)
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer)
+        resolve(value)
+      },
+      (error: unknown) => {
+        window.clearTimeout(timer)
+        reject(error instanceof Error ? error : new Error(String(error)))
+      },
+    )
   })
+}
+
+function injectScript(key: string, language: string): Promise<void> {
+  return withTimeout(
+    new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = `${SCRIPT_URL}?apikey=${encodeURIComponent(key)}&lang=${language}`
+      script.async = true
+      script.onload = () => resolve()
+      script.onerror = () =>
+        reject(
+          new YandexLoadError(
+            'load-error',
+            'the Yandex script did not load: invalid key, this HTTP Referer not allowed, blocked by the CSP, or a blocked network',
+          ),
+        )
+      document.head.appendChild(script)
+    }),
+    'the Yandex script',
+  )
+}
+
+/** Yandex's hosts, as the CSP names them. */
+const YANDEX_HOST = /(^|\.)(yandex\.ru|yandex\.net|yastatic\.net)$/
+
+/**
+ * A CSP violation as "<directive> <origin>" — only the origin, never the full URL (the
+ * script URL carries the key). Undefined when it is not about the map.
+ */
+function describeViolation(event: SecurityPolicyViolationEvent): string | undefined {
+  const blocked = event.blockedURI
+  if (blocked === 'eval' || blocked === 'wasm-eval' || blocked === 'inline') {
+    let source = ''
+    try {
+      source = new URL(event.sourceFile).hostname
+    } catch {
+      // no source file: keep it unnamed
+    }
+    if (source && !YANDEX_HOST.test(source)) return undefined
+    return `${event.effectiveDirective} '${blocked}'`
+  }
+  try {
+    const url = new URL(blocked)
+    if (!YANDEX_HOST.test(url.hostname)) return undefined
+    return `${event.effectiveDirective} ${url.origin}`
+  } catch {
+    return undefined
+  }
 }
 
 let loading: Promise<YandexApi> | null = null
 
 /**
- * Loads the API once, the first time a screen with a map opens. Rejects with no
- * key or when the script fails; the outcome is kept, so a blocked API is not
- * asked for again on every map.
+ * Loads the API once, the first time a screen with a map opens. Rejects with a
+ * `YandexLoadError` with no key, when the script fails or times out, or when the API
+ * does not become ready; the outcome is kept, so a blocked API is not asked for again
+ * on every map. CSP violations against Yandex's hosts while loading are named in the
+ * error, so a too-strict policy shows up in the console.
  */
 export function loadYandexMaps(appLanguage: string): Promise<YandexApi> {
   if (loading) return loading
+  const violations = new Set<string>()
+  const onViolation = (event: SecurityPolicyViolationEvent) => {
+    const described = describeViolation(event)
+    if (described) violations.add(described)
+  }
   loading = (async () => {
     const key = runtimeConfig().yandexMapsApiKey
-    if (!key) throw new Error('YANDEX_MAPS_API_KEY is not set (runtime config)')
-    if (!window.ymaps3) await injectScript(key, yandexLanguage(appLanguage))
-    const api = window.ymaps3
-    if (!api) throw new Error('the Yandex script loaded but defined no ymaps3')
-    await api.ready
-    return api
+    if (!key) throw new YandexLoadError('no-key', 'YANDEX_MAPS_API_KEY is not set (runtime config)')
+    document.addEventListener('securitypolicyviolation', onViolation)
+    try {
+      if (!window.ymaps3) await injectScript(key, yandexLanguage(appLanguage))
+      const api = window.ymaps3
+      if (!api)
+        throw new YandexLoadError('load-error', 'the Yandex script loaded but defined no ymaps3')
+      await withTimeout(Promise.resolve(api.ready), 'ymaps3.ready')
+      return api
+    } catch (error) {
+      const known =
+        error instanceof YandexLoadError
+          ? error
+          : new YandexLoadError(
+              AUTH_PATTERN.test(String(error)) ? 'auth-error' : 'api-error',
+              error instanceof Error ? error.message : String(error),
+            )
+      if (violations.size === 0) throw known
+      throw new YandexLoadError(
+        known.kind,
+        `${known.message}; blocked by the CSP: ${[...violations].join(', ')}`,
+      )
+    } finally {
+      document.removeEventListener('securitypolicyviolation', onViolation)
+    }
   })()
   return loading
 }
 
 let fallbackExplained = false
 
-/** In development only, and only once: why the maps are Leaflet. Never prints the key. */
+/**
+ * Once per page: why the maps are OpenStreetMap (Leaflet) and not Yandex — in production
+ * too, so a staging problem can be read from the console. Never prints the key.
+ */
 export function explainYandexFallback(error: unknown): void {
-  if (!import.meta.env.DEV || fallbackExplained) return
+  if (fallbackExplained) return
   fallbackExplained = true
   const key = runtimeConfig().yandexMapsApiKey
-  const reason = error instanceof Error ? error.message : String(error)
-  console.warn(`[YandexMap] using Leaflet: ${key ? reason.replaceAll(key, '***') : reason}`)
+  const kind: YandexFallbackKind = error instanceof YandexLoadError ? error.kind : 'api-error'
+  const raw = error instanceof Error ? error.message : String(error)
+  const reason = key ? raw.replaceAll(key, '***').replaceAll(encodeURIComponent(key), '***') : raw
+  console.warn(`[YandexMap] using OpenStreetMap (Leaflet) — ${kind}: ${reason}`)
 }
 
 export function resetYandexMapsForTests(): void {

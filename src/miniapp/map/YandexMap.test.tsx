@@ -194,6 +194,86 @@ describe('YandexMap', () => {
       expect(await screen.findByTestId('leaflet-still')).toBeInTheDocument()
       expect(JSON.stringify(warn.mock.calls)).not.toContain('secret-key-1')
     })
+
+    it('labels a missing key', async () => {
+      render(<YandexMap point={POINT} />)
+      await screen.findByTestId('leaflet-still')
+      expect(warn.mock.calls[0]![0]).toContain('using OpenStreetMap (Leaflet) — no-key:')
+    })
+
+    it('labels a failed script as a load error', async () => {
+      stubRuntimeConfig({ yandexMapsApiKey: 'k1' })
+      const loaded = loadYandexMaps('uz')
+      await waitFor(() =>
+        expect(document.head.querySelector('script[src*="api-maps"]')).not.toBeNull(),
+      )
+      document.head
+        .querySelector<HTMLScriptElement>('script[src*="api-maps"]')!
+        .onerror?.(new Event('error'))
+      await expect(loaded).rejects.toMatchObject({ kind: 'load-error' })
+    })
+
+    it('labels a refused key as an auth error', async () => {
+      stubRuntimeConfig({ yandexMapsApiKey: 'secret-key-1' })
+      window.ymaps3 = {
+        ...fakeApi().api,
+        ready: Promise.reject(new Error('Invalid api key secret-key-1')),
+      }
+      render(<YandexMap point={POINT} />)
+      await screen.findByTestId('leaflet-still')
+      expect(warn.mock.calls[0]![0]).toContain('auth-error:')
+      expect(JSON.stringify(warn.mock.calls)).not.toContain('secret-key-1')
+    })
+
+    it('gives up on an API that never becomes ready, as a timeout', async () => {
+      vi.useFakeTimers()
+      try {
+        stubRuntimeConfig({ yandexMapsApiKey: 'k1' })
+        window.ymaps3 = { ...fakeApi().api, ready: new Promise(() => undefined) }
+        const loaded = loadYandexMaps('uz')
+        const settled = expect(loaded).rejects.toMatchObject({ kind: 'timeout' })
+        await vi.advanceTimersByTimeAsync(10_000)
+        await settled
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('names what the CSP blocked, by origin only, never the key', async () => {
+      stubRuntimeConfig({ yandexMapsApiKey: 'secret-key-1' })
+      render(<YandexMap point={POINT} />)
+      await waitFor(() =>
+        expect(document.head.querySelector('script[src*="api-maps"]')).not.toBeNull(),
+      )
+      const violation = (props: Record<string, string>) =>
+        document.dispatchEvent(
+          Object.assign(new Event('securitypolicyviolation'), { sourceFile: '', ...props }),
+        )
+      act(() => {
+        violation({
+          blockedURI: 'https://yastatic.net/s3/front-maps-static/chunk.js?apikey=secret-key-1',
+          effectiveDirective: 'script-src-elem',
+        })
+        violation({
+          blockedURI: 'eval',
+          effectiveDirective: 'script-src',
+          sourceFile: 'https://api-maps.yandex.ru/v3/',
+        })
+        // Not the map's: left out.
+        violation({ blockedURI: 'https://example.com/x.js', effectiveDirective: 'script-src' })
+        document.head
+          .querySelector<HTMLScriptElement>('script[src*="api-maps"]')!
+          .onerror?.(new Event('error'))
+      })
+      await screen.findByTestId('leaflet-still')
+      const message = String(warn.mock.calls[0]![0])
+      expect(message).toContain('load-error:')
+      expect(message).toContain(
+        "blocked by the CSP: script-src-elem https://yastatic.net, script-src 'eval'",
+      )
+      expect(message).not.toContain('example.com')
+      expect(JSON.stringify(warn.mock.calls)).not.toContain('secret-key-1')
+    })
   })
 
   it('starts on the point, in the app theme, with one finger left to the page', async () => {
