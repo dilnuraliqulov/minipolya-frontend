@@ -8,27 +8,6 @@
     "challengesTitle": "Raqib qidirayotgan jamoalar",
     "challengesAll": "Hammasi",
     "captainAccepts": "Sardoringiz qabul qila oladi",
-    "whyUs": {
-      "label": "Nega MiniPolya",
-      "roledescription": "karusel",
-      "close": "Yopish",
-      "verified": {
-        "title": "Tasdiqlangan maydonlar",
-        "text": "Har bir maydonni tekshiramiz va egasi bilan shartnoma tuzamiz."
-      },
-      "payment": {
-        "title": "Xavfsiz toʻlov",
-        "text": "Uzcard va Humo orqali. Belgilangan muddatgacha bekor qilsangiz, pul toʻliq qaytariladi."
-      },
-      "opponent": {
-        "title": "Raqib jamoa toping",
-        "text": "Jamoangiz bilan oʻyin yarating, raqib jamoa qoʻshiladi."
-      },
-      "quick": {
-        "title": "1 daqiqada bron",
-        "text": "Boʻsh vaqtni tanlang va darhol band qiling."
-      }
-    },
     "otherDate": "Boshqa sana",
     "pickDateTitle": "Sanani tanlang",
     "vs": "vs",
@@ -123,6 +102,7 @@
     "wrongOtp": "Tasdiqlash kodi notoʻgʻri. Toʻlov oʻtmadi, qaytadan urinib koʻring.",
     "ownerNotConnected": "Maydon egasi hali karta orqali toʻlov qabul qila olmaydi. Pul yechilmadi.",
     "tooLate": "Oʻyin boshlanishiga 3 soatdan kam qoldi — endi qoʻshilib boʻlmaydi.",
+    "opponentTooLate": "Oʻyin boshlanishiga 3 soatdan kam qoldi — endi raqib qidirib boʻlmaydi. Maydonni oʻzingiz band qilishingiz mumkin.",
     "paymentConfirming": "Toʻlov hali tasdiqlanmoqda — qayta toʻlamang, natija tez orada koʻrinadi.",
     "paymentUnclear": "Toʻlov tasdiqlanmadi. Pul yechilgan boʻlsa, toʻliq qaytariladi — Oʻyinlarim boʻlimida tekshiring.",
     "paymentPending": "Toʻlov tasdiqlanmoqda. Natija bildirishnoma orqali keladi.",
@@ -175,7 +155,6 @@
     "themeSystem": "Tizim",
     "noPhone": "Telefon raqam kiritilmagan",
     "ownerMode": "Ega rejimi",
-    "ownerModeText": "Maydonlaringiz, bronlar va toʻlovlarni boshqarish",
     "firstName": "Ism",
     "lastName": "Familiya",
     "phone": "Telefon raqam",
@@ -193,13 +172,26 @@
     "versionOwner": "MiniPolya v{{version}} · Ega rejimi",
     "ownerCard": {
       "noneTitle": "Maydoningiz bormi?",
-      "noneText": "Uni MiniPolyaʼga qoʻshing va bronlarni onlayn qabul qiling",
+      "noneText": "MiniPolyaʼga joylang va koʻproq mijozlar toping.",
       "reviewText": "Koʻrib chiqilmoqda. Tez orada siz bilan bogʻlanamiz.",
-      "enter": "Ega rejimiga oʻtish"
+      "enter": "Boshqaruvga oʻtish",
+      "count": "{{count}} ta maydon",
+      "someBlocked": "{{count}} tasi bloklangan"
     },
     "firstNameSheet": "Ismingiz",
     "lastNameOptional": "Familiya (ixtiyoriy)",
-    "nameNote": "Ism Telegramʼdan olinadi — xohlasangiz, oʻzgartiring. Familiya ixtiyoriy: boʻsh qolsa, faqat ismingiz koʻrinadi."
+    "nameNote": "Ism Telegramʼdan olinadi — xohlasangiz, oʻzgartiring. Familiya ixtiyoriy: boʻsh qolsa, faqat ismingiz koʻrinadi.",
+    "avatar": {
+      "change": "Profil rasmini oʻzgartirish",
+      "title": "Profil rasmi",
+      "subtitle": "Oʻzingizga yoqqanini tanlang",
+      "option": "{{number}}-rasm",
+      "useTelegram": "Telegram rasmini qaytarish",
+      "remove": "Rasmni olib tashlash",
+      "saved": "Profil rasmi saqlandi",
+      "telegramBack": "Telegram rasmi qaytarildi",
+      "removed": "Rasm olib tashlandi"
+    }
   },
   "stadiums": {
     "search": "Maydon yoki manzil",
@@ -210,7 +202,6 @@
     "allCount": "Maydonlar · {{count}}",
     "foundCount": "Topilgan maydonlar · {{count}}",
     "perHour": "soʻm/soat",
-    "perHourShort": "/soat",
     "book": "Band qilish",
     "more": "Yana koʻrsatish",
     "emptyTitle": "Hozircha maydonlar yoʻq",
@@ -225,7 +216,6 @@
     "chooseDistrict": "Tumanni tanlang",
     "apply": "Qoʻllash",
     "resetFilters": "Filtrlarni tozalash",
-    "freeSlots": "{{day}} {{count}} ta boʻsh vaqt",
     "noFreeSlots": "Bu kunga boʻsh vaqt yoʻq",
     "dayMonth": "{{day}}-{{month}}",
     "freeCount": "{{count}} ta boʻsh vaqt",
@@ -275,10 +265,16 @@
     "notFoundTitle": "Maydon topilmadi",
     "notFoundText": "Bu maydon endi mavjud emas yoki yopilgan.",
     "landmark": "Moʻljal",
-    "openYandex": "Yandex Mapsʼda ochish",
-    "openGoogle": "Google Mapsʼda ochish",
     "mapTapHint": "Surish uchun xaritaga bosing",
     "showMap": "Xaritani koʻrsatish",
+    "directions": "Yoʻnalishni koʻrsatish",
+    "routeYandex": "Yandex Maps",
+    "routeGoogle": "Google Maps",
+    "metro": "{{name}} · {{distance}}",
+    "distanceKm": "{{value}} km",
+    "distanceM": "{{value}} m",
+    "fieldSizeRow": "Maydon oʻlchami",
+    "fieldSize": "{{length}} × {{width}} m",
     "location": "Joylashuv",
     "about": "Maydon haqida",
     "surfaceRow": "Qoplama",
@@ -398,13 +394,16 @@
     "cardTitle": "Toʻlov kartasi",
     "cardKinds": "Uzcard yoki Humo",
     "addNewCard": "Yangi karta qoʻshish",
-    "recommended": "Tavsiya etiladi",
     "payNowShort": "Hozir toʻlaysiz",
     "laterRow": "Oʻyin kuni toʻlaysiz",
     "selected": "Tanlangan",
     "fullNoteDetailed": "Hammasini hozir toʻlang. Oʻyin kuni qoʻshimcha toʻlov qolmaydi.",
     "payAndBook": "{{amount}} toʻlab, bron qilish",
-    "secure": "Xavfsiz onlayn toʻlov"
+    "secure": "Xavfsiz onlayn toʻlov",
+    "serviceFeeAbout": "Xizmat haqi nima?",
+    "serviceFeeInfo": "Xizmat haqi MiniPolya platformasi uchun: onlayn bron, xavfsiz karta orqali toʻlov va qoʻllab-quvvatlash.",
+    "freeCancelUntil": "{{date}}, {{time}} gacha bepul bekor qilish mumkin",
+    "noRefundWarning": "Bekor qilish muddati oʻtgan: bu bron bekor qilinsa, toʻlov qaytarilmaydi."
   },
   "favorites": {
     "emptyTitle": "Sevimli maydonlaringiz yoʻq",
@@ -457,7 +456,7 @@
       "expired": "Muddati oʻtgan",
       "cancelled": "Bekor qilingan"
     },
-    "upcoming": "Kelgusi",
+    "upcoming": "Kelayotgan",
     "past": "Oʻtgan",
     "listLabel": "Bronlar",
     "emptyTitle": "Hali bronlar yoʻq",
@@ -476,10 +475,35 @@
     "deadline": "Bekor qilish muddati: {{date}}, {{time}} gacha",
     "toGames": "Bronlarimni koʻrish",
     "home": "Bosh sahifa",
-    "waiting": "{{stadium}} sizni kutmoqda. Yaxshi oʻyin tilaymiz!",
     "paidRow": "Toʻlangan",
     "remainingRow": "Qolgan toʻlov",
-    "timeRow": "Oʻyin vaqti"
+    "directions": "Yoʻnalish",
+    "invite": "Doʻstlarni taklif qilish",
+    "shareText": "Futbol: {{stadium}}, {{when}}. Qoʻshiling! ⚽",
+    "reminder": "Oʻyindan 2 soat oldin Telegramʼda eslatamiz",
+    "terms": "Bekor qilish shartlari",
+    "dateLabel": "Sana",
+    "timeLabel": "Vaqt",
+    "paymentTitle": "Toʻlov tafsilotlari",
+    "totalRow": "Umumiy summa",
+    "progress": "Toʻlov holati",
+    "depositPaid": "Depozit toʻlangan",
+    "progressValue": "{{paid}} / {{total}}",
+    "subtitle": "Maydon siz uchun band qilindi. Endi jamoangizni yigʻing!",
+    "methodTitle": "Qolgan toʻlov usulini tanlang",
+    "methodApp": "Ilova orqali toʻlash",
+    "methodAppSub": "Saqlangan Uzcard yoki Humo karta bilan",
+    "methodCash": "Stadionda naqd toʻlash",
+    "methodCashSub": "Oʻyinga kelganda stadion egasiga",
+    "payRestNow": "Qolganini hozir toʻlash",
+    "chooseCash": "Naqd toʻlayman",
+    "methodLabel": "Toʻlov usuli",
+    "cashChosen": "Stadionda naqd",
+    "cashChosenSub": "Oʻyin kuni stadion egasiga {{amount}} toʻlaysiz",
+    "cashWaiting": "Kutilmoqda",
+    "cashHint": "Stadion egasi pulni olganini belgilagach, toʻlov tasdiqlanadi.",
+    "change": "Oʻzgartirish",
+    "contact": "Stadion bilan bogʻlanish"
   },
   "booking": {
     "title": "Bron",
@@ -491,6 +515,7 @@
     "paid": "Toʻlangan",
     "remaining": "Qolgan summa",
     "unpaid": "Toʻlanmagan",
+    "dueOnGameDay": "Oʻyin kuni toʻlanadi",
     "paidInFull": "Toʻliq toʻlangan",
     "remainderTitle": "Qolgan summa: {{amount}}",
     "paidCash": "Maydonda naqd toʻlangan",
@@ -567,8 +592,6 @@
     "openGame": "Ochiq oʻyin"
   },
   "team": {
-    "emptyTitle": "Futbol jamoangizni tuzing!",
-    "emptyText": "Doʻstlaringizni bir jamoaga toʻplang, raqib toping va maydonda kuch sinashing.",
     "create": "Jamoa yaratish",
     "newTeam": "Yangi jamoa",
     "pick": "Jamoa",
@@ -592,8 +615,6 @@
     "challenges": "Raqib qidirayotgan jamoalar",
     "challengesEmpty": "Hozircha raqib qidirayotgan jamoa yoʻq.",
     "leaderAccepts": "Eʼlonni faqat jamoa sardori qabul qila oladi.",
-    "payNow": "Jamoangiz toʻlaydi: {{amount}}",
-    "payFrom": "Jamoangiz toʻlaydi: {{amount}} dan",
     "accept": "Qabul qilish",
     "more": "Yana koʻrsatish",
     "createTitle": "Jamoa yaratish",
@@ -675,10 +696,10 @@
     "nextGame": {
       "title": "Keyingi oʻyin",
       "waiting": "Raqib kutilmoqda",
-      "open": "Oʻyinga oʻtish"
+      "confirmed": "Tasdiqlangan"
     },
     "findOpponent": "Raqib qidirish",
-    "leaderCreatesGames": "Hozircha rejalashtirilgan oʻyin yoʻq. Oʻyinni sardor {{name}} eʼlon qiladi — eʼlon qilinsa, shu yerda koʻrinadi.",
+    "leaderCreatesGames": "Hozircha oʻyin yoʻq. Uni sardor {{name}} eʼlon qiladi.",
     "captain": "Sardor: {{name}}",
     "leave": "Jamoadan chiqish",
     "leaveTitle": "Jamoadan chiqasizmi?",
@@ -687,56 +708,49 @@
     "left": "Jamoadan chiqdingiz",
     "pitchShare": "Maydon ulushi (yarmi)",
     "holdExplain": "Raqib topilguncha pul kartangizda vaqtincha bloklanadi, yechilmaydi. Raqib qoʻshilsa yechiladi, topilmasa toʻliq qaytariladi.",
-    "inviteCard": {
-      "title": "Oʻyinchi qoʻshish",
-      "text": "Havolani yuboring — doʻstlaringiz bir bosishda qoʻshiladi."
-    },
     "menu": "Jamoa sozlamalari",
     "you": "siz",
     "find": {
       "title": "Raqib topish",
       "announce": "Oʻyin eʼlon qilish",
-      "announceText": "Maydon va vaqtni tanlang, narxni raqib bilan teng boʻlishasiz",
-      "accept": "Eʼlonlardan tanlash",
-      "waiting": "{{count}} ta jamoa raqib kutmoqda",
-      "none": "Hozircha yoʻq — birinchi boʻlib eʼlon qiling",
-      "hint": "Maydon va vaqtni tanlang, soʻng «Raqib jamoa qidiraman»ni bosing"
-    },
-    "empty": {
-      "how": "Qanday ishlaydi?",
-      "step1": "Jamoa tuzing va doʻstlaringizni havola orqali taklif qiling",
-      "step2": "Maydon va vaqtni tanlab oʻyin eʼlon qiling yoki boshqa jamoa eʼlonini qabul qiling",
-      "step3": "Maydon narxini ikki jamoa boʻlishadi",
-      "join": "Doʻstingiz jamoasiga qoʻshilmoqchimisiz? Sardordan taklif havolasini soʻrang."
+      "hint": "Maydon va vaqtni tanlang, soʻng «Raqib jamoa topaman»ni bosing",
+      "board": "Eʼlonlar",
+      "boardCount": "{{count}} ta eʼlon"
     },
     "createNext": "Keyin doʻstlaringizni havola orqali chaqirasiz.",
-    "captainYou": "Siz — jamoa sardori",
-    "heroGames": "{{count}} ta oʻyin oʻynagan",
-    "heroNoGames": "Birinchi oʻyin hali oldinda",
+    "captainYou": "Siz — sardor",
+    "stats": {
+      "label": "Jamoa koʻrsatkichlari",
+      "games": "oʻyin",
+      "members": "aʼzo"
+    },
     "challengesEmptyLevel": "«{{level}}» darajasida hozircha eʼlon yoʻq.",
     "challengesShowAll": "Barcha darajalarni koʻrish",
     "roster": "Tarkib",
-    "ready": {
-      "title": "Jamoani oʻyinga tayyorlang",
-      "text": "Uch qadam — va jamoangiz maydonga chiqadi.",
-      "progress": "{{done}}/{{total}}",
-      "done": "bajarildi",
-      "invite": {
-        "title": "Doʻstlarni taklif qiling",
-        "text": "Havolani yuboring — ular bir bosishda qoʻshiladi.",
-        "action": "Taklif qilish"
-      },
-      "level": {
-        "title": "Darajani belgilang",
-        "text": "Teng kuchli raqiblar sizni tezroq topadi.",
-        "action": "Darajani tanlash"
-      },
-      "match": {
-        "title": "Raqib toping",
-        "text": "Maydon va vaqtni tanlab oʻyin eʼlon qiling yoki pastdagi eʼlonlardan birini qabul qiling.",
-        "action": "Oʻyin eʼlon qilish"
-      }
-    }
+    "noTeam": {
+      "title": "Jamoangizni tuzing",
+      "text": "Doʻstlarni yigʻing, raqib toping, narxni teng boʻling.",
+      "create": "Jamoa tuzish",
+      "how": "Qanday ishlaydi",
+      "step1": "Jamoa tuzing",
+      "step2": "Raqib toping",
+      "step3": "Narxni boʻlishing",
+      "join": "Taklif havolasi bormi? Uni oching — qoʻshilasiz."
+    },
+    "prep": {
+      "title": "Tayyorgarlik",
+      "progress": "{{total}} qadamdan {{done}} tasi bajarildi",
+      "created": "Jamoa tuzildi",
+      "invite": "Doʻstlarni taklif qiling",
+      "inviteAction": "Taklif",
+      "level": "Darajani belgilang",
+      "levelAction": "Tanlash",
+      "done": "bajarildi"
+    },
+    "rosterAll": "Hammasi",
+    "addPlayer": "Oʻyinchi qoʻshish",
+    "squadProgress": "{{n}}/{{goal}} oʻyinchi",
+    "squadCount": "{{n}} oʻyinchi"
   },
   "game": {
     "title": "Oʻyin",
@@ -798,11 +812,12 @@
   "choice": {
     "title": "Qanday band qilasiz?",
     "self": "Oʻzim band qilaman",
-    "selfText": "Oddiy bron · {{price}}",
-    "opponent": "Raqib jamoa qidiraman",
-    "opponentText": "Jamoa vs jamoa · narxni ikki jamoa boʻlishadi",
-    "note": "«Raqib jamoa qidiraman» faqat jamoa sardorlariga koʻrinadi.",
-    "back": "Ortga"
+    "selfText": "Maydonni oʻz jamoangiz bilan oʻynash uchun band qiling.",
+    "opponent": "Raqib jamoa topaman",
+    "opponentText": "Jamoangizga raqib toping. Maydon toʻlovini ikki jamoa boʻlib toʻlang.",
+    "note": "Bu imkoniyat faqat jamoa sardorlari uchun mavjud.",
+    "opponentTooLate": "Oʻyinga 3 soatdan kam qoldi — raqib qidirib boʻlmaydi.",
+    "back": "Orqaga qaytish"
   },
   "opponent": {
     "title": "Raqib qidirish",
@@ -1400,7 +1415,7 @@
     "writeSupport": "Yordamga yozish",
     "close": "Yopish",
     "updated": "Raqam yangilandi",
-    "checkoutNote": "Bron uchun raqamingiz kerak. Maydon egasi siz bilan bogʻlanadi.",
+    "checkoutHint": "Telegram telefon raqamingizni soʻraydi",
     "verified": "Telegram orqali tasdiqlangan",
     "notVerified": "Tasdiqlanmagan — qayta ulashing",
     "none": "Raqam ulanmagan",

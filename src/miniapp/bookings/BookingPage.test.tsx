@@ -4,8 +4,10 @@ import { jsonResponse, stubApi } from '../test/api'
 import { makeBooking, makeCard, makePayment } from '../test/bookings'
 import { renderApp } from '../test/renderApp'
 import { makeDetail } from '../test/stadiums'
+import { isCashChosen, setCashChosen } from './cashChoice'
 
 afterEach(() => {
+  localStorage.clear()
   vi.unstubAllGlobals()
 })
 
@@ -45,6 +47,13 @@ function stub(booking = partial, overrides: Record<string, unknown> = {}) {
   } as Parameters<typeof stubApi>[0])
 }
 
+/** "Qolganini hozir toʻlash", once the page knows no payment of it is on its way. */
+async function payRestButton() {
+  const button = await screen.findByRole('button', { name: 'Qolganini hozir toʻlash' })
+  await vi.waitFor(() => expect(button).toBeEnabled())
+  return button
+}
+
 describe('Booking detail', () => {
   it('shows the stadium, time, contacts and the payment card from the API', async () => {
     stub()
@@ -53,10 +62,10 @@ describe('Booking detail', () => {
       await screen.findByRole('heading', { level: 2, name: 'Bunyodkor Arena' }),
     ).toBeInTheDocument()
     expect(screen.getByText('Tasdiqlangan')).toBeInTheDocument()
-    expect(screen.getByText('Juma, 6-noyabr · 20:00\u2060–\u206021:00')).toBeInTheDocument()
-    expect(screen.getByText('1 soat')).toBeInTheDocument()
+    expect(screen.getByText('Juma, 6-noyabr')).toBeInTheDocument()
+    expect(screen.getByText('20:00\u2060–\u206021:00')).toBeInTheDocument()
     expect(await screen.findByText('Bunyodkor koʻchasi 12')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Qoʻngʻiroq/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Stadion bilan bogʻlanish/ })).toHaveAttribute(
       'href',
       'tel:+998712001020',
     )
@@ -64,7 +73,9 @@ describe('Booking detail', () => {
     expect(within(pay).getByText('155 000 soʻm')).toBeInTheDocument()
     expect(within(pay).getByText('55 000 soʻm')).toBeInTheDocument()
     expect(within(pay).getByText('100 000 soʻm')).toBeInTheDocument()
-    expect(within(pay).getByText('Toʻlanmagan')).toBeInTheDocument()
+    // The game is ahead: the rest is due on the day, not "unpaid".
+    expect(within(pay).getByText('Oʻyin kuni toʻlanadi')).toBeInTheDocument()
+    expect(within(pay).queryByText('Toʻlanmagan')).toBeNull()
   })
 
   it('breaks a service-fee booking down: Maydon ijarasi, Xizmat haqi, Jami, and links the receipt', async () => {
@@ -110,7 +121,7 @@ describe('Booking detail', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Bunyodkor Arena' }),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Qoʻngʻiroq/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Stadion bilan bogʻlanish/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Qayta urinish' })).not.toBeInTheDocument()
   })
 
@@ -127,7 +138,7 @@ describe('Booking detail', () => {
       },
     })
     renderApp('/bookings/b1')
-    fireEvent.click(await screen.findByRole('button', { name: 'Ilovada toʻlash' }))
+    fireEvent.click(await payRestButton())
     const sheet = await screen.findByRole('dialog', { name: 'Qolganini toʻlash' })
     fireEvent.click(
       await within(sheet).findByRole('button', { name: 'Toʻlash · 100\u00A0000 soʻm' }),
@@ -135,7 +146,9 @@ describe('Booking detail', () => {
     expect(await screen.findByText('Toʻlov qabul qilindi')).toBeInTheDocument()
     expect(api.calls('POST /api/bookings/b1/pay-remainder')).toEqual([{ cardId: 'c1' }])
     expect(await screen.findByText('Toʻliq toʻlangan')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Ilovada toʻlash' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Qolganini hozir toʻlash' }),
+    ).not.toBeInTheDocument()
   })
 
   it('shows a declined remainder payment inside the sheet', async () => {
@@ -146,7 +159,7 @@ describe('Booking detail', () => {
       ]),
     })
     renderApp('/bookings/b1')
-    fireEvent.click(await screen.findByRole('button', { name: 'Ilovada toʻlash' }))
+    fireEvent.click(await payRestButton())
     const sheet = await screen.findByRole('dialog', { name: 'Qolganini toʻlash' })
     fireEvent.click(await within(sheet).findByRole('button', { name: /Toʻlash · / }))
     expect(await within(sheet).findByRole('alert')).toHaveTextContent('Karta rad etildi')
@@ -164,7 +177,7 @@ describe('Booking detail', () => {
       },
     )
     renderApp('/bookings/b1')
-    fireEvent.click(await screen.findByRole('button', { name: 'Ilovada toʻlash' }))
+    fireEvent.click(await payRestButton())
     const sheet = await screen.findByRole('dialog', { name: 'Qolganini toʻlash' })
     fireEvent.click(await within(sheet).findByRole('button', { name: /Toʻlash · / }))
     expect(await within(sheet).findByRole('alert')).toHaveTextContent(
@@ -177,7 +190,7 @@ describe('Booking detail', () => {
     const api = stub({ ...partial, paymentState: 'processing' })
     renderApp('/bookings/b1')
     expect(await screen.findByText(/Toʻlov tekshirilmoqda/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Ilovada toʻlash' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Qolganini hozir toʻlash' })).toBeNull()
     expect(api.calls('GET /api/payments/my')).toHaveLength(0)
   })
 
@@ -189,14 +202,18 @@ describe('Booking detail', () => {
     })
     renderApp('/bookings/b1')
     expect(await screen.findByText(/Toʻlov tekshirilmoqda/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Ilovada toʻlash' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Qolganini hozir toʻlash' }),
+    ).not.toBeInTheDocument()
   })
 
   it('has no pay-the-rest button when paid in full', async () => {
     stub(makeBooking({ id: 'b1', stadiumId: STADIUM_ID }))
     renderApp('/bookings/b1')
     expect(await screen.findByText('Toʻliq toʻlangan')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Ilovada toʻlash' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Qolganini hozir toʻlash' }),
+    ).not.toBeInTheDocument()
   })
 
   it('cancel shows the API refund before and after', async () => {
@@ -267,6 +284,15 @@ describe('Booking detail', () => {
     const firstAttempt = page([
       makePayment({ bookingId: 'b1', paymentType: 'booking', status: 'failed', amount: 5_500_000 }),
     ])
+
+    it('offers no sharing or directions while the hold is unpaid', async () => {
+      const expiresAt = new Date(Date.now() + 5 * 60_000).toISOString()
+      stub(pending(expiresAt), { 'GET /api/payments/my': firstAttempt })
+      renderApp('/bookings/b1')
+      expect(await screen.findByText('Kutilmoqda')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Yoʻnalish' })).toBeNull()
+      expect(screen.queryByRole('button', { name: /Doʻstlarni taklif qilish/ })).toBeNull()
+    })
 
     it('shows the hold and pays it again for the amount of the first attempt', async () => {
       const expiresAt = new Date(Date.now() + 5 * 60_000).toISOString()
@@ -420,7 +446,9 @@ describe('Booking detail', () => {
     renderApp('/bookings/b1')
     expect(await screen.findByText('Muddati oʻtgan')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Bronni bekor qilish' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Ilovada toʻlash' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Qolganini hozir toʻlash' }),
+    ).not.toBeInTheDocument()
   })
 
   it('shows a skeleton while loading', () => {
@@ -451,19 +479,54 @@ describe('Booking detail', () => {
 })
 
 describe('Booking detail — what is left to pay (E10)', () => {
-  it('shows the remainder up top with "Ilovada toʻlash" and the cash note', async () => {
+  it('shows the remainder up top: the bar, the pay button and cash — without asking again', async () => {
     stub()
     renderApp('/bookings/b1')
-    const box = await screen.findByRole('region', { name: 'Qolgan summa: 100\u00A0000 soʻm' })
-    expect(await within(box).findByRole('button', { name: 'Ilovada toʻlash' })).toBeInTheDocument()
-    expect(within(box).getByText('yoki maydonda naqd toʻlang')).toBeInTheDocument()
+    const box = await screen.findByRole('region', { name: 'Qolgan summa' })
+    expect(box).toHaveTextContent(/100\s000 soʻm/)
+    expect(within(box).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '5500000')
+    expect(within(box).getByText('Depozit toʻlangan')).toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup')).toBeNull()
+    expect(await payRestButton()).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'yoki maydonda naqd toʻlang' })).toBeInTheDocument()
+  })
+
+  it('folds a cash choice into "Kutilmoqda", remembers it, and lets it be changed', async () => {
+    stub()
+    renderApp('/bookings/b1')
+    fireEvent.click(await screen.findByRole('button', { name: 'yoki maydonda naqd toʻlang' }))
+    expect(screen.getByText('Kutilmoqda')).toBeInTheDocument()
+    expect(isCashChosen('b1')).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Oʻzgartirish' }))
+    expect(await payRestButton()).toBeInTheDocument()
+    expect(isCashChosen('b1')).toBe(false)
+  })
+
+  it('shows the cash choice made right after booking instead of asking', async () => {
+    setCashChosen('b1', true)
+    stub()
+    renderApp('/bookings/b1')
+    expect(await screen.findByText('Kutilmoqda')).toBeInTheDocument()
+    expect(screen.getByText('Stadionda naqd')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Qolganini hozir toʻlash' })).toBeNull()
+  })
+
+  it('offers sharing and the way there, and no calendar, for a game still ahead', async () => {
+    stub({
+      ...partial,
+      startsAt: '2027-01-08T15:00:00Z',
+      endsAt: '2027-01-08T16:00:00Z',
+    })
+    renderApp('/bookings/b1')
+    expect(await screen.findByRole('button', { name: 'Yoʻnalish' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /kalendar/i })).toBeNull()
   })
 
   it('keeps the remainder (and paying it) when the owner marked it not paid', async () => {
     stub({ ...partial, remainderMark: 'not_paid' })
     renderApp('/bookings/b1')
-    const box = await screen.findByRole('region', { name: 'Qolgan summa: 100\u00A0000 soʻm' })
-    expect(await within(box).findByRole('button', { name: 'Ilovada toʻlash' })).toBeInTheDocument()
+    await screen.findByRole('region', { name: 'Qolgan summa' })
+    expect(await screen.findByRole('button', { name: 'Qolganini hozir toʻlash' })).toBeEnabled()
   })
 
   it('says "Toʻliq toʻlangan" when everything was paid in the app', async () => {
@@ -497,7 +560,9 @@ describe('Booking detail — what is left to pay (E10)', () => {
     expect(
       screen.getByText('Hozir bekor qilsangiz: 55 000 soʻm qaytariladi, naqd qismi qaytarilmaydi'),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Ilovada toʻlash' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Qolganini hozir toʻlash' }),
+    ).not.toBeInTheDocument()
   })
 
   it('treats paidInCash alone (no mark) as paid in cash', async () => {

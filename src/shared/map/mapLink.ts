@@ -27,6 +27,20 @@ export function googleMapsLink(latitude: number, longitude: number): string {
   return `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`
 }
 
+/**
+ * Yandex Maps building a route from wherever the user is to the point (`rtext=~lat,lon`:
+ * an empty start means "my location"). On a phone with Yandex Maps or Navigator
+ * installed, the system usually offers to open it there.
+ */
+export function yandexRouteLink(latitude: number, longitude: number): string {
+  return `https://yandex.uz/maps/?rtext=~${latitude},${longitude}&rtt=auto`
+}
+
+/** Google Maps directions from the user's location to the point. */
+export function googleRouteLink(latitude: number, longitude: number): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`
+}
+
 /** Uzbekistan's bounding box, as the backend checks a stadium's location ("Location must be inside Uzbekistan"). */
 export const UZBEKISTAN_BOUNDS = { latMin: 37.1, latMax: 45.6, lonMin: 55.9, lonMax: 73.2 } as const
 

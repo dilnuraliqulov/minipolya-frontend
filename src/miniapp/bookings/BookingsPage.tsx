@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import type { BookingsWhen } from '../api/bookings'
 import { Button, cx, EmptyState, ErrorState, SkeletonList } from '../components'
 import { MyGames } from '../games/MyGames'
+import { useMyGames } from '../games/queries'
 import { TabScreen } from '../layout/TabScreen'
 import { BookingCard } from './BookingCard'
 import { useBookings } from './queries'
@@ -11,7 +12,7 @@ import { useBookings } from './queries'
 const TABS: BookingsWhen[] = ['upcoming', 'past']
 
 /**
- * Oʻyinlarim — the player's bookings, Kelgusi / Oʻtgan split by the server
+ * Oʻyinlarim — the player's bookings, Kelayotgan / Oʻtgan split by the server
  * (R29, `?when=`), each in the server's order. The tab lives in the URL
  * (`?tab=past`), so coming back from a booking keeps it. Games come first,
  * from their own endpoint (no client merge).
@@ -23,6 +24,9 @@ export function BookingsPage() {
   const when: BookingsWhen = search.get('tab') === 'past' ? 'past' : 'upcoming'
   const list = useBookings(when)
   const bookings = list.data?.pages.flatMap((page) => page.content) ?? []
+  // The same query MyGames reads: with games on screen, "plan your first game" is wrong.
+  const games = useMyGames(when)
+  const hasGames = (games.data?.pages[0]?.content.length ?? 0) > 0
 
   return (
     <TabScreen title={t('tabs.games')}>
@@ -55,7 +59,7 @@ export function BookingsPage() {
         </div>
       </div>
 
-      <MyGames />
+      <MyGames when={when} />
 
       <div
         id="bookings-panel"
@@ -67,6 +71,10 @@ export function BookingsPage() {
           <SkeletonList count={4} variant="item" />
         ) : list.isError ? (
           <ErrorState onRetry={() => void list.refetch()} />
+        ) : bookings.length === 0 && hasGames ? (
+          <p className="py-4 text-center text-base text-secondary">
+            {when === 'past' ? t('bookings.emptyPastTitle') : t('bookings.emptyTitle')}
+          </p>
         ) : bookings.length === 0 ? (
           <EmptyState
             icon={CalendarSearch}

@@ -1,4 +1,5 @@
-import { ReceiptText } from 'lucide-react'
+import { Info, ReceiptText } from 'lucide-react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '../components'
 import { formatMoney } from '../format'
@@ -29,6 +30,8 @@ export function PriceBreakdown({
   totalLabel?: string
 }) {
   const { t } = useTranslation()
+  const [aboutFee, setAboutFee] = useState(false)
+  const aboutId = useId()
   return (
     <Card
       className={className ?? 'flex flex-col gap-2 p-4'}
@@ -47,9 +50,30 @@ export function PriceBreakdown({
           <dt className="text-secondary">{pitchLabel}</dt>
           <dd className="text-primary tabular-nums">{formatMoney(pitch)}</dd>
         </div>
-        <div className="flex justify-between gap-3">
-          <dt className="text-secondary">{t('checkout.serviceFee')}</dt>
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <dt className="flex items-center text-secondary">
+            {t('checkout.serviceFee')}
+            {/* ⓘ: what the fee is for, opened in place under the row. */}
+            <button
+              type="button"
+              aria-label={t('checkout.serviceFeeAbout')}
+              aria-expanded={aboutFee}
+              aria-controls={aboutId}
+              onClick={() => setAboutFee((v) => !v)}
+              className="-my-3 flex size-11 items-center justify-center text-secondary"
+            >
+              <Info size={16} aria-hidden />
+            </button>
+          </dt>
           <dd className="text-primary tabular-nums">{formatMoney(serviceFee)}</dd>
+          {aboutFee && (
+            <dd
+              id={aboutId}
+              className="basis-full rounded-lg bg-surface p-3 text-sm text-secondary"
+            >
+              {t('checkout.serviceFeeInfo')}
+            </dd>
+          )}
         </div>
         <div className="flex justify-between gap-3 border-t border-border pt-2">
           <dt className="text-md font-semibold text-primary">

@@ -31,7 +31,7 @@ export function Switch({ label, checked, onChange, disabled }: SwitchProps) {
       >
         <span
           className={cx(
-            'size-5 rounded-full bg-on-accent shadow-sm transition-transform',
+            'size-5 rounded-full bg-on-fill shadow-sm transition-transform',
             checked && 'translate-x-5',
           )}
         />

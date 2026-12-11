@@ -76,11 +76,11 @@ describe('Oʻyinlarim — bookings', () => {
     expect(within(third!).queryByText('Qolgan summa')).not.toBeInTheDocument()
   })
 
-  it('opens on Kelgusi and asks the server for ?when=upcoming', async () => {
+  it('opens on Kelayotgan and asks the server for ?when=upcoming', async () => {
     const api = stubApi({ 'GET /api/games/my': page([]), [LIST]: page([confirmed]) })
     renderApp('/games')
     await screen.findByText('Bunyodkor Arena')
-    expect(screen.getByRole('tab', { name: 'Kelgusi' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Kelayotgan' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Oʻtgan' })).toHaveAttribute('aria-selected', 'false')
     expect(api.queries(LIST).map((q) => q.when)).toEqual(['upcoming'])
   })
@@ -100,9 +100,35 @@ describe('Oʻyinlarim — bookings', () => {
     expect(screen.queryByText('Bunyodkor Arena')).toBeNull()
     expect(router.state.location.search).toBe('?tab=past')
     expect(api.queries(LIST).at(-1)?.when).toBe('past')
-    fireEvent.click(screen.getByRole('tab', { name: 'Kelgusi' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Kelayotgan' }))
     expect(await screen.findByText('Bunyodkor Arena')).toBeInTheDocument()
     expect(router.state.location.search).toBe('')
+  })
+
+  it('asks the server for the games of the open tab', async () => {
+    const game = (id: string, stadiumName: string) => ({
+      id,
+      type: 'team_vs_team',
+      status: 'confirmed',
+      stadiumName,
+      startsAt: '2026-11-06T15:00:00Z',
+      endsAt: '2026-11-06T16:00:00Z',
+      isPublic: true,
+    })
+    const api = stubApi({
+      'GET /api/games/my': (_body: unknown, query: URLSearchParams) =>
+        query.get('when') === 'past'
+          ? page([game('g2', 'Chilonzor Arena')])
+          : page([game('g1', 'Yunusobod Sport Park')]),
+      [LIST]: page([]),
+    })
+    renderApp('/games')
+    expect(await screen.findByText('Yunusobod Sport Park')).toBeInTheDocument()
+    expect(api.queries('GET /api/games/my').at(-1)?.when).toBe('upcoming')
+    fireEvent.click(screen.getByRole('tab', { name: 'Oʻtgan' }))
+    expect(await screen.findByText('Chilonzor Arena')).toBeInTheDocument()
+    expect(screen.queryByText('Yunusobod Sport Park')).toBeNull()
+    expect(api.queries('GET /api/games/my').at(-1)?.when).toBe('past')
   })
 
   it('opens straight on Oʻtgan from ?tab=past', async () => {
@@ -158,9 +184,8 @@ describe('Oʻyinlarim — bookings', () => {
       '/games/g1',
     )
     expect(within(games).getByText('Raqib kutilmoqda')).toBeInTheDocument()
-    expect(
-      within(games).getByText('Jamoa vs jamoa · Juma, 6-noyabr · 20:00\u2060–\u206021:00'),
-    ).toBeInTheDocument()
+    expect(within(games).getByText('Jamoa vs jamoa')).toBeInTheDocument()
+    expect(within(games).getByText('Juma, 6-noyabr · 20:00⁠–⁠21:00')).toBeInTheDocument()
   })
 
   it('shows a skeleton while loading', () => {
@@ -175,6 +200,26 @@ describe('Oʻyinlarim — bookings', () => {
     expect(await screen.findByText('Birinchi oʻyiningizni rejalashtiring!')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Maydon tanlash' }))
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+
+  it('with games but no bookings, says only that there are no bookings', async () => {
+    stubApi({
+      'GET /api/games/my': page([
+        {
+          id: 'g1',
+          type: 'team_vs_team',
+          status: 'confirmed',
+          stadiumName: 'Bunyodkor Arena',
+          startsAt: '2026-11-06T15:00:00Z',
+          endsAt: '2026-11-06T16:00:00Z',
+          isPublic: true,
+        },
+      ]),
+      [LIST]: page([]),
+    })
+    renderApp('/games')
+    expect(await screen.findByText('Hali bronlar yoʻq')).toBeInTheDocument()
+    expect(screen.queryByText('Birinchi oʻyiningizni rejalashtiring!')).not.toBeInTheDocument()
   })
 
   it('shows the error state and retries', async () => {

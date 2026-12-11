@@ -51,6 +51,31 @@ export function useUpdateLanguage() {
   })
 }
 
+/**
+ * Profil → the photo: the picked picture shows at once (the cached profile), is saved with
+ * PATCH /users/me (`''` = back to the Telegram photo), and goes back if the save fails.
+ */
+export function useUpdateAvatar() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (avatar: string) => updateMe({ avatar }),
+    onMutate: async (avatar: string) => {
+      await queryClient.cancelQueries({ queryKey: ME_KEY })
+      const previous = queryClient.getQueryData<User>(ME_KEY)
+      if (previous) {
+        queryClient.setQueryData<User>(ME_KEY, { ...previous, avatar: avatar || undefined })
+      }
+      return { previous }
+    },
+    onError: (_error, _avatar, context) => {
+      if (context?.previous) queryClient.setQueryData(ME_KEY, context.previous)
+    },
+    onSuccess: (user: User) => {
+      queryClient.setQueryData(ME_KEY, user)
+    },
+  })
+}
+
 /** Saves first name, last name and phone (PATCH /api/users/me). */
 export function useUpdateProfile() {
   const queryClient = useQueryClient()

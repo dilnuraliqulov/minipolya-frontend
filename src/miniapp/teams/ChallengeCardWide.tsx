@@ -7,7 +7,7 @@ import { matchWhen } from './matchWhen'
 
 /**
  * A team looking for an opponent, as a match poster: the pitch's photo with when and where,
- * then the waiting team against an empty "?" side, then what the joining team pays
+ * then the waiting team in one row against an empty "?" side, then what the joining team pays
  * (straight from the API: `amountToPayNow`, "… dan" when it may also pay in full) and the way
  * in — "Qabul qilish" for a captain, "Koʻrish" otherwise. The whole card opens the challenge.
  */
@@ -37,8 +37,9 @@ export function ChallengeCardWide({
         stadiumName={challenge.stadiumName}
         district={challenge.location?.district ?? challenge.stadiumDistrict}
       />
-      <span className="px-4 pt-4">
+      <span className="p-4">
         <Matchup
+          variant="row"
           left={{
             name: challenge.waitingTeamName ?? t('team.anonymous'),
             id: challenge.waitingTeamId,
@@ -46,14 +47,14 @@ export function ChallengeCardWide({
           }}
         />
       </span>
-      <span className="mt-auto flex items-center justify-between gap-3 p-4">
+      <span className="mt-auto flex items-center justify-between gap-3 border-t border-border px-4 py-3">
         <span className="flex min-w-0 flex-col">
           <span className="text-xs text-secondary">{t('home.challengePays')}</span>
-          <span className="text-lg font-bold text-primary tabular-nums">
+          <span className="text-xl font-bold text-primary tabular-nums">
             {orFull ? t('home.challengeFrom', { amount }) : amount}
           </span>
         </span>
-        <span className="flex h-10 shrink-0 items-center rounded-full bg-accent px-4 text-sm font-semibold text-on-accent">
+        <span className="flex h-11 shrink-0 items-center rounded-full bg-accent px-5 text-base font-semibold text-on-accent">
           {acceptAs ? t('team.accept') : t('home.challengeView')}
         </span>
       </span>

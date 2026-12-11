@@ -9,7 +9,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'dang
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-accent text-on-accent',
   secondary: 'border border-border bg-background text-primary',
-  danger: 'bg-danger-fill text-on-accent',
+  danger: 'bg-danger-fill text-on-fill',
   ghost: 'text-link',
   'danger-outline': 'border border-border text-danger-text',
 }

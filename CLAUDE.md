@@ -389,7 +389,7 @@ open in pen.dev. Never read, grep or diff a `.pen` file as raw text — they are
 encrypted and the content is meaningless as bytes.
 
 - Light and dark mode, both required everywhere:
-  - All colours are design tokens (CSS variables) with a light and a dark value, taken from the design files through the pencil MCP. Brand: accent #2563EB in both modes (white text on it); in dark mode, links and accent icons use the lighter #60A5FA so they stay readable on black. Status colours (success, warning, danger) also have light and dark values.
+  - All colours are design tokens (CSS variables) with a light and a dark value, taken from the design files through the pencil MCP. Brand: accent #2563EB in both modes (white text on it); in dark mode, links and accent icons use the lighter #60A5FA so they stay readable on black. **The Mini App's brand is green instead** (`src/miniapp/index.css`): #1F9D55 in both modes, with white semibold text on it (`text-on-accent`, the owner's choice 2026-12-09; 3.5:1, held to the 3:1 large-text bar in `contrast.test.ts`); green text and icons #15803D (light) / #5FCF8C (dark). White on photos and on the danger/success fills is `text-on-fill`, never `text-on-accent`. Status colours (success, warning, danger) also have light and dark values.
   - Components never use hard-coded colours (no hex values or fixed Tailwind colours like bg-white in components), only the tokens, so every screen switches automatically.
   - Mini App: follows the user's Telegram setting (light or dark), using OUR palette, not Telegram's colours, and switches live if the user changes it while the app is open.
   - Admin panel: a light/dark toggle in the sidebar; the first visit follows the computer's setting; the choice is remembered in the browser.
@@ -544,8 +544,10 @@ the backend decides whether the code is good. The invite sheet (`teams/InviteShe
 Telegram's share sheet (`t.me/share/url`), copy, a QR code (`components/QrCode` over
 `lib/qr.ts`, our own encoder checked module for module against python-qrcode — no QR
 library), and for the leader "Havolani yangilash" behind a confirm and the "members may
-share" switch. On the team page "Raqib qidirish" is the leader's primary button; "Doʻstlarni
-taklif qilish" is primary too while the team has fewer than 5 members, secondary after. The join screen (`teams/JoinTeamPage.tsx`) branches on the error `code`
+share" switch. Jamoam (`teams/TeamPage.tsx`) follows the "Jamoam" mock: the team card, "Keyingi oʻyin",
+the captain's "Tayyorgarlik" (invite, level) until both are done and then "Raqib topish" (announce,
+or "Eʼlonlar" → `/challenges?team=<id>`), "Tarkib" (rows, or a row of faces with "Hammasi" from 5
+members), "Doʻstlarni taklif qilish" while under 5 members, and "Jamoa sozlamalari". The join screen (`teams/JoinTeamPage.tsx`) branches on the error `code`
 (`INVITE_INVALID`, `ALREADY_MEMBER`, `TOO_MANY_ATTEMPTS`, offline). No phone is needed to join.
 Fullscreen is requested on android/ios 8.0+, and `disableVerticalSwipes` from
 7.7. `--tg-safe-*` is the device inset only; `--tg-content-top` is the height
@@ -585,9 +587,10 @@ registration (the wizard's submit) — and from Profil → Telefon raqam ("Raqam
 yangilash"). Never on app open or while browsing; a user with `phoneVerified`
 never sees it.
 
-- `gate.require(action)` → intro sheet → `share`; the checkout shows its own note
-  and calls `gate.share(pay)` from the main button ("Raqamni ulashish va davom
-  etish"). Render `gate.sheet` once; disable the trigger while `gate.busy`.
+- `gate.require(action)` → intro sheet → `share`; the checkout keeps its pay button
+  ("… toʻlab, bron qilish") and calls `gate.share(pay)` from it, with one grey line
+  under it ("Telegram telefon raqamingizni soʻraydi") — no note, no intro sheet.
+  Render `gate.sheet` once; disable the trigger while `gate.busy`.
 - Telegram 6.9+: `WebApp.requestContact()`. Shared → "Raqam tasdiqlanmoqda…": the
   signed answer (if Telegram gives one) is posted to `POST /api/users/me/phone`,
   and `GET /api/users/me` is polled every 1 s for 15 s until `phoneVerified`;
@@ -621,14 +624,17 @@ ahead, the backend's 4-week window (`app.booking.max-weeks-ahead`).
 (`usePayment`). A declined card is **HTTP 200** with `paymentStatus: unpaid`;
 the payment row in `GET /api/payments/my` tells `failed` (declined) from
 `processing` (polled 5 × 3 s, then "Toʻlov tekshirilmoqda" — never shown as
-a failure). Only a request that errored offers "Qayta urinish"; retrying a
-declined booking waits for R28. The hold countdown reads `expiresAt`.
+a failure). Only a request the backend clearly refused (a 4xx) offers "Qayta
+urinish"; a declined card pays the same held booking again (R28). The hold
+countdown reads `expiresAt`.
 
 **Unclear payment outcomes.** After a money request with no clear answer
 (no response, 5xx, a payment step still being confirmed —
-`isUnclearPaymentError` in `api/errors.ts`) the app never offers a retry: it
-shows `UnclearOutcome` ("Natijani tekshiring" → Oʻyinlarim) and refreshes the
-lists. Only a declined card may be retried with another card.
+`isUnclearPaymentError` / `isUnclearPaymentKey` in `api/errors.ts`) the app never
+offers a retry: the checkout, team game and accept screens show `UnclearOutcome`
+("Natijani tekshiring" → Oʻyinlarim) and refresh the lists; the pay-the-rest sheet
+only goes back ("Ortga"), reported as still being checked. Only a declined card
+may be retried with another card.
 
 **Owner mode** (`/owner/*`, entered from Profil → Ega rejimi) shows the
 **owner's own prices**; amounts the owner types are soʻm → `somToTiyin`.
@@ -653,9 +659,12 @@ Leaflet). The admin panel keeps Leaflet.
   Yandex developer cabinet **restrict it by HTTP Referer to our domains** (the
   production Mini App domain, plus `localhost` for development).
 - **Save the daily limit (100 requests/day on the free key):** the stadium page and the
-  team game / accept screens show `map/LocationCard.tsx` — a static card (address,
-  district, Moʻljal, "Yandex/Google Mapsʼda ochish" via Telegram `openLink`) — and mount
-  the Yandex map only after "Xaritani koʻrsatish". Only the owner's pickers (wizard,
+  team game / accept screens show `map/LocationCard.tsx` — one card: map, address,
+  district, Moʻljal, and "Yoʻnalishni koʻrsatish" (a sheet with Yandex / Google Maps routes,
+  via Telegram `openLink`). **The stadium page shows the live map at once** (`mapOpen`, the
+  owner's choice, 2026-12-09: every stadium view spends a map load); the team game and
+  accept screens show a drawn preview and mount the Yandex map only after "Xaritani
+  koʻrsatish". The pin is `lib/mapPin.ts` `PIN_HTML`, the same on Yandex and Leaflet. Only the owner's pickers (wizard,
   Maʼlumotlar) and the wizard's review load it directly. Team game screens read the
   pitch from `location` on the game detail and the challenge board.
 - **Lazy:** the script loads only when a screen with a map opens. With no key, or

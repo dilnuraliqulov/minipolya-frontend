@@ -1,7 +1,7 @@
 import { formatTimeRange, tashkentToday } from '../../shared/format'
 import type { Booking } from '../api/bookings'
 import i18n from '../i18n'
-import { dayTitle, weekdayOf } from '../stadiums/dates'
+import { dayTitle, nextDate, weekdayOf } from '../stadiums/dates'
 
 /** U+2060 WORD JOINER: invisible, forbids a line break on either side. */
 const WJ = '\u2060'
@@ -16,14 +16,41 @@ const WJ = '\u2060'
  * player sees both the real date and the night they booked. The rule itself is never
  * derived here.
  */
-export function bookingWhen(
-  booking: Pick<Booking, 'startsAt' | 'endsAt'> &
-    Partial<Pick<Booking, 'workingDate' | 'afterMidnight'>>,
-): string {
-  const range = formatTimeRange(booking.startsAt, booking.endsAt).replace('–', `${WJ}–${WJ}`)
-  const when = `${dayTitle(tashkentToday(new Date(booking.startsAt)))} · ${range}`
-  if (booking.afterMidnight !== true || booking.workingDate === undefined) return when
-  return `${when} ${i18n.t('bookings.workingNight', {
+type When = Pick<Booking, 'startsAt' | 'endsAt'> &
+  Partial<Pick<Booking, 'workingDate' | 'afterMidnight'>>
+
+export function bookingWhen(booking: When): string {
+  return withNight(`${startDay(booking)} · ${bookingTimeRange(booking)}`, booking)
+}
+
+/** `"Juma, 6-noyabr"`, the real date — with "(shanba kechasi)" after midnight. */
+export function bookingDay(booking: When): string {
+  return withNight(startDay(booking), booking)
+}
+
+/** `"20:00–21:00"` in Tashkent time, never wrapping at its dash. */
+export function bookingTimeRange(booking: Pick<Booking, 'startsAt' | 'endsAt'>): string {
+  return formatTimeRange(booking.startsAt, booking.endsAt).replace('–', `${WJ}–${WJ}`)
+}
+
+/** "Bugun" / "Ertaga" when the booking's real date is today or tomorrow in Tashkent, else null. */
+export function bookingSoon(
+  booking: Pick<Booking, 'startsAt'>,
+  today: string = tashkentToday(),
+): string | null {
+  const day = tashkentToday(new Date(booking.startsAt))
+  if (day === today) return i18n.t('slots.today')
+  if (day === nextDate(today)) return i18n.t('slots.tomorrow')
+  return null
+}
+
+function startDay(booking: Pick<Booking, 'startsAt'>): string {
+  return dayTitle(tashkentToday(new Date(booking.startsAt)))
+}
+
+function withNight(text: string, booking: When): string {
+  if (booking.afterMidnight !== true || booking.workingDate === undefined) return text
+  return `${text} ${i18n.t('bookings.workingNight', {
     weekday: weekdayOf(booking.workingDate).toLocaleLowerCase(),
   })}`
 }

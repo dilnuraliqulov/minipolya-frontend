@@ -125,7 +125,6 @@ Placeholders such as `{{count}}` must stay as they are.
 | `profile.themeSystem` | Tizim | Системная | System |
 | `profile.noPhone` | Telefon raqam kiritilmagan | Номер телефона не указан | No phone number yet |
 | `profile.ownerMode` | Ega rejimi | Режим владельца | Owner mode |
-| `profile.ownerModeText` | Maydonlaringiz, bronlar va toʻlovlarni boshqarish | Управление полями, бронированиями и платежами | Manage your pitches, bookings and payments |
 | `profile.firstName` | Ism | Имя | First name |
 | `profile.lastName` | Familiya | Фамилия | Last name |
 | `profile.phone` | Telefon raqam | Номер телефона | Phone number |
@@ -159,7 +158,6 @@ Placeholders such as `{{count}}` must stay as they are.
 | `stadiums.bannerText` | Toʻlov xavfsiz · Bekor qilish shartlari aniq | Оплата безопасна · Условия отмены понятны | Secure payment · Clear cancellation terms |
 | `stadiums.bannerClose` | Yopish | Закрыть | Close |
 | `stadiums.perHour` | soʻm/soat | сум/час | UZS/hour |
-| `stadiums.perHourShort` | /soat | /час | /hour |
 | `stadiums.book` | Band qilish | Забронировать | Book |
 | `stadiums.more` | Yana koʻrsatish | Показать ещё | Show more |
 | `stadiums.emptyTitle` | Hozircha maydonlar yoʻq | Пока нет полей | No pitches yet |
@@ -318,7 +316,7 @@ Placeholders such as `{{count}}` must stay as they are.
 | `bookings.status.completed` | Oʻtkazilgan | Состоялась | Completed |
 | `bookings.status.expired` | Muddati oʻtgan | Истекла | Expired |
 | `bookings.status.cancelled` | Bekor qilingan | Отменена | Cancelled |
-| `bookings.upcoming` | Kelgusi | Предстоящие | Upcoming |
+| `bookings.upcoming` | Kelayotgan | Предстоящие | Upcoming |
 | `bookings.past` | Oʻtgan | Прошедшие | Past |
 | `bookings.listLabel` | Bronlar | Брони | Bookings |
 | `bookings.emptyTitle` | Hali bronlar yoʻq | Броней пока нет | No bookings yet |
@@ -416,8 +414,6 @@ Placeholders such as `{{count}}` must stay as they are.
 | `team.challenges` | Raqib qidirayotgan jamoalar | Команды ищут соперника | Teams looking for an opponent |
 | `team.challengesEmpty` | Hozircha raqib qidirayotgan jamoa yoʻq. | Сейчас никто не ищет соперника. | No team is looking for an opponent right now. |
 | `team.leaderAccepts` | Chaqiriqlarni jamoa sardori qabul qiladi. | Вызовы принимает капитан команды. | The team captain accepts challenges. |
-| `team.payNow` | Jamoangiz toʻlaydi: {{amount}} | Ваша команда платит: {{amount}} | Your team pays: {{amount}} |
-| `team.payFrom` | Jamoangiz toʻlaydi: {{amount}}dan | Ваша команда платит: от {{amount}} | Your team pays: from {{amount}} |
 | `team.accept` | Qabul qilish | Принять | Accept |
 | `team.more` | Yana koʻrsatish | Показать ещё | Show more |
 | `team.createTitle` | Jamoa yaratish | Создание команды | Create a team |
@@ -925,27 +921,14 @@ Placeholders such as `{{count}}` must stay as they are.
 
 | Key | uz | ru | en |
 |---|---|---|---|
-| `home.whyUs.label` | Nega MiniPolya | Почему MiniPolya | Why MiniPolya |
-| `home.whyUs.roledescription` | karusel | карусель | carousel |
-| `home.whyUs.close` | Yopish | Закрыть | Close |
-| `home.whyUs.verified.title` | Tasdiqlangan maydonlar | Проверенные поля | Verified pitches |
-| `home.whyUs.verified.text` | Har bir maydonni tekshiramiz va egasi bilan shartnoma tuzamiz. | Мы проверяем каждое поле и заключаем договор с его владельцем. | We check every pitch and sign a contract with its owner. |
-| `home.whyUs.payment.title` | Xavfsiz toʻlov | Безопасная оплата | Secure payment |
-| `home.whyUs.payment.text` | Uzcard va Humo orqali. Belgilangan muddatgacha bekor qilsangiz, pul toʻliq qaytariladi. | Через Uzcard и Humo. При отмене до установленного срока деньги вернутся полностью. | With Uzcard and Humo. Cancel before the deadline and you get a full refund. |
-| `home.whyUs.opponent.title` | Raqib jamoa toping | Найдите команду-соперника | Find an opposing team |
-| `home.whyUs.opponent.text` | Jamoangiz bilan oʻyin yarating, raqib jamoa qoʻshiladi. | Создайте игру своей командой, соперник присоединится. | Create a game with your team and an opponent joins. |
-| `home.whyUs.quick.title` | 1 daqiqada bron | Бронь за 1 минуту | Book in 1 minute |
-| `home.whyUs.quick.text` | Boʻsh vaqtni tanlang va darhol band qiling. | Выберите свободное время и сразу забронируйте. | Pick a free time and book it right away. |
 | `home.otherDate` | Boshqa sana | Другая дата | Other date |
 | `home.pickDateTitle` | Sanani tanlang | Выберите дату | Choose a date |
 | `home.vs` | vs | vs | vs |
 | `home.opponentWanted` | Raqib kutilmoqda | Ждём соперника | Waiting for an opponent |
-| `stadiums.freeSlots` | {{day}} {{count}} ta boʻsh vaqt | {{day}}: свободно часов — {{count}} | {{day}}: free hours — {{count}} |
 | `stadiums.noFreeSlots` | Bu kunga boʻsh vaqt yoʻq | На этот день свободного времени нет | No free time on this day |
 | `stadiums.dayMonth` | {{day}}-{{month}} | {{day}} {{month}} | {{month}} {{day}} |
 | `stadiums.allTitle` | Maydonlar | Поля | Pitches |
 | `stadiums.allCount` | Maydonlar · {{count}} | Поля · {{count}} | Pitches · {{count}} |
-| `team.payFrom` | Jamoangiz toʻlaydi: {{amount}} dan | Ваша команда платит: от {{amount}} | Your team pays: from {{amount}} |
 | `phoneBanner.title` | Telefon raqamingizni ulashing | Поделитесь номером телефона | Share your phone number |
 | `phoneBanner.send` | Telegram orqali yuborish | Отправить через Telegram | Send via Telegram |
 | `phoneBanner.type` | Raqamni kiritish | Ввести номер | Type it in |
@@ -1012,7 +995,6 @@ Placeholders such as `{{count}}` must stay as they are.
 | `team.nextGame.title` | Keyingi oʻyin | Следующая игра | Next game |
 | `team.nextGame.opponent` | Raqib: {{name}} | Соперник: {{name}} | Opponent: {{name}} |
 | `team.nextGame.waiting` | Raqib kutilmoqda | Ждём соперника | Waiting for an opponent |
-| `team.nextGame.open` | Oʻyinga oʻtish | Перейти к игре | Open the game |
 | `team.inviteCard.title` | Aʼzo taklif qilish | Пригласить участника | Invite a member |
 | `team.inviteCard.text` | Havolani yuboring — doʻstlaringiz bir bosishda qoʻshiladi. | Отправьте ссылку — друзья присоединятся в одно касание. | Send the link — your friends join in one tap. |
 | `team.findOpponent` | Raqib qidirish | Найти соперника | Find an opponent |
@@ -1300,9 +1282,212 @@ Removed: `team.join.later` (`team.inviteCard.*` stays: the redesigned Jamoam use
 | `team.join.offlineTitle` | Internet aloqasi yoʻq | Нет подключения к интернету | No internet connection |
 | `team.join.offlineText` | Aloqani tekshirib, qayta urinib koʻring. | Проверьте подключение и попробуйте ещё раз. | Check your connection and try again. |
 | `notifications.types.team_member_joined` | Jamoangizga yangi aʼzo qoʻshildi | В вашу команду вступил новый игрок | A new player joined your team |
+| `team.stats.label` | Jamoa koʻrsatkichlari | Показатели команды | Team stats |
+| `team.stats.games` | Oʻyin | Игры | Games |
+| `team.stats.members` | Aʼzo | Игроки | Players |
+| `profile.ownerCard.noneTitle` | Maydoningiz bormi? | У вас есть поле? | Own a pitch? |
+| `profile.ownerCard.noneText` | MiniPolyaʼga joylang va koʻproq mijozlar toping. | Разместите его в MiniPolya и находите больше клиентов. | List it on MiniPolya and find more customers. |
+| `profile.ownerCard.enter` | Boshqaruvga oʻtish | Перейти к управлению | Open management |
+| `profile.ownerCard.count` | {{count}} ta maydon | Полей: {{count}} | {{count}} pitches |
+| `profile.ownerCard.someBlocked` | {{count}} tasi bloklangan | Заблокировано: {{count}} | {{count}} blocked |
+| `profile.avatar.change` | Profil rasmini oʻzgartirish | Изменить фото профиля | Change profile picture |
+| `profile.avatar.title` | Profil rasmi | Фото профиля | Profile picture |
+| `profile.avatar.subtitle` | Oʻzingizga yoqqanini tanlang | Выберите то, что вам нравится | Pick the one you like |
+| `profile.avatar.option` | {{number}}-rasm | Картинка {{number}} | Picture {{number}} |
+| `profile.avatar.useTelegram` | Telegram rasmini qaytarish | Вернуть фото из Telegram | Use my Telegram photo |
+| `profile.avatar.remove` | Rasmni olib tashlash | Убрать картинку | Remove picture |
+| `profile.avatar.saved` | Profil rasmi saqlandi | Фото профиля сохранено | Profile picture saved |
+| `profile.avatar.telegramBack` | Telegram rasmi qaytarildi | Фото из Telegram возвращено | Telegram photo is back |
+| `profile.avatar.removed` | Rasm olib tashlandi | Картинка убрана | Picture removed |
+| `team.noTeam.title` | Jamoangizni tuzing | Соберите команду | Build your team |
+| `team.noTeam.text` | Doʻstlarni yigʻing, raqib toping, narxni teng boʻling. | Зовите друзей, находите соперников, делите стоимость поровну. | Gather friends, find opponents, split the price evenly. |
+| `team.noTeam.create` | Jamoa tuzish | Создать команду | Create a team |
+| `team.noTeam.how` | Qanday ishlaydi | Как это работает | How it works |
+| `team.noTeam.step1` | Jamoa tuzing | Создайте команду | Create a team |
+| `team.noTeam.step2` | Raqib toping | Найдите соперника | Find an opponent |
+| `team.noTeam.step3` | Narxni boʻlishing | Разделите стоимость | Split the price |
+| `team.noTeam.join` | Taklif havolasi bormi? Uni oching — qoʻshilasiz. | Есть ссылка-приглашение? Откройте её — и вы в команде. | Got an invite link? Open it to join. |
+| `team.prep.title` | Tayyorgarlik | Подготовка | Getting ready |
+| `team.prep.progress` | {{total}} qadamdan {{done}} tasi bajarildi | Выполнено {{done}} из {{total}} | {{done}} of {{total}} done |
+| `team.prep.created` | Jamoa tuzildi | Команда создана | Team created |
+| `team.prep.invite` | Doʻstlarni taklif qiling | Пригласите друзей | Invite your friends |
+| `team.prep.inviteAction` | Taklif | Пригласить | Invite |
+| `team.prep.level` | Darajani belgilang | Укажите уровень | Set the level |
+| `team.prep.levelAction` | Tanlash | Выбрать | Choose |
+| `team.prep.done` | bajarildi | выполнено | done |
+| `team.captainYou` | Siz — sardor | Вы — капитан | You’re the captain |
+| `team.rosterAll` | Hammasi | Все | See all |
+| `team.addPlayer` | Oʻyinchi qoʻshish | Добавить игрока | Add a player |
+| `team.squadProgress` | {{n}}/{{goal}} oʻyinchi | Игроки: {{n}}/{{goal}} | Players: {{n}}/{{goal}} |
+| `team.squadCount` | {{n}} oʻyinchi | Игроков: {{n}} | Players: {{n}} |
+| `team.leaderCreatesGames` | Hozircha oʻyin yoʻq. Uni sardor {{name}} eʼlon qiladi. | Игр пока нет. Её объявит капитан {{name}}. | No game yet. Captain {{name}} will announce one. |
+| `team.stats.games` | oʻyin | игры | games |
+| `team.stats.members` | aʼzo | игроки | players |
+| `team.find.board` | Eʼlonlar | Объявления | Announcements |
+| `team.find.boardCount` | {{count}} ta eʼlon | Объявлений: {{count}} | {{count}} announcements |
+| `team.nextGame.confirmed` | Tasdiqlangan | Подтверждена | Confirmed |
 
-## 2026-12-08 — build line on Profil
+## Stadium page: one address card, directions (2026-12-09)
+
+`stadium.openYandex` and `stadium.openGoogle` are gone (the three map buttons became one card).
+`metro`, `distanceKm`, `distanceM`, `fieldSizeRow` and `fieldSize` show only once R47 / R46 ship.
 
 | Key | uz | ru | en |
 |---|---|---|---|
-| `profile.build` | Ilova {{web}} · Server {{api}} · {{env}} | Приложение {{web}} · Сервер {{api}} · {{env}} | App {{web}} · Server {{api}} · {{env}} |
+| `stadium.directions` | Yoʻnalishni koʻrsatish | Проложить маршрут | Get directions |
+| `stadium.routeYandex` | Yandex Maps | Яндекс Карты | Yandex Maps |
+| `stadium.routeGoogle` | Google Maps | Google Карты | Google Maps |
+| `stadium.metro` | {{name}} · {{distance}} | {{name}} · {{distance}} | {{name}} · {{distance}} |
+| `stadium.distanceKm` | {{value}} km | {{value}} км | {{value}} km |
+| `stadium.distanceM` | {{value}} m | {{value}} м | {{value}} m |
+| `stadium.fieldSizeRow` | Maydon oʻlchami | Размер поля | Pitch size |
+| `stadium.fieldSize` | {{length}} × {{width}} m | {{length}} × {{width}} м | {{length}} × {{width}} m |
+
+## Checkout and "Broningiz tasdiqlandi": clearer terms, directions, invite (2026-12-10)
+
+Removed: `checkout.recommended` ("Tavsiya etiladi").
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `checkout.serviceFeeAbout` | Xizmat haqi nima? | Что такое сервисный сбор? | What is the service fee? |
+| `checkout.serviceFeeInfo` | Xizmat haqi MiniPolya platformasi uchun: onlayn bron, xavfsiz karta orqali toʻlov va qoʻllab-quvvatlash. | Сервисный сбор идёт платформе MiniPolya: онлайн-бронирование, безопасная оплата картой и поддержка. | The service fee goes to the MiniPolya platform: online booking, secure card payment and support. |
+| `checkout.freeCancelUntil` | {{date}}, {{time}} gacha bepul bekor qilish mumkin | Бесплатная отмена до {{date}}, {{time}} | Free cancellation until {{date}}, {{time}} |
+| `checkout.noRefundWarning` | Bekor qilish muddati oʻtgan: bu bron bekor qilinsa, toʻlov qaytarilmaydi. | Срок бесплатной отмены прошёл: при отмене этой брони оплата не возвращается. | The free cancellation period has passed: if this booking is cancelled, the payment is not refunded. |
+| `booked.directions` | Yoʻnalish | Маршрут | Directions |
+| `booked.invite` | Doʻstlarni taklif qilish | Пригласить друзей | Invite friends |
+| `booked.shareText` | Futbol: {{stadium}}, {{when}}. Qoʻshiling! ⚽ | Футбол: {{stadium}}, {{when}}. Присоединяйтесь! ⚽ | Football: {{stadium}}, {{when}}. Join us! ⚽ |
+| `booked.reminder` | Oʻyindan 2 soat oldin Telegramʼda eslatamiz | Напомним в Telegram за 2 часа до игры | We will remind you in Telegram 2 hours before the game |
+| `booked.terms` | Bekor qilish shartlari | Условия отмены | Cancellation terms |
+
+## "Broningiz tasdiqlandi": photo, date and time, payment details, next step, calendar (2026-12-10)
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `booked.dateLabel` | Sana | Дата | Date |
+| `booked.timeLabel` | Vaqt | Время | Time |
+| `booked.paymentTitle` | Toʻlov tafsilotlari | Детали оплаты | Payment details |
+| `booked.totalRow` | Umumiy summa | Общая сумма | Total |
+| `booked.progress` | Toʻlov holati | Статус оплаты | Payment status |
+| `booked.depositPaid` | Depozit toʻlangan | Предоплата внесена | Deposit paid |
+| `booked.progressValue` | {{paid}} / {{total}} | {{paid}} / {{total}} | {{paid}} / {{total}} |
+| `booked.calendarTitle` | Futbol: {{stadium}} | Футбол: {{stadium}} | Football: {{stadium}} |
+
+Removed: `booked.waiting`, `booked.timeRow` (the screen now shows the stadium's name and separate Sana / Vaqt).
+
+### The same screen: how the rest is paid, and a list of actions (2026-12-10)
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `booked.subtitle` | Maydon siz uchun band qilindi. Endi jamoangizni yigʻing! | Поле забронировано за вами. Теперь соберите команду! | The pitch is yours. Now get your team together! |
+| `booked.methodTitle` | Qolgan toʻlov usulini tanlang | Выберите способ оплаты остатка | Choose how to pay the rest |
+| `booked.methodApp` | Ilova orqali toʻlash | Оплатить в приложении | Pay in the app |
+| `booked.methodAppSub` | Saqlangan Uzcard yoki Humo karta bilan | Сохранённой картой Uzcard или Humo | With a saved Uzcard or Humo card |
+| `booked.methodCash` | Stadionda naqd toʻlash | Наличными на стадионе | Pay cash at the stadium |
+| `booked.methodCashSub` | Oʻyinga kelganda stadion egasiga | Владельцу стадиона, когда придёте на игру | To the stadium owner when you arrive |
+| `booked.payRestNow` | Qolganini hozir toʻlash | Оплатить остаток сейчас | Pay the rest now |
+| `booked.chooseCash` | Naqd toʻlayman | Оплачу наличными | I'll pay cash |
+| `booked.methodLabel` | Toʻlov usuli | Способ оплаты | Payment method |
+| `booked.cashChosen` | Stadionda naqd | Наличными на стадионе | Cash at the stadium |
+| `booked.cashChosenSub` | Oʻyin kuni stadion egasiga {{amount}} toʻlaysiz | В день игры вы платите владельцу стадиона {{amount}} | You pay the stadium owner {{amount}} on game day |
+| `booked.cashWaiting` | Kutilmoqda | Ожидается | Pending |
+| `booked.cashHint` | Stadion egasi pulni olganini belgilagach, toʻlov tasdiqlanadi. | Оплата подтвердится, когда владелец стадиона отметит, что получил деньги. | The payment is confirmed once the stadium owner marks the money as received. |
+| `booked.change` | Oʻzgartirish | Изменить | Change |
+| `booked.calendarAdd` | Kalendarga qoʻshish | Добавить в календарь | Add to calendar |
+| `booked.contact` | Stadion bilan bogʻlanish | Связаться со стадионом | Contact the stadium |
+
+Removed: `booked.nextTitle`, `booked.nextText`, `booked.payRest`, `booked.calendar`.
+
+## Booking page: the same layout as "Bron tasdiqlandi" (2026-12-10)
+
+The booking's own page now reuses the success screen's payment bar, the choice between the app and cash, the "Doʻstlarni taklif qilish | Yoʻnalish" buttons and the calendar and phone list (the `booked.*` keys above). One new key: before the game, the rest is marked as due on the day instead of "Toʻlanmagan".
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `booking.dueOnGameDay` | Oʻyin kuni toʻlanadi | Оплата в день игры | Due on game day |
+
+## "Qanday band qilasiz?": the new choice cards (2026-12-10)
+
+The price now stands on its own under "Oʻzim band qilaman", so `choice.selfText` no longer
+takes `{{price}}`.
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `choice.selfText` | Maydonni oʻz jamoangiz bilan oʻynash uchun band qiling. | Забронируйте поле, чтобы играть своей командой. | Book the pitch to play with your own team. |
+| `choice.opponent` | Raqib jamoa topaman | Найду команду-соперника | Find an opposing team |
+| `choice.opponentText` | Jamoangizga raqib toping. Maydon toʻlovini ikki jamoa boʻlib toʻlang. | Найдите соперника для своей команды. Оплату поля две команды делят пополам. | Find an opponent for your team. The two teams split the pitch fee. |
+| `choice.note` | Bu imkoniyat faqat jamoa sardorlari uchun mavjud. | Эта возможность есть только у капитанов команд. | Only team captains can do this. |
+| `choice.back` | Orqaga qaytish | Вернуться назад | Go back |
+| `team.find.hint` | Maydon va vaqtni tanlang, soʻng «Raqib jamoa topaman»ni bosing | (unchanged) | (unchanged) |
+
+## Too late to look for an opponent (2026-12-10)
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `errors.opponentTooLate` | Oʻyin boshlanishiga 3 soatdan kam qoldi — endi raqib qidirib boʻlmaydi. Maydonni oʻzingiz band qilishingiz mumkin. | До игры меньше 3 часов — искать соперника уже нельзя. Поле можно забронировать самому. | The game starts in less than 3 hours — it is too late to look for an opponent. You can still book the pitch yourself. |
+| `choice.opponentTooLate` | Oʻyinga 3 soatdan kam qoldi — raqib qidirib boʻlmaydi. | До игры меньше 3 часов — искать соперника уже нельзя. | Less than 3 hours to go — too late to look for an opponent. |
+
+## No calendar entry (2026-12-10)
+
+"Kalendarga qoʻshish" is taken off the success screen and the booking page. Removed: `booked.calendarTitle`, `booked.calendarAdd`.
+
+## Checkout without a phone: one quiet line (2026-12-10)
+
+The checkout keeps its pay button when the phone is missing; Telegram asks for the number when it is tapped. The green note goes.
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `phone.checkoutHint` | Telegram telefon raqamingizni soʻraydi | Telegram попросит ваш номер телефона | Telegram will ask for your phone number |
+
+Removed: `phone.checkoutNote`.
+
+## Stadium page, slots and checkout redesign: keys not listed before (2026-12-10)
+
+These keys came with the stadium page, slot picker and checkout redesign on this branch but were never added here.
+
+### Stadium page and list
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `stadiums.freeCount` | {{count}} ta boʻsh vaqt | Свободно: {{count}} | Free hours: {{count}} |
+| `stadiums.noFreeShort` | Boʻsh vaqt yoʻq | Нет свободных | No free hours |
+| `stadiums.freeTimesOn` | {{day}} boʻsh vaqtlar | {{day}}: свободное время | {{day}}: free hours |
+| `stadiums.moreTimes` | +{{count}} ta | +{{count}} | +{{count}} |
+| `stadiums.bookAt` | {{time}} ga band qilish | Забронировать на {{time}} | Book at {{time}} |
+| `stadium.about` | Maydon haqida | О поле | About the pitch |
+| `stadium.surfaceRow` | Qoplama | Покрытие | Surface |
+| `stadium.formatRow` | Format | Формат | Format |
+| `stadium.coveredRow` | Yopiq / Ochiq | Крытое / открытое | Covered / open |
+| `stadium.coveredYes` | Yopiq maydon | Крытое поле | Covered pitch |
+| `stadium.coveredNo` | Ochiq maydon | Открытое поле | Open pitch |
+| `stadium.amenitiesMissing` | Mavjud emas | Нет на поле | Not available |
+| `stadium.photos` | Rasmlar | Фото | Photos |
+| `slots.dateTime` | Sana va vaqt | Дата и время | Date and time |
+| `slots.dayPart` | Kun qismi | Время суток | Part of the day |
+| `slots.part.morning` | Ertalab | Утро | Morning |
+| `slots.part.day` | Kunduz | День | Afternoon |
+| `slots.part.evening` | Kechqurun | Вечер | Evening |
+| `slots.part.night` | Tun | Ночь | Night |
+| `slots.partFree` | {{count}} boʻsh | Свободно: {{count}} | {{count}} free |
+| `slots.bookAt` | Band qilish · {{time}} | Забронировать · {{time}} | Book · {{time}} |
+| `slots.chosen` | {{day}}, {{time}} tanlandi | {{day}}, {{time}} — выбрано | {{day}}, {{time}} chosen |
+
+### Checkout and Bron tasdiqlandi
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `checkout.gameTime` | Oʻyin vaqti | Время игры | Game time |
+| `checkout.breakdownTitle` | Toʻlov tafsilotlari | Детали оплаты | Payment details |
+| `checkout.pitchRent` | Maydon ijarasi | Аренда поля | Pitch rental |
+| `checkout.totalSum` | Jami summa | Итого | Total |
+| `checkout.chooseMethod` | Toʻlov usulini tanlang | Выберите способ оплаты | Choose how to pay |
+| `checkout.cardTitle` | Toʻlov kartasi | Карта для оплаты | Payment card |
+| `checkout.cardKinds` | Uzcard yoki Humo | Uzcard или Humo | Uzcard or Humo |
+| `checkout.addNewCard` | Yangi karta qoʻshish | Добавить новую карту | Add a new card |
+| `checkout.payNowShort` | Hozir toʻlaysiz | Платите сейчас | You pay now |
+| `checkout.laterRow` | Oʻyin kuni toʻlaysiz | Оплатите в день игры | You pay on game day |
+| `checkout.selected` | Tanlangan | Выбрано | Selected |
+| `checkout.fullNoteDetailed` | Hammasini hozir toʻlang. Oʻyin kuni qoʻshimcha toʻlov qolmaydi. | Оплатите всё сейчас. В день игры доплачивать не нужно. | Pay it all now. Nothing left to pay on game day. |
+| `checkout.payAndBook` | {{amount}} toʻlab, bron qilish | Оплатить {{amount}} и забронировать | Pay {{amount}} and book |
+| `checkout.secure` | Xavfsiz onlayn toʻlov | Безопасная онлайн-оплата | Secure online payment |
+| `booked.paidRow` | Toʻlangan | Оплачено | Paid |
+| `booked.remainingRow` | Qolgan toʻlov | Осталось оплатить | Left to pay |

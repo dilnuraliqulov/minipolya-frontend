@@ -251,9 +251,11 @@ function OpenAddCard({ onClose, onSaved }: Omit<AddCardSheetProps, 'open'>) {
       <Notice tone={errorTone(problem.key)}>{t(problem.key)}</Notice>
     ) : null
 
+  // Seen before a digit is typed: right under the card picture, where the keyboard never
+  // covers it — a green lock and readable text, no box and nothing else said.
   const privacy = (
-    <p className="flex items-center gap-2 text-xs text-secondary">
-      <Lock size={14} className="shrink-0" aria-hidden />
+    <p className="flex items-center gap-2 text-sm font-medium text-primary">
+      <Lock size={16} className="shrink-0 text-link" aria-hidden />
       {t('cards.privacy')}
     </p>
   )
@@ -283,6 +285,7 @@ function OpenAddCard({ onClose, onSaved }: Omit<AddCardSheetProps, 'open'>) {
         }
       >
         <CardPreview number={number} expiry={expiry} brand={brand} />
+        {privacy}
         {banner}
         <Input
           ref={numberInput}
@@ -323,7 +326,6 @@ function OpenAddCard({ onClose, onSaved }: Omit<AddCardSheetProps, 'open'>) {
           enterKeyHint="done"
           error={expiryError}
         />
-        {privacy}
       </BottomSheet>
     )
   }

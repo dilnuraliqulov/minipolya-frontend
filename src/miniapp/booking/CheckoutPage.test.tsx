@@ -7,6 +7,8 @@ import { makeBooking, makeCard, makePayment } from '../test/bookings'
 import { installFakeTelegram, removeFakeTelegram } from '../test/fakeTelegram'
 import { renderApp } from '../test/renderApp'
 import { makeDetail, makeSlot } from '../test/stadiums'
+import { markAvailable } from '../test/missing'
+import { SLOT_CANCELLATION_DEADLINE } from '../api/stadiums'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -89,8 +91,8 @@ describe('Checkout', () => {
     const full = screen.getByRole('radio', { name: 'Toʻliq toʻlov 205 000 soʻm' })
     expect(minimum).toBeChecked()
     expect(full).not.toBeChecked()
-    // The minimum: recommended, what is paid now, and the rest on its own row.
-    expect(within(minimum).getByText('Tavsiya etiladi')).toBeInTheDocument()
+    // The minimum: what is paid now and the rest on its own row; no "recommended" badge.
+    expect(screen.queryByText('Tavsiya etiladi')).not.toBeInTheDocument()
     expect(within(minimum).getByText('Hozir toʻlaysiz')).toBeInTheDocument()
     expect(within(minimum).getByText('Oʻyin kuni toʻlaysiz').nextSibling).toHaveTextContent(
       '155 000 soʻm',
@@ -105,6 +107,68 @@ describe('Checkout', () => {
     expect(full).toBeChecked()
     expect(screen.getByText('Hozir toʻlanadi').nextSibling).toHaveTextContent('205 000 soʻm')
     expect(await payButton()).toHaveTextContent('205 000 soʻm toʻlab, bron qilish')
+  })
+
+  it('tags the date "Ertaga", explains the service fee behind ⓘ, and says the payment is secure', async () => {
+    stub()
+    renderApp(URL)
+    const date = await screen.findByText('Sana')
+    expect(date.nextSibling).toHaveTextContent(`Ertaga${dayTitle(DATE)}`)
+    const about = screen.getByRole('button', { name: 'Xizmat haqi nima?' })
+    expect(about).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(about)
+    expect(about).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText(/Xizmat haqi MiniPolya platformasi uchun/)).toBeInTheDocument()
+    const secure = screen.getByText('Xavfsiz onlayn toʻlov')
+    expect(within(secure).queryByText('UZCARD')).not.toBeInTheDocument()
+    expect(within(secure).queryByText('HUMO')).not.toBeInTheDocument()
+  })
+
+  it('R48: says until when cancelling is free, above the pay button', async () => {
+    markAvailable(SLOT_CANCELLATION_DEADLINE)
+    stub({
+      [AVAILABILITY]: {
+        ...availability,
+        slots: availability.slots.map((slot) =>
+          slot.startTime.startsWith('20:')
+            ? { ...slot, cancellationDeadline: '2099-11-05T15:00:00Z' }
+            : slot,
+        ),
+      },
+    })
+    renderApp(URL)
+    expect(
+      await screen.findByText('5-noyabr, 2099, 20:00 gacha bepul bekor qilish mumkin'),
+    ).toBeInTheDocument()
+    // The general note gives way to the exact line.
+    expect(screen.queryByText(/24 soat oldingacha bekor qilsangiz/)).not.toBeInTheDocument()
+  })
+
+  it('R48: warns that nothing comes back once the deadline has passed', async () => {
+    markAvailable(SLOT_CANCELLATION_DEADLINE)
+    stub({
+      [AVAILABILITY]: {
+        ...availability,
+        slots: availability.slots.map((slot) =>
+          slot.startTime.startsWith('20:')
+            ? { ...slot, cancellationDeadline: '2020-01-01T00:00:00Z' }
+            : slot,
+        ),
+      },
+    })
+    renderApp(URL)
+    expect(
+      await screen.findByText(
+        'Bekor qilish muddati oʻtgan: bu bron bekor qilinsa, toʻlov qaytarilmaydi.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('keeps the general note while the backend sends no slot deadline (R48)', async () => {
+    stub()
+    renderApp(URL)
+    expect(await screen.findByText(/24 soat oldingacha bekor qilsangiz/)).toBeInTheDocument()
+    expect(screen.queryByText(/bepul bekor qilish mumkin/)).not.toBeInTheDocument()
   })
 
   it('offers only full payment, with the reason, when the slot has no minimum', async () => {
@@ -426,18 +490,45 @@ describe('Checkout', () => {
     await vi.waitFor(() => expect(api.queries(AVAILABILITY).length).toBeGreaterThan(before))
   })
 
-  it('offers Qayta urinish after a network error and re-posts once', async () => {
+  it('after a network error sends the player to check, never to pay again', async () => {
+    const api = stub({
+      [BOOK]: () => {
+        throw new TypeError('Failed to fetch')
+      },
+    })
+    renderApp(URL)
+    fireEvent.click(await payButton())
+    expect(await screen.findByRole('heading', { name: 'Natijani tekshiring' })).toBeInTheDocument()
+    expect(screen.getByText(/qayta urinmang/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Oʻyinlarimga oʻtish' })).toHaveAttribute(
+      'href',
+      '/games',
+    )
+    expect(screen.queryByRole('button', { name: 'Qayta urinish' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /toʻlab, bron qilish/ })).toBeNull()
+    expect(api.calls(BOOK)).toHaveLength(1)
+  })
+
+  it('after a server error the same: the booking may exist, so it is not posted again', async () => {
+    const api = stub({ [BOOK]: () => jsonResponse(500, null, 'Internal server error') })
+    renderApp(URL)
+    fireEvent.click(await payButton())
+    expect(await screen.findByRole('heading', { name: 'Natijani tekshiring' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Qayta urinish' })).toBeNull()
+    expect(api.calls(BOOK)).toHaveLength(1)
+  })
+
+  it('still offers Qayta urinish after a clear refusal', async () => {
     let calls = 0
     const api = stub({
       [BOOK]: () => {
         calls += 1
-        if (calls === 1) throw new TypeError('Failed to fetch')
-        return makeBooking()
+        return calls === 1 ? jsonResponse(400, null, 'Invalid request') : makeBooking()
       },
     })
     const { router } = renderApp(URL)
     fireEvent.click(await payButton())
-    expect(await screen.findByRole('alert')).toHaveTextContent('Internet aloqasi yoʻq')
+    await screen.findByRole('alert')
     fireEvent.click(screen.getByRole('button', { name: 'Qayta urinish' }))
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/checkout/done'))
     expect(api.calls(BOOK)).toHaveLength(2)
@@ -581,11 +672,12 @@ describe('Checkout without a verified phone', () => {
     })
     const { router } = renderApp(URL)
 
-    expect(
-      await screen.findByText('Bron uchun raqamingiz kerak. Maydon egasi siz bilan bogʻlanadi.'),
-    ).toBeInTheDocument()
+    // One quiet line, and the button still says what it does: pay.
+    expect(await screen.findByText('Telegram telefon raqamingizni soʻraydi')).toBeInTheDocument()
+    expect(screen.queryByText(/Bron uchun raqamingiz kerak/)).toBeNull()
+    expect(screen.queryByRole('button', { name: /Raqamni ulashish/ })).toBeNull()
     fireEvent.click(await screen.findByRole('radio', { name: /•••• 5678/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Raqamni ulashish va davom etish' }))
+    fireEvent.click(screen.getByRole('button', { name: /toʻlab, bron qilish$/ }))
     expect(telegram.webApp.requestContact).toHaveBeenCalledOnce()
     expect(api.calls(BOOK)).toEqual([])
 

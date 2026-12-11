@@ -157,6 +157,11 @@ export const API_MESSAGES = {
   /** 400 from `POST /api/games/{id}/join` past the 3-hour point — the one Uzbek message (api-reference Q7). */
   joinTooLate: "O'yin boshlanishiga 3 soatdan kam qoldi, qo'shilib bo'lmaydi",
   /**
+   * 400 from `POST /api/games` (team) and `GET /api/stadiums/{id}/team-game-quote` once the
+   * hour's opponent deadline (3 h before it starts) has passed — Uzbek, like `joinTooLate`.
+   */
+  createGameTooLate: "O'yin boshlanishiga 3 soatdan kam qoldi, raqib qidirib bo'lmaydi",
+  /**
    * 403 from `POST /api/games/{id}/join` on a team game from anyone but the joining
    * team's leader (an invited member, or no `teamId`): only the leader joins, and pays.
    */

@@ -43,12 +43,13 @@ describe('Header', () => {
       'tg-fullscreen:font-semibold',
       'tg-fullscreen:text-center',
     )
-    // The action moves to a second row of the same header in fullscreen.
+    // The action moves to a second row of the same header in fullscreen, still on the right.
     const action = screen.getByRole('button', { name: 'Act' }).parentElement!
     expect(action.closest('header')).toBe(screen.getByRole('banner'))
     expect(action).toHaveClass(
       'tg-fullscreen:row-start-2',
       'tg-fullscreen:h-11',
+      'tg-fullscreen:justify-end',
       'tg-fullscreen:px-4',
     )
   })

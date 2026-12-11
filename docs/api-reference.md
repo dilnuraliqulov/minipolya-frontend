@@ -469,6 +469,8 @@ run. Used by the admin Sozlamalar footer and the Mini App Profil build line
 | `isOwner` | boolean | |
 | `isAdmin` | boolean | |
 | `username` | string? | admins who sign in with a password only |
+| `photoUrl` | string? | the Telegram profile photo, an absolute `https://t.me/...` link (`.jpg` or `.svg`) kept from `photo_url` in the signed `initData` at each Mini App sign-in (only `https://t.me/` links; a launch without one keeps the saved link; changeset 063). Absent until Telegram sends one. Backend `feature/profile-photo` `5083072`, `docs/frontend-field-changes-2026-12-09-profile-photo.md` |
+| `avatar` | string? | the picture the user picked from the Mini App's set (`ball`, `boot`, … — `ProfileAvatars.IDS`, the images ship with the Mini App: `src/miniapp/profile/avatars.ts`); absent when none was picked. Shown before `photoUrl`. Changesets 064–065, backend `feature/profile-photo` `6ea9519`, `777e206` (`corner-flag`) |
 | `createdAt` | timestamp (UTC) | |
 
 ### `GET /api/users/me` — user
@@ -490,6 +492,7 @@ layer).
 | `firstName` | string? | trimmed, 1–60 — 400 `"firstName must be between 1 and 60 characters"` |
 | `lastName` | string? | **optional**: trimmed, up to 60 — 400 `"lastName must be between 1 and 60 characters"` over that; `""` clears it |
 | `phone` | string? | **not editable**: the phone already saved is accepted (no change), any other is 400 `code: "PHONE_NOT_EDITABLE"` — a typed number cannot be verified. Send no `phone` |
+| `avatar` | string? | one of `ball`, `boot`, `gloves`, `trophy`, `jersey`, `whistle`, `goal`, `floodlight`, `medal`, `armband`, `corner-flag`, `ball-fire`; `""` clears it (back to the Telegram photo); anything else is 400 `"avatar must be one of the Mini App's profile pictures"` |
 
 Setting `firstName` or `lastName` rewrites `name` as `"<firstName> <lastName>"`, or just
 `"<firstName>"` without a last name.
@@ -636,6 +639,7 @@ free hour costs, and whether a team is waiting on it.
 | `minimumUnavailableReason` | string? | when only full is offered: `minimum_not_above_fee` / `minimum_not_below_full` |
 | `discountPercent` | number? | absent when there is no promotion |
 | `promotionName` | string? | |
+| `teamGameTooLate` | boolean? | free slots only, since backend `bef43b5` (2026-12-10, `feature/profile-photo`; `docs/frontend-field-changes-2026-12-10-team-game-deadline.md`): `true` once the hour's opponent deadline (`app.game.opponent-deadline-hours`, 3 h before it starts) has passed — it can still be booked, but a team game looking for an opponent can no longer be created on it. Absent otherwise |
 | `hasWaitingGame` | boolean | **`team_vs_team` only** — a team looking for an opponent. Casual games are private and never marked |
 | `waitingGameId` | UUID? | |
 | `waitingGameType` | string? | |
@@ -1384,8 +1388,9 @@ the three. `membersCanInvite` is audited `TEAM_INVITE_SHARING_CHANGED`.
 
 ### `GET /api/teams/{id}` — user
 
-**Response** — `TeamDetailResponse`, including `level`, `gamesPlayed` (confirmed
-team games of this team whose hour has started) and `upcomingGame` (the soonest
+**Response** — `TeamDetailResponse`, including `level`, `gamesPlayed` (team games
+of this team whose hour has started, `confirmed` or — once `GameCompletionJob` has
+closed them — `completed`; backend `e51a6f5`) and `upcomingGame` (the soonest
 waiting or confirmed team game ahead of it, absent when there is none). Any
 logged-in user may read any team (no membership check).
 
@@ -1540,7 +1545,7 @@ chosen option's amount (the quote's `amount`, §1.10); no slot is booked and `st
 
 | Status | `message` |
 |---|---|
-| 400 | validation; `"teamAId is required for a team_vs_team game"`; `"cardId is required to create a team game"` |
+| 400 | validation; `"teamAId is required for a team_vs_team game"`; `"cardId is required to create a team game"`; "O'yin boshlanishiga 3 soatdan kam qoldi, raqib qidirib bo'lmaydi" — a team game past its opponent deadline (since 2026-12-10; before, it was created, held the card and ended within the minute) |
 | 400 | `"Card payment was declined; the game was not created"`, `code` `INSUFFICIENT_FUNDS` / `CARD_EXPIRED` / `CARD_DECLINED` (R44, §1.2) |
 | 400 | `"A team game can be created at most <N> days before it is played"` — the hold would outlast `app.payments.hold-max-minutes` (default 43 200 min; with the 120-minute slack the message reads **29** days) |
 | 403 | `"Only the team leader can create a team game"` |
@@ -1569,7 +1574,7 @@ listed, show no choice.
 
 Creating ("Raqib qidirish"), side A. `startsAt` ISO-8601.
 
-**Errors** — 400 an hour that cannot be booked: `"startsAt must be in the future"`, the booking-window messages (off the hour, outside opening hours, closed), `"That time slot is already booked"`; 404 `"Stadium not found"` (unknown, not approved or inactive).
+**Errors** — 400 an hour that cannot be booked: `"startsAt must be in the future"`, the booking-window messages (off the hour, outside opening hours, closed), `"That time slot is already booked"`, "O'yin boshlanishiga 3 soatdan kam qoldi, raqib qidirib bo'lmaydi" (since 2026-12-10: past the hour's opponent deadline); 404 `"Stadium not found"` (unknown, not approved or inactive).
 
 #### `GET /api/games/{id}/join-quote` — user
 
@@ -1630,7 +1635,14 @@ Anything else is **400** `"Unknown team level: <value>"`.
 
 ### `GET /api/games/my` — user · paged
 
-Games the caller is in, latest `startsAt` first. **Response** — paged `GameResponse`.
+Games the caller is in. **Query** — `when` (optional, backend branch `feature/games-when`,
+`37246d4`, backend `docs/frontend-field-changes-2026-12-08-my-games-when.md`), the same split
+as `GET /api/bookings` (R29): `upcoming` — starting now or later and still to be played (not
+`completed`, not `cancelled*`), soonest first; `past` — started already, or `completed` /
+`cancelled*`, newest first; absent — every game, latest `startsAt` first; anything else →
+400 `"Invalid when"`. **Response** — paged `GameResponse`, each with `stadiumCoverPhotoUrl`,
+`stadiumDistrict` and `stadiumFormat` (backend `e9d715f`, as on a booking, R31). Since backend
+`5b9ad46` a confirmed game becomes `completed` once its hour has ended.
 
 ### `POST /api/games/{id}/join` — user
 
@@ -2579,7 +2591,7 @@ was done in, not the user's flags.
 | Admin | `ADMIN_LOGIN_SUCCEEDED`, `ADMIN_LOGIN_FAILED`, `APPLICATION_APPROVED`, `APPLICATION_REJECTED`, `STADIUM_APPROVED`, `STADIUM_REJECTED` (pending → rejected; before changeset 038, pending → blocked), `STADIUM_BLOCKED`, `STADIUM_UNBLOCKED` (blocked → approved), `STADIUM_STATUS_CHANGED` (back to pending) — each with `status` and `statusReason` changes, `STADIUM_NOTE_ADDED` (entity `stadium`; records the note's id as `noteId`, never its text), `STADIUM_BOOKING_TERMS_CHANGED` (since `010da76`; `minBookingAmount` / `cancellationHours`), `USER_BLOCKED`, `USER_UNBLOCKED`, `USER_ROLE_CHANGED`, `OWNER_LEGAL_DETAILS_CHANGED` (entity `user`), `REFUND_RETRIED`, `REFUND_MARKED_MANUAL` (entity `payment`, the refund row), `SETTINGS_CHANGED` |
 | Owner | `STADIUM_CREATED`, `STADIUM_UPDATED`, `PRICING_RULE_CREATED` / `_UPDATED` / `_DELETED`, `CLOSURE_CREATED` / `_DELETED`, `PROMOTION_CREATED` / `_DEACTIVATED`, `MANUAL_BOOKING_CREATED`, `CASH_RECEIVED`, `REMAINDER_NOT_PAID`, `REMAINDER_MARK_UNDONE` (ADMIN actor for the admin's undo), `BOOKING_CANCELLED_BY_OWNER` |
 | Player | `BOOKING_CREATED`, `BOOKING_CANCELLED_BY_USER`, `BOOKING_REMAINDER_PAID`, `BOOKING_SERIES_CREATED` / `_CANCELLED`, `GAME_CREATED`, `GAME_JOINED`, `GAME_LEFT`, `GAME_CANCELLED`, `GAME_OPPONENT_LEFT`, `GAME_REMAINDER_PAID`, `PROFILE_UPDATED` (entity `user`; `PATCH /api/users/me`, the phone itself never logged, only `phoneChanged`), `PHONE_SHARED_VIA_BOT` (the player shared their phone through the Telegram bot), `PHONE_SHARED_IN_MINIAPP` (the same, from the Mini App's `requestContact`); both with `phoneChanged` and, when an older phone was replaced, `phoneReplaced` |
-| System | `BOOKING_CONFIRMED`, `BOOKING_EXPIRED`, `BOOKING_COMPLETED`, `BOOKING_CANCELLED_BY_OWNER` (by a stadium block), `GAME_CONFIRMED`, `GAME_AUTO_CANCELLED`, `PAYMENT_COMPLETED`, `PAYMENT_RELEASED`, `REFUND_CREATED`, `REFUND_FAILED` (ATMOS declined a refund; entity `payment` = the original; `reason` = its error), `PROMOTION_EXPIRED` |
+| System | `BOOKING_CONFIRMED`, `BOOKING_EXPIRED`, `BOOKING_COMPLETED`, `BOOKING_CANCELLED_BY_OWNER` (by a stadium block), `GAME_CONFIRMED`, `GAME_COMPLETED` (backend `5b9ad46`: a confirmed game whose hour has ended, every 15 min; its chat then closes), `GAME_AUTO_CANCELLED`, `PAYMENT_COMPLETED`, `PAYMENT_RELEASED`, `REFUND_CREATED`, `REFUND_FAILED` (ATMOS declined a refund; entity `payment` = the original; `reason` = its error), `PROMOTION_EXPIRED` |
 
 New since `ed5dec6`: `STADIUM_NOTE_ADDED`, `OWNER_LEGAL_DETAILS_CHANGED`,
 `REFUND_RETRIED`, `REFUND_MARKED_MANUAL`, `REFUND_FAILED`.
@@ -2595,7 +2607,7 @@ New since `ed5dec6`: `STADIUM_NOTE_ADDED`, `OWNER_LEGAL_DETAILS_CHANGED`,
 `teamGamePlatformFee`, `casualGameServiceFee`,
 `cardFeeBps`, `paymentRoundingStep`, `noteId`, `failureReason`,
 `originalStatus`, `refundedManually`; on `PROFILE_UPDATED`: `firstName`,
-`lastName`, `name`, `language`, and `phoneChanged` (`false` → `true`, also
+`lastName`, `name`, `language`, `avatar`, and `phoneChanged` (`false` → `true`, also
 the only change on `PHONE_SHARED_VIA_BOT`); the legal-details snapshot: `legalType`,
 `tin`, `atmosContractStatus`, `atmosRecipientId`; plus the stadium snapshot
 (`StadiumService.auditSnapshot`): `address`, `district`, `latitude`,

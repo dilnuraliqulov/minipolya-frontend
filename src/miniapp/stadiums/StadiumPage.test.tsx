@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse, stubApi } from '../test/api'
 import { installFakeTelegram, removeFakeTelegram } from '../test/fakeTelegram'
 import { renderApp } from '../test/renderApp'
+import { markAvailable } from '../test/missing'
+import { STADIUM_FIELD_SIZE, STADIUM_NEAREST_METRO } from '../api/stadiums'
 import { makeDetail, makeReview, page } from '../test/stadiums'
 import { nextDate } from './dates'
 import { tashkentToday } from '../../shared/format'
@@ -55,10 +57,9 @@ describe('Maydon — the stadium page', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual(['Avtoturargoh', 'Kiyinish xonasi', 'Hojatxona', 'Yoritish (kechki oʻyin)'])
-    // The interactive map waits for a tap: the key has a small daily limit.
-    expect(screen.queryByTestId('map')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Xaritani koʻrsatish' }))
+    // On the stadium page the map is shown at once, with no preview to tap.
     expect(await screen.findByTestId('map')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Xaritani koʻrsatish' })).toBeNull()
     expect(screen.getByText('Bunyodkor koʻchasi 12')).toBeInTheDocument()
     expect(
       screen.getByText(
@@ -84,15 +85,22 @@ describe('Maydon — the stadium page', () => {
     expect(await screen.findByText(/boshlanishiga 6 soat qolguncha/)).toBeInTheDocument()
   })
 
-  it('opens the pin in Yandex Maps and Google Maps through Telegram', async () => {
+  it('offers a route in Yandex Maps or Google Maps, opened through Telegram', async () => {
     const { webApp } = installFakeTelegram()
     stub()
     renderApp(`/stadiums/${ID}`)
-    fireEvent.click(await screen.findByRole('button', { name: 'Yandex Mapsʼda ochish' }))
-    expect(webApp.openLink).toHaveBeenCalledWith('https://yandex.uz/maps/?pt=69.2,41.28&z=17&l=map')
-    fireEvent.click(screen.getByRole('button', { name: 'Google Mapsʼda ochish' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Yoʻnalishni koʻrsatish' }))
+    const sheet = screen.getByRole('dialog', { name: 'Yoʻnalishni koʻrsatish' })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Yandex Maps' }))
     expect(webApp.openLink).toHaveBeenCalledWith(
-      'https://www.google.com/maps/search/?api=1&query=41.28,69.2',
+      'https://yandex.uz/maps/?rtext=~41.28,69.2&rtt=auto',
+    )
+    // Choosing closes the sheet.
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Yoʻnalishni koʻrsatish' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Google Maps' }))
+    expect(webApp.openLink).toHaveBeenCalledWith(
+      'https://www.google.com/maps/dir/?api=1&destination=41.28,69.2',
     )
     expect(screen.queryByRole('button', { name: /Xaritada ochish/ })).toBeNull()
   })
@@ -102,9 +110,10 @@ describe('Maydon — the stadium page', () => {
     vi.stubGlobal('open', open)
     stub()
     renderApp(`/stadiums/${ID}`)
-    fireEvent.click(await screen.findByRole('button', { name: 'Google Mapsʼda ochish' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Yoʻnalishni koʻrsatish' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Google Maps' }))
     expect(open).toHaveBeenCalledWith(
-      'https://www.google.com/maps/search/?api=1&query=41.28,69.2',
+      'https://www.google.com/maps/dir/?api=1&destination=41.28,69.2',
       '_blank',
       'noopener',
     )
@@ -122,11 +131,57 @@ describe('Maydon — the stadium page', () => {
     renderApp(`/stadiums/${ID}`)
     expect(await screen.findByText('Novza metro bekati yonida')).toBeInTheDocument()
     expect(screen.getByText('Moʻljal:')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Yandex Mapsʼda ochish' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Yoʻnalishni koʻrsatish' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Xaritani koʻrsatish' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /Xaritada ochish/ }))
     expect(webApp.openLink).toHaveBeenCalledWith(
       expect.stringContaining('https://www.openstreetmap.org/search?query='),
     )
+  })
+
+  it('hides the pitch size and the nearest metro until the backend sends them (R46, R47)', async () => {
+    stub({
+      [DETAIL]: makeDetail({
+        lengthMeters: 40,
+        widthMeters: 20,
+        nearestMetro: { name: 'Novza', distanceMeters: 1400 },
+      }),
+    })
+    renderApp(`/stadiums/${ID}`)
+    await screen.findByRole('heading', { level: 2, name: 'Bunyodkor Arena' })
+    expect(screen.queryByText('Maydon oʻlchami')).toBeNull()
+    expect(screen.queryByText(/Novza/)).toBeNull()
+  })
+
+  it('shows the pitch size and the nearest metro once they ship', async () => {
+    markAvailable(STADIUM_FIELD_SIZE)
+    markAvailable(STADIUM_NEAREST_METRO)
+    stub({
+      [DETAIL]: makeDetail({
+        lengthMeters: 40,
+        widthMeters: 20,
+        nearestMetro: { name: 'Novza', distanceMeters: 1400 },
+      }),
+    })
+    renderApp(`/stadiums/${ID}`)
+    expect(await screen.findByText('Maydon oʻlchami')).toBeInTheDocument()
+    expect(screen.getByText('40 × 20 m')).toBeInTheDocument()
+    expect(screen.getByText('Novza · 1.4 km')).toBeInTheDocument()
+  })
+
+  it('"Vaqtni tanlang" in the bar scrolls to the date and time', async () => {
+    const scroll = vi.fn()
+    // jsdom has no scrollIntoView: lend one for this test only.
+    Element.prototype.scrollIntoView = scroll
+    try {
+      stub()
+      renderApp(`/stadiums/${ID}`)
+      fireEvent.click(await screen.findByRole('button', { name: 'Vaqtni tanlang' }))
+      expect(scroll).toHaveBeenLastCalledWith({ behavior: 'smooth', block: 'start' })
+      expect(scroll.mock.contexts.at(-1)).toHaveAttribute('id', 'stadium-date-time')
+    } finally {
+      delete (Element.prototype as Partial<Element>).scrollIntoView
+    }
   })
 
   it('shows the average rating and the review count from the detail', async () => {

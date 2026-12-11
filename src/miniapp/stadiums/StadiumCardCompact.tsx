@@ -94,7 +94,7 @@ export function StadiumCardCompact({
             aria-label={t(favorite.favorited ? 'stadium.unfavorite' : 'stadium.favorite')}
             className="absolute top-1.5 right-1.5 flex size-11 items-center justify-center"
           >
-            <span className="flex size-9 items-center justify-center rounded-full border border-on-accent/20 bg-image-overlay text-on-accent">
+            <span className="flex size-9 items-center justify-center rounded-full border border-on-fill/20 bg-image-overlay text-on-fill">
               <Heart
                 size={18}
                 className={favorite.favorited ? 'fill-danger-text text-danger-text' : undefined}
@@ -167,15 +167,11 @@ export function StadiumCardCompact({
 function FreeBadge({ count }: { count: number }) {
   const { t } = useTranslation()
   return (
-    <span className="pointer-events-none absolute top-2.5 left-2.5 flex h-7 items-center gap-1.5 rounded-full bg-image-overlay px-2.5 text-xs font-semibold text-on-accent">
+    <span className="pointer-events-none absolute top-2.5 left-2.5 flex h-7 items-center gap-1.5 rounded-full bg-image-overlay px-2.5 text-xs font-semibold text-on-fill">
       <span
         className={cx(
           'size-2 rounded-full',
-          count === 0
-            ? 'bg-on-accent/50'
-            : count <= FEW_FREE
-              ? 'bg-warning-text'
-              : 'bg-success-text',
+          count === 0 ? 'bg-on-fill/50' : count <= FEW_FREE ? 'bg-warning-text' : 'bg-success-text',
         )}
         aria-hidden
       />

@@ -56,6 +56,7 @@ export type ErrorMessageKey =
   | 'errors.bindingNotFound'
   | 'errors.cardBindingFailed'
   | 'errors.tooLate'
+  | 'errors.opponentTooLate'
   | 'errors.paymentConfirming'
   | 'errors.alreadyPaid'
   | 'errors.paymentUnclear'
@@ -189,6 +190,7 @@ export function errorMessageKey(error: unknown): ErrorMessageKey {
       )
         return 'errors.cardDeclined'
       if (error.message === API_MESSAGES.joinTooLate) return 'errors.tooLate'
+      if (error.message === API_MESSAGES.createGameTooLate) return 'errors.opponentTooLate'
       if (error.message === API_MESSAGES.joinHasOpponent) return 'errors.hasOpponent'
       // Team-game cash from a backend before T10 (now a 409): card or cash got there first.
       if (error.message === API_MESSAGES.alreadyPaid) return 'errors.alreadyPaid'
@@ -268,7 +270,11 @@ export function errorMessage(error: unknown): string {
  * offer a retry for these — the charge may have gone through.
  */
 export function isUnclearPaymentError(error: unknown): boolean {
-  const key = errorMessageKey(error)
+  return isUnclearPaymentKey(errorMessageKey(error))
+}
+
+/** The same, for a payment that failed with this message key (the payment machine's `failed`). */
+export function isUnclearPaymentKey(key: ErrorMessageKey): boolean {
   return (
     key === 'errors.network' ||
     key === 'errors.server' ||
@@ -276,4 +282,23 @@ export function isUnclearPaymentError(error: unknown): boolean {
     key === 'errors.paymentUnclear' ||
     key === 'errors.paymentPending'
   )
+}
+
+/**
+ * What to tell the player after an unclear payment: the payment's own words when the backend
+ * said where it stands, otherwise "no answer — it may have gone through, check, do not retry"
+ * (never "try again", which is what errors.server and errors.network say).
+ */
+export function unclearPaymentMessageKey(
+  key: ErrorMessageKey,
+):
+  | 'errors.paymentConfirming'
+  | 'errors.paymentUnclear'
+  | 'errors.paymentPending'
+  | 'game.unclearText' {
+  return key === 'errors.paymentConfirming' ||
+    key === 'errors.paymentUnclear' ||
+    key === 'errors.paymentPending'
+    ? key
+    : 'game.unclearText'
 }

@@ -87,6 +87,7 @@ export const ACTION_LABELS: Record<string, string> = {
   BOOKING_EXPIRED: 'Bron muddati oʻtdi',
   BOOKING_COMPLETED: 'Bron yakunlandi',
   GAME_CONFIRMED: 'Oʻyin tasdiqlandi',
+  GAME_COMPLETED: 'Oʻyin yakunlandi',
   GAME_AUTO_CANCELLED: 'Oʻyin avtomatik bekor qilindi',
   PAYMENT_COMPLETED: 'Toʻlov qabul qilindi',
   PAYMENT_RELEASED: 'Ushlab turilgan pul boʻshatildi',
@@ -230,6 +231,7 @@ export const FIELD_LABELS: Record<string, FieldLabel> = {
     kind: 'enum',
     values: { uz: 'Oʻzbekcha', ru: 'Ruscha', en: 'Inglizcha' },
   },
+  avatar: { label: 'Profil rasmi', kind: 'text' },
   phoneChanged: { label: 'Telefon oʻzgardi', kind: 'bool' },
   phoneReplaced: { label: 'Eski raqam almashtirildi', kind: 'bool' },
   // Team invite links (the code itself is never logged).
@@ -372,6 +374,7 @@ export const TIMELINE_LABELS: Record<string, string> = {
   GAME_LEFT: 'Chiqib ketdi',
   GAME_OPPONENT_LEFT: 'Raqib chiqib ketdi',
   GAME_CONFIRMED: 'Tasdiqlandi',
+  GAME_COMPLETED: 'Yakunlandi',
   GAME_CANCELLED: 'Bekor qilindi',
   GAME_AUTO_CANCELLED: 'Avtomatik bekor qilindi',
   GAME_REMAINDER_PAID: 'Qoldiq toʻlandi',

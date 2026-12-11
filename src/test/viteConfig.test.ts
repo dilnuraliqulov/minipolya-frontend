@@ -80,6 +80,8 @@ describe('vite preview config', () => {
     // Map tiles: Yandex, and OpenStreetMap for the Leaflet fallback and the admin panel.
     expect(directive('img-src')).toContain('https://*.maps.yandex.net')
     expect(directive('img-src')).toContain('https://*.openstreetmap.org')
+    expect(directive('img-src')).toContain('https://t.me')
+    expect(directive('img-src')).toContain('https://*.telesco.pe')
     // Our own API is same-origin through the proxy.
     expect(directive('connect-src')).toContain("'self'")
     // Embeddable inside Telegram's web clients, by nobody else.

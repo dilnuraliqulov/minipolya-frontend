@@ -8,27 +8,6 @@
     "challengesTitle": "Teams looking for an opponent",
     "challengesAll": "See all",
     "captainAccepts": "Your captain can accept",
-    "whyUs": {
-      "label": "Why MiniPolya",
-      "roledescription": "carousel",
-      "close": "Close",
-      "verified": {
-        "title": "Verified pitches",
-        "text": "We check every pitch and sign a contract with its owner."
-      },
-      "payment": {
-        "title": "Secure payment",
-        "text": "With Uzcard and Humo. Cancel before the deadline and you get a full refund."
-      },
-      "opponent": {
-        "title": "Find an opposing team",
-        "text": "Create a game with your team and an opponent joins."
-      },
-      "quick": {
-        "title": "Book in 1 minute",
-        "text": "Pick a free time and book it right away."
-      }
-    },
     "otherDate": "Other date",
     "pickDateTitle": "Choose a date",
     "vs": "vs",
@@ -123,6 +102,7 @@
     "wrongOtp": "Wrong confirmation code. The payment did not go through; please try again.",
     "ownerNotConnected": "The pitch owner cannot accept card payments yet. Nothing was charged.",
     "tooLate": "The game starts in less than 3 hours — it can no longer be joined.",
+    "opponentTooLate": "The game starts in less than 3 hours — it is too late to look for an opponent. You can still book the pitch yourself.",
     "paymentConfirming": "The payment is still being confirmed — do not pay again; the result shows soon.",
     "paymentUnclear": "The payment was not confirmed. If money was taken, it comes back in full — check My games.",
     "paymentPending": "Your payment is being confirmed. You'll get the result in a notification.",
@@ -175,7 +155,6 @@
     "themeSystem": "System",
     "noPhone": "No phone number yet",
     "ownerMode": "Owner mode",
-    "ownerModeText": "Manage your pitches, bookings and payments",
     "firstName": "First name",
     "lastName": "Last name",
     "phone": "Phone number",
@@ -192,14 +171,27 @@
     "build": "App {{web}} · Server {{api}} · {{env}}",
     "versionOwner": "MiniPolya v{{version}} · Owner mode",
     "ownerCard": {
-      "noneTitle": "Do you have a pitch?",
-      "noneText": "Add it to MiniPolya and take bookings online",
+      "noneTitle": "Own a pitch?",
+      "noneText": "List it on MiniPolya and find more customers.",
       "reviewText": "Under review. We will contact you soon.",
-      "enter": "Switch to owner mode"
+      "enter": "Open management",
+      "count": "{{count}} pitches",
+      "someBlocked": "{{count}} blocked"
     },
     "firstNameSheet": "Your first name",
     "lastNameOptional": "Last name (optional)",
-    "nameNote": "Your first name comes from Telegram — change it if you like. The last name is optional: without one, only your first name is shown."
+    "nameNote": "Your first name comes from Telegram — change it if you like. The last name is optional: without one, only your first name is shown.",
+    "avatar": {
+      "change": "Change profile picture",
+      "title": "Profile picture",
+      "subtitle": "Pick the one you like",
+      "option": "Picture {{number}}",
+      "useTelegram": "Use my Telegram photo",
+      "remove": "Remove picture",
+      "saved": "Profile picture saved",
+      "telegramBack": "Telegram photo is back",
+      "removed": "Picture removed"
+    }
   },
   "stadiums": {
     "search": "Pitch or address",
@@ -210,7 +202,6 @@
     "allCount": "Pitches · {{count}}",
     "foundCount": "Pitches found · {{count}}",
     "perHour": "UZS/hour",
-    "perHourShort": "/hour",
     "book": "Book",
     "more": "Show more",
     "emptyTitle": "No pitches yet",
@@ -225,7 +216,6 @@
     "chooseDistrict": "Choose a district",
     "apply": "Apply",
     "resetFilters": "Reset filters",
-    "freeSlots": "{{day}}: free hours — {{count}}",
     "noFreeSlots": "No free time on this day",
     "dayMonth": "{{month}} {{day}}",
     "freeCount": "Free hours: {{count}}",
@@ -275,10 +265,16 @@
     "notFoundTitle": "Pitch not found",
     "notFoundText": "This pitch no longer exists or has been closed.",
     "landmark": "Landmark",
-    "openYandex": "Open in Yandex Maps",
-    "openGoogle": "Open in Google Maps",
     "mapTapHint": "Tap to move the map",
     "showMap": "Show map",
+    "directions": "Get directions",
+    "routeYandex": "Yandex Maps",
+    "routeGoogle": "Google Maps",
+    "metro": "{{name}} · {{distance}}",
+    "distanceKm": "{{value}} km",
+    "distanceM": "{{value}} m",
+    "fieldSizeRow": "Pitch size",
+    "fieldSize": "{{length}} × {{width}} m",
     "location": "Location",
     "about": "About the pitch",
     "surfaceRow": "Surface",
@@ -398,13 +394,16 @@
     "cardTitle": "Payment card",
     "cardKinds": "Uzcard or Humo",
     "addNewCard": "Add a new card",
-    "recommended": "Recommended",
     "payNowShort": "You pay now",
     "laterRow": "You pay on game day",
     "selected": "Selected",
     "fullNoteDetailed": "Pay it all now. Nothing left to pay on game day.",
     "payAndBook": "Pay {{amount}} and book",
-    "secure": "Secure online payment"
+    "secure": "Secure online payment",
+    "serviceFeeAbout": "What is the service fee?",
+    "serviceFeeInfo": "The service fee goes to the MiniPolya platform: online booking, secure card payment and support.",
+    "freeCancelUntil": "Free cancellation until {{date}}, {{time}}",
+    "noRefundWarning": "The free cancellation period has passed: if this booking is cancelled, the payment is not refunded."
   },
   "favorites": {
     "emptyTitle": "No favourite pitches yet",
@@ -476,10 +475,35 @@
     "deadline": "Free cancellation until {{date}}, {{time}}",
     "toGames": "View my bookings",
     "home": "Home",
-    "waiting": "{{stadium}} is waiting for you. Have a great game!",
     "paidRow": "Paid",
     "remainingRow": "Left to pay",
-    "timeRow": "Game time"
+    "directions": "Directions",
+    "invite": "Invite friends",
+    "shareText": "Football: {{stadium}}, {{when}}. Join us! ⚽",
+    "reminder": "We will remind you in Telegram 2 hours before the game",
+    "terms": "Cancellation terms",
+    "dateLabel": "Date",
+    "timeLabel": "Time",
+    "paymentTitle": "Payment details",
+    "totalRow": "Total",
+    "progress": "Payment status",
+    "depositPaid": "Deposit paid",
+    "progressValue": "{{paid}} / {{total}}",
+    "subtitle": "The pitch is yours. Now get your team together!",
+    "methodTitle": "Choose how to pay the rest",
+    "methodApp": "Pay in the app",
+    "methodAppSub": "With a saved Uzcard or Humo card",
+    "methodCash": "Pay cash at the stadium",
+    "methodCashSub": "To the stadium owner when you arrive",
+    "payRestNow": "Pay the rest now",
+    "chooseCash": "I'll pay cash",
+    "methodLabel": "Payment method",
+    "cashChosen": "Cash at the stadium",
+    "cashChosenSub": "You pay the stadium owner {{amount}} on game day",
+    "cashWaiting": "Pending",
+    "cashHint": "The payment is confirmed once the stadium owner marks the money as received.",
+    "change": "Change",
+    "contact": "Contact the stadium"
   },
   "booking": {
     "title": "Booking",
@@ -491,6 +515,7 @@
     "paid": "Paid",
     "remaining": "Left to pay",
     "unpaid": "Unpaid",
+    "dueOnGameDay": "Due on game day",
     "paidInFull": "Paid in full",
     "remainderTitle": "Left to pay: {{amount}}",
     "paidCash": "Paid in cash at the pitch",
@@ -567,8 +592,6 @@
     "openGame": "Open game"
   },
   "team": {
-    "emptyTitle": "Build your football team!",
-    "emptyText": "Bring your friends together, find an opponent and test yourselves on the pitch.",
     "create": "Create a team",
     "newTeam": "New team",
     "pick": "Team",
@@ -592,8 +615,6 @@
     "challenges": "Teams looking for an opponent",
     "challengesEmpty": "No team is looking for an opponent right now.",
     "leaderAccepts": "Only the team captain can accept an announcement.",
-    "payNow": "Your team pays: {{amount}}",
-    "payFrom": "Your team pays: from {{amount}}",
     "accept": "Accept",
     "more": "Show more",
     "createTitle": "Create a team",
@@ -675,10 +696,10 @@
     "nextGame": {
       "title": "Next game",
       "waiting": "Waiting for an opponent",
-      "open": "Open the game"
+      "confirmed": "Confirmed"
     },
     "findOpponent": "Find an opponent",
-    "leaderCreatesGames": "No game planned yet. Captain {{name}} announces games — once they do, it shows up here.",
+    "leaderCreatesGames": "No game yet. Captain {{name}} will announce one.",
     "captain": "Captain: {{name}}",
     "leave": "Leave the team",
     "leaveTitle": "Leave the team?",
@@ -687,56 +708,49 @@
     "left": "You left the team",
     "pitchShare": "Pitch share (half)",
     "holdExplain": "Until an opponent is found, the money is only blocked on your card, not charged. It is charged when an opponent joins and released in full if none is found.",
-    "inviteCard": {
-      "title": "Add a player",
-      "text": "Send the link — your friends join in one tap."
-    },
     "menu": "Team settings",
     "you": "you",
     "find": {
       "title": "Find an opponent",
       "announce": "Announce a game",
-      "announceText": "Pick a pitch and a time — you split the price with your opponent",
-      "accept": "Pick an announcement",
-      "waiting": "{{count}} teams waiting for an opponent",
-      "none": "None yet — be the first to announce",
-      "hint": "Pick a pitch and a time, then tap “Find an opposing team”"
-    },
-    "empty": {
-      "how": "How does it work?",
-      "step1": "Create a team and invite your friends with a link",
-      "step2": "Announce a game by picking a pitch and a time, or accept another team’s announcement",
-      "step3": "The two teams share the pitch price",
-      "join": "Want to join a friend’s team? Ask the captain for the invite link."
+      "hint": "Pick a pitch and a time, then tap “Find an opposing team”",
+      "board": "Announcements",
+      "boardCount": "{{count}} announcements"
     },
     "createNext": "Then you’ll invite your friends with a link.",
-    "captainYou": "You’re the team captain",
-    "heroGames": "{{count}} games played",
-    "heroNoGames": "The first game is still ahead",
+    "captainYou": "You’re the captain",
+    "stats": {
+      "label": "Team stats",
+      "games": "games",
+      "members": "players"
+    },
     "challengesEmptyLevel": "No announcements at {{level}} level yet.",
     "challengesShowAll": "Show all levels",
     "roster": "Squad",
-    "ready": {
-      "title": "Get your team ready to play",
-      "text": "Three steps and your team is on the pitch.",
-      "progress": "{{done}}/{{total}}",
-      "done": "done",
-      "invite": {
-        "title": "Invite your friends",
-        "text": "Send the link — they join with one tap.",
-        "action": "Invite"
-      },
-      "level": {
-        "title": "Set your level",
-        "text": "Teams of your strength will find you faster.",
-        "action": "Choose level"
-      },
-      "match": {
-        "title": "Find an opponent",
-        "text": "Pick a pitch and a time and announce a game, or accept one of the announcements below.",
-        "action": "Announce a game"
-      }
-    }
+    "noTeam": {
+      "title": "Build your team",
+      "text": "Gather friends, find opponents, split the price evenly.",
+      "create": "Create a team",
+      "how": "How it works",
+      "step1": "Create a team",
+      "step2": "Find an opponent",
+      "step3": "Split the price",
+      "join": "Got an invite link? Open it to join."
+    },
+    "prep": {
+      "title": "Getting ready",
+      "progress": "{{done}} of {{total}} done",
+      "created": "Team created",
+      "invite": "Invite your friends",
+      "inviteAction": "Invite",
+      "level": "Set the level",
+      "levelAction": "Choose",
+      "done": "done"
+    },
+    "rosterAll": "See all",
+    "addPlayer": "Add a player",
+    "squadProgress": "Players: {{n}}/{{goal}}",
+    "squadCount": "Players: {{n}}"
   },
   "game": {
     "title": "Game",
@@ -798,11 +812,12 @@
   "choice": {
     "title": "How do you want to book?",
     "self": "Book it myself",
-    "selfText": "A regular booking · {{price}}",
+    "selfText": "Book the pitch to play with your own team.",
     "opponent": "Find an opposing team",
-    "opponentText": "Team vs team · two teams share the price",
-    "note": "\"Find an opposing team\" is shown to team captains only.",
-    "back": "Back"
+    "opponentText": "Find an opponent for your team. The two teams split the pitch fee.",
+    "note": "Only team captains can do this.",
+    "opponentTooLate": "Less than 3 hours to go — too late to look for an opponent.",
+    "back": "Go back"
   },
   "opponent": {
     "title": "Find an opponent",
@@ -1400,7 +1415,7 @@
     "writeSupport": "Contact support",
     "close": "Close",
     "updated": "Number updated",
-    "checkoutNote": "Bookings need your number. The pitch owner will contact you.",
+    "checkoutHint": "Telegram will ask for your phone number",
     "verified": "Confirmed through Telegram",
     "notVerified": "Not confirmed — share it again",
     "none": "No number linked",

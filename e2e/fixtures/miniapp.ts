@@ -211,6 +211,7 @@ const joinQuote = {
 const cards = [
   {
     id: '018f3a2c-0000-7000-8000-0000000000f1',
+    cardType: 'uzcard',
     maskedNumber: '8600 •••• •••• 1234',
     expiry: '12/29',
     isDefault: true,
@@ -362,6 +363,7 @@ export async function installMiniapp(page: Page, options: MiniappOptions): Promi
       if (path === '/api/games/challenges') return ok(route, pageOf(challenges))
       if (path === '/api/stadiums') return ok(route, pageOf(stadiums))
       if (path === '/api/favorites') return ok(route, pageOf([]))
+      if (path === '/api/owner/stadiums') return ok(route, [])
 
       // Anything unlisted is a fixture gap, not a pass: fail loudly.
       return route.fulfill({

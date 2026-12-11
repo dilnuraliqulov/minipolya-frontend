@@ -52,10 +52,11 @@ function stub(overrides: Record<string, unknown> = {}) {
   } as Parameters<typeof stubApi>[0])
 }
 
+// The board is its own page (/challenges); Jamoam's "Eʼlonlar" opens it for one team.
 describe('the challenge board filter', () => {
   it('asks the server for the viewer’s own level first', async () => {
     const api = stub()
-    renderApp('/team')
+    renderApp('/challenges?team=t1')
 
     await screen.findByText('Yunusobod United')
     expect(api.queries('GET /api/games/challenges').at(-1)).toMatchObject({ level: 'orta' })
@@ -63,7 +64,7 @@ describe('the challenge board filter', () => {
 
   it('empty at the viewer’s level says which level, and offers every level', async () => {
     const api = stub({ 'GET /api/games/challenges': page([]) })
-    renderApp('/team')
+    renderApp('/challenges?team=t1')
 
     expect(await screen.findByText('«Oʻrta» darajasida hozircha eʼlon yoʻq.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Barcha darajalarni koʻrish' }))
@@ -77,10 +78,12 @@ describe('the challenge board filter', () => {
     stub()
     renderApp('/team')
 
-    const steps = await screen.findByRole('region', { name: 'Jamoani oʻyinga tayyorlang' })
+    const steps = await screen.findByRole('region', { name: 'Tayyorgarlik' })
     // The level is set, so inviting is the one step left before finding an opponent.
-    expect(within(steps).getByText('1/3')).toBeInTheDocument()
-    fireEvent.click(within(steps).getByRole('button', { name: 'Taklif qilish' }))
+    expect(
+      within(steps).getByRole('img', { name: '3 qadamdan 2 tasi bajarildi' }),
+    ).toBeInTheDocument()
+    fireEvent.click(within(steps).getByRole('button', { name: 'Taklif' }))
     expect(
       await screen.findByRole('dialog', { name: 'Doʻstlarni taklif qilish' }),
     ).toBeInTheDocument()
@@ -88,7 +91,7 @@ describe('the challenge board filter', () => {
 
   it('"Hammasi" asks for every level, with no level parameter at all', async () => {
     const api = stub()
-    renderApp('/team')
+    renderApp('/challenges?team=t1')
 
     await screen.findByText('Yunusobod United')
     fireEvent.click(screen.getByRole('button', { name: 'Hammasi' }))
@@ -103,7 +106,7 @@ describe('the challenge board filter', () => {
       'GET /api/teams/me': [{ id: 't1', name: 'Chilonzor Lions', memberCount: 1 }],
       'GET /api/teams/t1': { ...lions, level: undefined },
     })
-    renderApp('/team')
+    renderApp('/challenges?team=t1')
 
     await screen.findByText('Yunusobod United')
     expect(api.queries('GET /api/games/challenges').at(-1)).not.toHaveProperty('level')
@@ -111,7 +114,7 @@ describe('the challenge board filter', () => {
 
   it('shows the waiting team’s level on its card', async () => {
     stub()
-    renderApp('/team')
+    renderApp('/challenges?team=t1')
 
     const board = await screen.findByRole('region', { name: 'Raqib qidirayotgan jamoalar' })
     expect(await within(board).findByText('Yunusobod United')).toBeInTheDocument()

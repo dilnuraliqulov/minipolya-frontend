@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, Clock, MapPin, Phone, SearchX } from 'lucide-react'
+import { Clock, MapPin, SearchX } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
@@ -23,9 +23,8 @@ import { formatLongDate, formatMoney } from '../format'
 import { useGoBack } from '../lib/useGoBack'
 import { useCountdown } from '../payment/useCountdown'
 import { formatLabel } from '../stadiums/labels'
-import { mapLink } from '../../shared/map'
 import { useStadium } from '../stadiums/queries'
-import { openExternalLink } from '../telegram'
+import { BookingMoreList, BookingTiles, PaymentProgress, RestMethod } from './BookingActions'
 import { BookingStatusBadge } from './BookingStatusBadge'
 import { CancelSheet } from './CancelSheet'
 import { EndedSection } from './EndedSection'
@@ -34,10 +33,15 @@ import { PayRemainderSheet } from './PayRemainderSheet'
 import { RefundLine } from './RefundLine'
 import { ReviewSection } from './ReviewSection'
 import { useBooking } from './queries'
-import { bookingWhen, isAhead, isEnded } from './when'
+import { bookingDay, bookingSoon, bookingTimeRange, bookingWhen, isAhead, isEnded } from './when'
 
 const CANCELLABLE = new Set(['pending', 'confirmed'])
 const LIVE = new Set(['confirmed', 'completed'])
+/**
+ * A booking still to be played: worth sharing and finding the way to. Not a `pending` one —
+ * an unpaid hold that may lapse in minutes is paid first, not shared.
+ */
+const LIVE_AHEAD = new Set(['confirmed'])
 
 /** Bron: one booking — time and place, payment, pay the rest, cancel. */
 export function BookingPage() {
@@ -107,6 +111,12 @@ function BookingContent({ booking }: { booking: Booking }) {
       )
   const canPayRest = owesRest && !settling && !processing && (knowsState || !payments.isPending)
   const canCancel = CANCELLABLE.has(booking.status)
+  const checking =
+    settling || processing ? (
+      <p className="text-sm text-secondary">
+        {t('checkout.checkingTitle')} · {t('checkout.checkingText')}
+      </p>
+    ) : undefined
   // R28: a pending booking whose card was declined is paid again within its hold.
   // Not while a payment of it is still on its way, and not once the hold is over.
   const hold = useCountdown(booking.expiresAt)
@@ -133,24 +143,47 @@ function BookingContent({ booking }: { booking: Booking }) {
       {booking.status === 'pending' && booking.expiresAt && (
         <PendingBanner expiresAt={booking.expiresAt} />
       )}
-      {owesRest && (
-        // E10: what is still owed, up top — pay it in the app or in cash at the pitch.
-        <RemainderCard
-          amount={booking.remainingAmount}
-          onPay={canPayRest ? () => setSheet('pay') : undefined}
-          status={
-            settling || processing ? (
-              <p className="text-sm text-secondary">
-                {t('checkout.checkingTitle')} · {t('checkout.checkingText')}
-              </p>
-            ) : undefined
-          }
-        />
-      )}
       {isEnded(booking) ? (
         <EndedSection booking={booking} />
       ) : (
         <Details booking={booking} stadium={stadium} />
+      )}
+      {owesRest &&
+        (booking.status === 'confirmed' ? (
+          // E10: what is still owed, up top — how far it is paid, and how the rest will be:
+          // a saved card now, or cash at the pitch on the day.
+          <Card className="flex flex-col gap-4 p-4">
+            <section className="flex flex-col gap-3" aria-labelledby="booking-rest">
+              <div className="flex flex-col gap-0.5">
+                <h3 id="booking-rest" className="text-sm text-secondary">
+                  {t('booking.remaining')}
+                </h3>
+                <p className="text-4xl font-bold text-primary tabular-nums">
+                  {formatMoney(booking.remainingAmount)}
+                </p>
+              </div>
+              <PaymentProgress booking={booking} />
+            </section>
+            <RestMethod
+              booking={booking}
+              mode="show"
+              onPayApp={canPayRest ? () => setSheet('pay') : undefined}
+              status={checking}
+            />
+          </Card>
+        ) : (
+          // A game already played: the rest is still owed, so paying it is all that is left.
+          <RemainderCard
+            amount={booking.remainingAmount}
+            onPay={canPayRest ? () => setSheet('pay') : undefined}
+            status={checking}
+          />
+        ))}
+      {LIVE_AHEAD.has(booking.status) && (
+        <>
+          <BookingTiles booking={booking} stadium={stadium} />
+          <BookingMoreList stadium={stadium} />
+        </>
       )}
 
       <PaymentSummary booking={booking}>
@@ -276,43 +309,33 @@ function PendingBanner({ expiresAt }: { expiresAt: string }) {
 
 function Details({ booking, stadium }: { booking: Booking; stadium?: StadiumDetail }) {
   const { t } = useTranslation()
+  const soon = bookingSoon(booking)
   return (
-    <Card className="flex flex-col gap-3 p-4">
-      <p className="flex items-center gap-3 text-base text-primary">
-        <CalendarDays size={18} className="shrink-0 text-link" aria-hidden />
-        {bookingWhen(booking)}
-      </p>
-      <p className="flex items-center gap-3 text-base text-primary">
-        <Clock size={18} className="shrink-0 text-link" aria-hidden />
-        {t('booking.hours', { count: booking.durationHours })}
-      </p>
-      {stadium && (
-        <div className="flex items-start gap-3">
+    <Card className="flex flex-col gap-4 p-4">
+      <dl className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-1">
+          <dt className="text-sm text-secondary">{t('booked.dateLabel')}</dt>
+          <dd className="flex flex-wrap items-center gap-x-2 gap-y-1 text-md font-semibold text-primary">
+            {bookingDay(booking)}
+            {soon && (
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-link-text">
+                {soon}
+              </span>
+            )}
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1">
+          <dt className="text-sm text-secondary">{t('booked.timeLabel')}</dt>
+          <dd className="text-md font-semibold text-primary tabular-nums">
+            {bookingTimeRange(booking)}
+          </dd>
+        </div>
+      </dl>
+      {stadium?.address && (
+        <p className="flex items-start gap-2 border-t border-border pt-4 text-base text-primary">
           <MapPin size={18} className="mt-0.5 shrink-0 text-link" aria-hidden />
-          <div className="flex flex-col items-start gap-1">
-            <p className="text-base text-primary">{stadium.address}</p>
-            <button
-              type="button"
-              className="flex min-h-11 items-center text-sm font-semibold text-link"
-              onClick={() => openExternalLink(mapLink(stadium))}
-            >
-              {t('booking.openMap')}
-            </button>
-          </div>
-        </div>
-      )}
-      {stadium?.phone && (
-        <div className="flex items-center gap-3 border-t border-border pt-3">
-          <Phone size={18} className="shrink-0 text-link" aria-hidden />
-          <span className="flex-1 text-base text-primary">{stadium.phone}</span>
-          <a
-            href={`tel:${stadium.phone}`}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 text-base font-semibold text-on-accent"
-          >
-            <Phone size={16} aria-hidden />
-            {t('booking.call')}
-          </a>
-        </div>
+          {stadium.address}
+        </p>
       )}
     </Card>
   )

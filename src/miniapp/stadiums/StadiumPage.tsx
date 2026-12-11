@@ -15,7 +15,8 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { isApiError, mediaUrl } from '../../shared/api'
 import { errorMessage } from '../api/errors'
-import type { StadiumDetail, TimeSlot } from '../api/stadiums'
+import { isAvailable } from '../api/missing'
+import { STADIUM_FIELD_SIZE, type StadiumDetail, type TimeSlot } from '../api/stadiums'
 import {
   BottomBar,
   Button,
@@ -46,6 +47,13 @@ import { DateStrip, SlotList } from './SlotPicker'
 const GALLERY_ID = 'stadium-gallery'
 /** The "Manzil" section, which the map button next to the name scrolls to. */
 const ADDRESS_ID = 'stadium-address'
+/**
+ * Where a scrolled-to section stops: below the sticky header (Telegram's inset and its
+ * Close/⋯ row included) with a little air, not under it.
+ */
+const UNDER_HEADER = 'scroll-mt-[calc(var(--tg-safe-top)+var(--tg-content-top)+72px)]'
+/** "Sana va vaqt", which "Vaqtni tanlang" in the bottom bar scrolls to. */
+const DATE_TIME_ID = 'stadium-date-time'
 
 /**
  * Maydon: photos, name and rating, "Maydon haqida", amenities, photo strip, address, the
@@ -164,7 +172,15 @@ function StadiumContent({ stadium, header }: { stadium: StadiumDetail; header: R
             {t('slots.bookAt', { time: selected.startTime.slice(0, 5) })}
           </Button>
         ) : (
-          <Button variant="secondary" className="flex-1" disabled>
+          <Button
+            haptic
+            className="flex-1"
+            onClick={() =>
+              document
+                .getElementById(DATE_TIME_ID)
+                ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+            }
+          >
             {t('slots.choose')}
           </Button>
         )}
@@ -180,10 +196,14 @@ function StadiumContent({ stadium, header }: { stadium: StadiumDetail; header: R
         <About stadium={stadium} />
         <Amenities stadium={stadium} />
         <Photos stadium={stadium} />
-        <div id={ADDRESS_ID} className="scroll-mt-4">
+        <div id={ADDRESS_ID} className={UNDER_HEADER}>
           <Address stadium={stadium} />
         </div>
-        <section aria-labelledby="date-time" className="flex flex-col gap-3">
+        <section
+          id={DATE_TIME_ID}
+          aria-labelledby="date-time"
+          className={cx(UNDER_HEADER, 'flex flex-col gap-3')}
+        >
           <h3 id="date-time" className="text-title font-bold text-primary">
             {t('slots.dateTime')}
           </h3>
@@ -221,7 +241,10 @@ function StadiumContent({ stadium, header }: { stadium: StadiumDetail; header: R
           <BookingChoiceSheet
             open
             subtitle={`${stadium.name} · ${dayTitle(date)}, ${slotLabel(choosing.slot)}`}
-            priceText={formatMoney(choosing.slot.pricePerHour ?? 0)}
+            // What the checkout will charge for this hour (service fee included), not the bare
+            // pitch price — the same figure the pay button then shows.
+            priceText={formatMoney(choosing.slot.totalAmount ?? choosing.slot.pricePerHour ?? 0)}
+            opponentTooLate={choosing.slot.teamGameTooLate === true}
             onClose={() => setChoosing(null)}
             onSelf={() => navigate(`/checkout?${choosing.query}`)}
             onOpponent={() => navigate(`/opponent?${choosing.query}`)}
@@ -330,6 +353,19 @@ function About({ stadium }: { stadium: StadiumDetail }) {
         ? t(SURFACE_KEYS[stadium.surfaceType])
         : stadium.surfaceType,
     },
+    ...(isAvailable(STADIUM_FIELD_SIZE) &&
+    stadium.lengthMeters !== undefined &&
+    stadium.widthMeters !== undefined
+      ? [
+          {
+            label: t('stadium.fieldSizeRow'),
+            value: t('stadium.fieldSize', {
+              length: stadium.lengthMeters,
+              width: stadium.widthMeters,
+            }),
+          },
+        ]
+      : []),
     { label: t('stadium.formatRow'), value: formatLabel(stadium.format) },
     {
       label: t('stadium.coveredRow'),
@@ -385,7 +421,7 @@ function Amenities({ stadium }: { stadium: StadiumDetail }) {
           {absent.map(({ key, icon: Icon, label }) => (
             <li
               key={key}
-              className="flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm text-secondary line-through opacity-50"
+              className="flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm text-secondary line-through"
             >
               <Icon size={16} className="shrink-0" aria-hidden />
               {t(label)}
@@ -435,7 +471,8 @@ function Photos({ stadium }: { stadium: StadiumDetail }) {
 
 function Address({ stadium }: { stadium: StadiumDetail }) {
   const { t } = useTranslation()
-  return <LocationCard title={t('stadium.address')} location={stadium} />
+  // The map is shown at once here; game and challenge screens keep the tap-to-load preview.
+  return <LocationCard title={t('stadium.address')} location={stadium} mapOpen />
 }
 
 const PREVIEW_COUNT = 2

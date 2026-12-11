@@ -372,7 +372,7 @@ describe('Raqibni qabul qilish — Joylashuv', () => {
     )
     expect(within(section).getByRole('button', { name: 'Xaritani koʻrsatish' })).toBeInTheDocument()
     expect(
-      within(section).getByRole('button', { name: 'Google Mapsʼda ochish' }),
+      within(section).getByRole('button', { name: 'Yoʻnalishni koʻrsatish' }),
     ).toBeInTheDocument()
   })
   // ---- Two teams at different levels ----
