@@ -371,9 +371,7 @@ describe('Raqibni qabul qilish — Joylashuv', () => {
       '/stadiums/s1',
     )
     expect(within(section).getByRole('button', { name: 'Xaritani koʻrsatish' })).toBeInTheDocument()
-    expect(
-      within(section).getByRole('button', { name: 'Yoʻnalishni koʻrsatish' }),
-    ).toBeInTheDocument()
+    expect(within(section).getByRole('button', { name: 'Yoʻnalish olish' })).toBeInTheDocument()
   })
   // ---- Two teams at different levels ----
 

@@ -21,7 +21,8 @@
     "loading": "Загрузка",
     "soon": "Скоро",
     "back": "Назад",
-    "clear": "Очистить"
+    "clear": "Очистить",
+    "cancel": "Отмена"
   },
   "states": {
     "errorTitle": "Произошла ошибка",
@@ -267,9 +268,6 @@
     "landmark": "Ориентир",
     "mapTapHint": "Нажмите, чтобы двигать карту",
     "showMap": "Показать карту",
-    "directions": "Проложить маршрут",
-    "routeYandex": "Яндекс Карты",
-    "routeGoogle": "Google Карты",
     "metro": "{{name}} · {{distance}}",
     "distanceKm": "{{value}} км",
     "distanceM": "{{value}} м",
@@ -284,6 +282,18 @@
     "coveredNo": "Открытое поле",
     "amenitiesMissing": "Нет на поле",
     "photos": "Фото"
+  },
+  "directions": {
+    "title": "Проложить маршрут",
+    "via": "Через {{app}}",
+    "change": "изменить",
+    "changeLabel": "Выбрать другое приложение для маршрута",
+    "taxi": "Такси до поля",
+    "app": {
+      "yandex": "Яндекс Карты",
+      "google": "Google Карты",
+      "yandexGo": "Яндекс Go"
+    }
   },
   "weekdays": {
     "short": {

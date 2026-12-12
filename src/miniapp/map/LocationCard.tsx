@@ -1,5 +1,5 @@
-import { ChevronRight, Landmark, Map as MapIcon, MapPin } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronRight, Landmark, Map as MapIcon, MapPin, Route } from 'lucide-react'
+import { useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { mediaUrl } from '../../shared/api'
@@ -7,8 +7,10 @@ import { mapLink } from '../../shared/map'
 import { isAvailable } from '../api/missing'
 import { STADIUM_NEAREST_METRO, type NearestMetro } from '../api/stadiums'
 
+import { Button } from '../components'
 import { formatLabel } from '../stadiums/labels'
 import { haptic, openExternalLink } from '../telegram'
+import { directionsLink, useDirectionsChoice } from './directions'
 import { DirectionsSheet } from './DirectionsSheet'
 import { YandexMap } from './YandexMap'
 
@@ -39,10 +41,14 @@ interface LocationCardProps {
 }
 
 /**
- * A pitch's location as one card: a drawn map preview (no request), the address, district
- * and Moʻljal, then "Yoʻnalishni koʻrsatish", which offers Yandex or Google Maps. The
- * interactive Yandex map loads only when the preview is tapped: the key has a small daily
- * limit, so it is spent only when someone asks for it.
+ * A pitch's location as one card: the map, the address, district and Moʻljal, then one
+ * "Yoʻnalish olish" button. The button, or a tap on the map, opens a sheet with Yandex Maps,
+ * Google Maps and Yandex Go; once the player has chosen, the button says "Yandex Maps orqali"
+ * and opens that app at once, with "oʻzgartirish" beside it for the sheet.
+ *
+ * The map is still (no drag or zoom inside the scrolling page). The stadium page shows the
+ * Yandex map at once (`mapOpen`); elsewhere a drawn preview (no request) loads it on a tap,
+ * because the key has a small daily limit.
  */
 export function LocationCard({
   location,
@@ -50,9 +56,10 @@ export function LocationCard({
   showStadium = false,
   mapOpen = false,
 }: LocationCardProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [mapShown, setMapShown] = useState(mapOpen)
   const [choosing, setChoosing] = useState(false)
+  const remembered = useDirectionsChoice()
   const { latitude, longitude } = location
   const point =
     latitude !== undefined && longitude !== undefined ? { lat: latitude, lon: longitude } : null
@@ -64,6 +71,16 @@ export function LocationCard({
       ? t('stadium.distanceM', { value: Math.round(metro.distanceMeters) })
       : t('stadium.distanceKm', { value: Math.round(metro.distanceMeters / 100) / 10 }))
 
+  const choose = () => {
+    haptic.light()
+    setChoosing(true)
+  }
+  // A tap anywhere on the map, except Yandex's (or OpenStreetMap's) own links and buttons.
+  const onMapClick = (event: MouseEvent<HTMLDivElement>) => {
+    if ((event.target as Element).closest('a, button')) return
+    choose()
+  }
+
   return (
     <section aria-label={title} className="flex flex-col gap-3">
       <h3 className="text-title font-bold text-primary">{title}</h3>
@@ -71,7 +88,9 @@ export function LocationCard({
       <div className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface">
         {point &&
           (mapShown ? (
-            <YandexMap point={point} flush />
+            <div data-testid="location-map" onClick={onMapClick}>
+              <YandexMap point={point} flush onPress={choose} />
+            </div>
           ) : (
             <MapPreview
               label={t('stadium.showMap')}
@@ -109,21 +128,47 @@ export function LocationCard({
               </span>
             </p>
           )}
+          {point ? (
+            <div className="flex items-center gap-2 pt-1">
+              {remembered ? (
+                <>
+                  <Button
+                    icon={Route}
+                    haptic
+                    className="min-w-0 flex-1"
+                    onClick={() =>
+                      openExternalLink(directionsLink(remembered, point, i18n.language))
+                    }
+                  >
+                    {t('directions.via', { app: t(`directions.app.${remembered}`) })}
+                  </Button>
+                  <button
+                    type="button"
+                    aria-label={t('directions.changeLabel')}
+                    onClick={choose}
+                    className="min-h-11 shrink-0 px-2 text-base font-medium text-link"
+                  >
+                    {t('directions.change')}
+                  </button>
+                </>
+              ) : (
+                <Button icon={Route} onClick={choose}>
+                  {t('directions.title')}
+                </Button>
+              )}
+            </div>
+          ) : (
+            <Button
+              variant="secondary"
+              icon={MapIcon}
+              haptic
+              className="mt-1"
+              onClick={() => openExternalLink(mapLink(location))}
+            >
+              {t('stadium.openMap')}
+            </Button>
+          )}
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            haptic.light()
-            if (point) setChoosing(true)
-            else openExternalLink(mapLink(location))
-          }}
-          className="flex min-h-14 items-center gap-3 border-t border-border px-5 text-md font-semibold text-primary active:bg-hover"
-        >
-          <span className="flex-1 text-left">
-            {t(point ? 'stadium.directions' : 'stadium.openMap')}
-          </span>
-          <ChevronRight size={20} className="shrink-0 text-primary" aria-hidden />
-        </button>
       </div>
       {point && (
         <DirectionsSheet

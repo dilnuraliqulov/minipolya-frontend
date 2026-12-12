@@ -515,7 +515,7 @@ describe('Oʻyin — Joylashuv: where the game is played, for everyone in every 
       'href',
       '/stadiums/s1',
     )
-    fireEvent.click(within(section).getByRole('button', { name: 'Yoʻnalishni koʻrsatish' }))
+    fireEvent.click(within(section).getByRole('button', { name: 'Yoʻnalish olish' }))
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Yandex Maps' }))
     expect(webApp.openLink).toHaveBeenCalledWith(
       'https://yandex.uz/maps/?rtext=~41.28,69.2&rtt=auto',

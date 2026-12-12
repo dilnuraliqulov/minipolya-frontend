@@ -22,4 +22,6 @@ for (const name of [
 afterEach(() => {
   cleanup()
   clearRuntimeConfig()
+  // The Mini App remembers the last directions app; every test starts with none chosen.
+  globalThis.localStorage?.removeItem('minipolya-miniapp-directions')
 })
