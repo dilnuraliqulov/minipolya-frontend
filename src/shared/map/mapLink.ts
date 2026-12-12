@@ -41,6 +41,26 @@ export function googleRouteLink(latitude: number, longitude: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`
 }
 
+/** Yandex Go's app code and AppMetrica tracking id for its store page, as Yandex documents them. */
+const YANDEX_GO_APP_CODE = 3
+const YANDEX_GO_TRACKING_ID = '1178268795219780156'
+
+/**
+ * Yandex Go (taxi) with the point as the destination; the start is left to the app (the
+ * user's location). Yandex's documented order link
+ * (yandex.ru/support/taxi-distr/ru/api/deeplinks): it opens the app when it is installed,
+ * and the store or the website otherwise. `lang` is the app's language (default Russian).
+ */
+export function yandexGoLink(latitude: number, longitude: number, lang?: string): string {
+  const params = new URLSearchParams({
+    'end-lat': String(latitude),
+    'end-lon': String(longitude),
+    appmetrica_tracking_id: YANDEX_GO_TRACKING_ID,
+  })
+  if (lang) params.set('lang', lang)
+  return `https://${YANDEX_GO_APP_CODE}.redirect.appmetrica.yandex.com/route?${params.toString()}`
+}
+
 /** Uzbekistan's bounding box, as the backend checks a stadium's location ("Location must be inside Uzbekistan"). */
 export const UZBEKISTAN_BOUNDS = { latMin: 37.1, latMax: 45.6, lonMin: 55.9, lonMax: 73.2 } as const
 

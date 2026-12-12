@@ -85,24 +85,121 @@ describe('Maydon — the stadium page', () => {
     expect(await screen.findByText(/boshlanishiga 6 soat qolguncha/)).toBeInTheDocument()
   })
 
-  it('offers a route in Yandex Maps or Google Maps, opened through Telegram', async () => {
-    const { webApp } = installFakeTelegram()
-    stub()
-    renderApp(`/stadiums/${ID}`)
-    fireEvent.click(await screen.findByRole('button', { name: 'Yoʻnalishni koʻrsatish' }))
-    const sheet = screen.getByRole('dialog', { name: 'Yoʻnalishni koʻrsatish' })
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Yandex Maps' }))
-    expect(webApp.openLink).toHaveBeenCalledWith(
-      'https://yandex.uz/maps/?rtext=~41.28,69.2&rtt=auto',
-    )
-    // Choosing closes the sheet.
-    expect(screen.queryByRole('dialog')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Yoʻnalishni koʻrsatish' }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Google Maps' }))
-    expect(webApp.openLink).toHaveBeenCalledWith(
-      'https://www.google.com/maps/dir/?api=1&destination=41.28,69.2',
-    )
-    expect(screen.queryByRole('button', { name: /Xaritada ochish/ })).toBeNull()
+  describe('Yoʻnalish olish', () => {
+    const YANDEX = 'https://yandex.uz/maps/?rtext=~41.28,69.2&rtt=auto'
+    const GOOGLE = 'https://www.google.com/maps/dir/?api=1&destination=41.28,69.2'
+    const YANDEX_GO =
+      'https://3.redirect.appmetrica.yandex.com/route?end-lat=41.28&end-lon=69.2&appmetrica_tracking_id=1178268795219780156&lang=uz'
+
+    it('one button opens the sheet: Yandex Maps, Google Maps, Yandex Go and Bekor qilish', async () => {
+      const { webApp } = installFakeTelegram()
+      stub()
+      renderApp(`/stadiums/${ID}`)
+      fireEvent.click(await screen.findByRole('button', { name: 'Yoʻnalish olish' }))
+      const sheet = screen.getByRole('dialog', { name: 'Yoʻnalish olish' })
+      expect(within(sheet).getByText('Bunyodkor koʻchasi 12')).toBeInTheDocument()
+      expect(
+        within(sheet)
+          .getAllByRole('button')
+          .map((b) => b.textContent),
+      ).toEqual(['Yandex Maps', 'Google Maps', 'Yandex GoMaydongacha taksi', 'Bekor qilish'])
+      // Bekor qilish closes it and opens nothing.
+      fireEvent.click(within(sheet).getByRole('button', { name: 'Bekor qilish' }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(webApp.openLink).not.toHaveBeenCalled()
+      // No second row of links under the map any more.
+      expect(screen.queryByRole('button', { name: 'Yandex Maps' })).toBeNull()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Yoʻnalish olish' }))
+      fireEvent.click(
+        within(screen.getByRole('dialog')).getByRole('button', { name: 'Yandex Maps' }),
+      )
+      expect(webApp.openLink).toHaveBeenCalledWith(YANDEX)
+      // Choosing closes the sheet.
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(screen.queryByRole('button', { name: /Xaritada ochish/ })).toBeNull()
+    })
+
+    it('a tap on the map opens the same sheet; the map’s own links do not', async () => {
+      const { webApp } = installFakeTelegram()
+      stub()
+      renderApp(`/stadiums/${ID}`)
+      const map = await screen.findByTestId('map')
+      fireEvent.click(map)
+      const sheet = screen.getByRole('dialog', { name: 'Yoʻnalish olish' })
+      fireEvent.click(within(sheet).getByRole('button', { name: /Yandex Go/ }))
+      expect(webApp.openLink).toHaveBeenCalledWith(YANDEX_GO)
+
+      // The attribution (OpenStreetMap here, Yandex's logo and buttons with a key) keeps
+      // doing its own thing.
+      const attribution = document.createElement('a')
+      attribution.href = 'https://www.openstreetmap.org/copyright'
+      attribution.addEventListener('click', (event) => event.preventDefault()) // jsdom cannot navigate
+      map.appendChild(attribution)
+      fireEvent.click(attribution)
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('remembers the choice: the button opens it at once, “oʻzgartirish” opens the sheet', async () => {
+      const { webApp } = installFakeTelegram()
+      stub()
+      renderApp(`/stadiums/${ID}`)
+      fireEvent.click(await screen.findByRole('button', { name: 'Yoʻnalish olish' }))
+      fireEvent.click(
+        within(screen.getByRole('dialog')).getByRole('button', { name: 'Google Maps' }),
+      )
+      expect(webApp.openLink).toHaveBeenLastCalledWith(GOOGLE)
+      expect(localStorage.getItem('minipolya-miniapp-directions')).toBe('google')
+
+      expect(screen.queryByRole('button', { name: 'Yoʻnalish olish' })).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: 'Google Maps orqali' }))
+      expect(webApp.openLink).toHaveBeenCalledTimes(2)
+      expect(webApp.openLink).toHaveBeenLastCalledWith(GOOGLE)
+      expect(screen.queryByRole('dialog')).toBeNull()
+
+      const change = screen.getByRole('button', { name: 'Yoʻnalish ilovasini oʻzgartirish' })
+      expect(change).toHaveTextContent('oʻzgartirish')
+      fireEvent.click(change)
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Yandex Go/ }))
+      expect(webApp.openLink).toHaveBeenLastCalledWith(YANDEX_GO)
+      expect(screen.getByRole('button', { name: 'Yandex Go orqali' })).toBeInTheDocument()
+    })
+
+    it('reads the remembered choice on the next visit, and ignores a value it does not know', async () => {
+      const { webApp } = installFakeTelegram()
+      localStorage.setItem('minipolya-miniapp-directions', 'yandex')
+      stub()
+      const { unmount } = renderApp(`/stadiums/${ID}`)
+      fireEvent.click(await screen.findByRole('button', { name: 'Yandex Maps orqali' }))
+      expect(webApp.openLink).toHaveBeenCalledWith(YANDEX)
+      unmount()
+
+      localStorage.setItem('minipolya-miniapp-directions', 'waze')
+      renderApp(`/stadiums/${ID}`)
+      expect(await screen.findByRole('button', { name: 'Yoʻnalish olish' })).toBeInTheDocument()
+    })
+
+    it('still works when storage is blocked: the sheet just opens each time', async () => {
+      const { webApp } = installFakeTelegram()
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('blocked')
+      })
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('blocked')
+      })
+      try {
+        stub()
+        renderApp(`/stadiums/${ID}`)
+        fireEvent.click(await screen.findByRole('button', { name: 'Yoʻnalish olish' }))
+        fireEvent.click(
+          within(screen.getByRole('dialog')).getByRole('button', { name: 'Yandex Maps' }),
+        )
+        expect(webApp.openLink).toHaveBeenCalledWith(YANDEX)
+        expect(screen.getByRole('button', { name: 'Yoʻnalish olish' })).toBeInTheDocument()
+      } finally {
+        vi.restoreAllMocks()
+      }
+    })
   })
 
   it('opens the maps in a new tab outside Telegram', async () => {
@@ -110,7 +207,7 @@ describe('Maydon — the stadium page', () => {
     vi.stubGlobal('open', open)
     stub()
     renderApp(`/stadiums/${ID}`)
-    fireEvent.click(await screen.findByRole('button', { name: 'Yoʻnalishni koʻrsatish' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Yoʻnalish olish' }))
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Google Maps' }))
     expect(open).toHaveBeenCalledWith(
       'https://www.google.com/maps/dir/?api=1&destination=41.28,69.2',
@@ -131,7 +228,7 @@ describe('Maydon — the stadium page', () => {
     renderApp(`/stadiums/${ID}`)
     expect(await screen.findByText('Novza metro bekati yonida')).toBeInTheDocument()
     expect(screen.getByText('Moʻljal:')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Yoʻnalishni koʻrsatish' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Yoʻnalish olish' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Xaritani koʻrsatish' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /Xaritada ochish/ }))
     expect(webApp.openLink).toHaveBeenCalledWith(

@@ -56,14 +56,19 @@ interface YandexMapProps {
   focus?: number
   /** Edge to edge at the top of a card: no border or corners of its own (the card clips it). */
   flush?: boolean
+  /** A still map only: a tap on it (the location card opens "Yoʻnalish olish"). */
+  onPress?: () => void
 }
 
 /**
- * The Mini App's one map: Yandex Maps v3 in the app's theme with our pin. One
- * finger scrolls the page until the map is tapped; two fingers always work.
- * Yandex's logo, copyright and "Open in Yandex Maps" are never covered.
+ * The Mini App's one map: Yandex Maps v3 in the app's theme with our pin.
+ * - A picker (`onPick`): one finger scrolls the page until the map is tapped; two fingers
+ *   always work.
+ * - Otherwise a still map: it never drags or zooms, so the page scrolls over it, and a tap
+ *   calls `onPress`.
+ * Yandex's logo, copyright and "Open in Yandex Maps" are never covered (the API's terms).
  */
-export function YandexMap({ point, onPick, focus = 0, flush = false }: YandexMapProps) {
+export function YandexMap({ point, onPick, focus = 0, flush = false, onPress }: YandexMapProps) {
   const { t, i18n } = useTranslation()
   const picker = onPick !== undefined
   const box = useRef<HTMLDivElement>(null)
@@ -76,8 +81,10 @@ export function YandexMap({ point, onPick, focus = 0, flush = false }: YandexMap
   // What the map starts with; later changes arrive through the effects below.
   const start = useRef({ point, theme, picker, language: i18n.language })
   const pick = useRef(onPick)
+  const press = useRef(onPress)
   useEffect(() => {
     pick.current = onPick
+    press.current = onPress
   })
 
   useEffect(() => {
@@ -92,8 +99,10 @@ export function YandexMap({ point, onPick, focus = 0, flush = false }: YandexMap
           theme: firstTheme,
           point: first,
           draggable: isPicker,
+          still: !isPicker,
           pinElement: () => pinElement(isPicker),
           onTap: (tapped) => {
+            if (!isPicker) return press.current?.()
             setUnlocked(true)
             pick.current?.(tapped)
           },
@@ -166,7 +175,7 @@ export function YandexMap({ point, onPick, focus = 0, flush = false }: YandexMap
       {status === 'loading' && (
         <div aria-hidden className="absolute inset-0 animate-pulse bg-skeleton" />
       )}
-      {status === 'ready' && !unlocked && (
+      {status === 'ready' && picker && !unlocked && (
         <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-image-overlay px-2.5 py-1 text-xs font-medium text-on-fill">
           {t('stadium.mapTapHint')}
         </span>

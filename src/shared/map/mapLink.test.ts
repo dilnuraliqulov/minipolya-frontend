@@ -4,6 +4,7 @@ import {
   googleRouteLink,
   isInUzbekistan,
   mapLink,
+  yandexGoLink,
   yandexMapsLink,
   yandexRouteLink,
 } from './mapLink'
@@ -47,6 +48,23 @@ describe('route links — "Yoʻnalishni koʻrsatish"', () => {
     expect(googleRouteLink(41.31, 69.27)).toBe(
       'https://www.google.com/maps/dir/?api=1&destination=41.31,69.27',
     )
+  })
+})
+
+describe('yandexGoLink — a taxi to the pitch', () => {
+  it('sets the point as the destination in Yandex Go, with its documented tracking id', () => {
+    expect(yandexGoLink(41.28, 69.2)).toBe(
+      'https://3.redirect.appmetrica.yandex.com/route?end-lat=41.28&end-lon=69.2&appmetrica_tracking_id=1178268795219780156',
+    )
+  })
+
+  it('leaves the start to the app, and passes the language', () => {
+    const url = new URL(yandexGoLink(41.311081, 69.240562, 'uz'))
+    expect(url.searchParams.get('end-lat')).toBe('41.311081')
+    expect(url.searchParams.get('end-lon')).toBe('69.240562')
+    expect(url.searchParams.get('lang')).toBe('uz')
+    expect(url.searchParams.has('start-lat')).toBe(false)
+    expect(url.searchParams.has('start-lon')).toBe(false)
   })
 })
 

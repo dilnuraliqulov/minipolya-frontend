@@ -21,7 +21,8 @@
     "loading": "Loading",
     "soon": "Coming soon",
     "back": "Back",
-    "clear": "Clear"
+    "clear": "Clear",
+    "cancel": "Cancel"
   },
   "states": {
     "errorTitle": "Something went wrong",
@@ -267,9 +268,6 @@
     "landmark": "Landmark",
     "mapTapHint": "Tap to move the map",
     "showMap": "Show map",
-    "directions": "Get directions",
-    "routeYandex": "Yandex Maps",
-    "routeGoogle": "Google Maps",
     "metro": "{{name}} · {{distance}}",
     "distanceKm": "{{value}} km",
     "distanceM": "{{value}} m",
@@ -284,6 +282,18 @@
     "coveredNo": "Open pitch",
     "amenitiesMissing": "Not available",
     "photos": "Photos"
+  },
+  "directions": {
+    "title": "Get directions",
+    "via": "Via {{app}}",
+    "change": "change",
+    "changeLabel": "Choose another app for directions",
+    "taxi": "Taxi to the pitch",
+    "app": {
+      "yandex": "Yandex Maps",
+      "google": "Google Maps",
+      "yandexGo": "Yandex Go"
+    }
   },
   "weekdays": {
     "short": {

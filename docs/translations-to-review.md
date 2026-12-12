@@ -1334,9 +1334,15 @@ Removed: `team.join.later` (`team.inviteCard.*` stays: the redesigned Jamoam use
 
 | Key | uz | ru | en |
 |---|---|---|---|
-| `stadium.directions` | Yoʻnalishni koʻrsatish | Проложить маршрут | Get directions |
-| `stadium.routeYandex` | Yandex Maps | Яндекс Карты | Yandex Maps |
-| `stadium.routeGoogle` | Google Maps | Google Карты | Google Maps |
+| `common.cancel` | Bekor qilish | Отмена | Cancel |
+| `directions.title` | Yoʻnalish olish | Проложить маршрут | Get directions |
+| `directions.via` | {{app}} orqali | Через {{app}} | Via {{app}} |
+| `directions.change` | oʻzgartirish | изменить | change |
+| `directions.changeLabel` | Yoʻnalish ilovasini oʻzgartirish | Выбрать другое приложение для маршрута | Choose another app for directions |
+| `directions.taxi` | Maydongacha taksi | Такси до поля | Taxi to the pitch |
+| `directions.app.yandex` | Yandex Maps | Яндекс Карты | Yandex Maps |
+| `directions.app.google` | Google Maps | Google Карты | Google Maps |
+| `directions.app.yandexGo` | Yandex Go | Яндекс Go | Yandex Go |
 | `stadium.metro` | {{name}} · {{distance}} | {{name}} · {{distance}} | {{name}} · {{distance}} |
 | `stadium.distanceKm` | {{value}} km | {{value}} км | {{value}} km |
 | `stadium.distanceM` | {{value}} m | {{value}} м | {{value}} m |

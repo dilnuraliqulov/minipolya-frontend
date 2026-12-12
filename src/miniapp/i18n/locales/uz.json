@@ -21,7 +21,8 @@
     "loading": "Yuklanmoqda",
     "soon": "Tez orada",
     "back": "Orqaga",
-    "clear": "Tozalash"
+    "clear": "Tozalash",
+    "cancel": "Bekor qilish"
   },
   "states": {
     "errorTitle": "Xatolik yuz berdi",
@@ -267,9 +268,6 @@
     "landmark": "Moʻljal",
     "mapTapHint": "Surish uchun xaritaga bosing",
     "showMap": "Xaritani koʻrsatish",
-    "directions": "Yoʻnalishni koʻrsatish",
-    "routeYandex": "Yandex Maps",
-    "routeGoogle": "Google Maps",
     "metro": "{{name}} · {{distance}}",
     "distanceKm": "{{value}} km",
     "distanceM": "{{value}} m",
@@ -284,6 +282,18 @@
     "coveredNo": "Ochiq maydon",
     "amenitiesMissing": "Mavjud emas",
     "photos": "Rasmlar"
+  },
+  "directions": {
+    "title": "Yoʻnalish olish",
+    "via": "{{app}} orqali",
+    "change": "oʻzgartirish",
+    "changeLabel": "Yoʻnalish ilovasini oʻzgartirish",
+    "taxi": "Maydongacha taksi",
+    "app": {
+      "yandex": "Yandex Maps",
+      "google": "Google Maps",
+      "yandexGo": "Yandex Go"
+    }
   },
   "weekdays": {
     "short": {

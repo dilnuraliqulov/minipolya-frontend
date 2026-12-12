@@ -660,8 +660,11 @@ Leaflet). The admin panel keeps Leaflet.
   production Mini App domain, plus `localhost` for development).
 - **Save the daily limit (100 requests/day on the free key):** the stadium page and the
   team game / accept screens show `map/LocationCard.tsx` — one card: map, address,
-  district, Moʻljal, and "Yoʻnalishni koʻrsatish" (a sheet with Yandex / Google Maps routes,
-  via Telegram `openLink`). **The stadium page shows the live map at once** (`mapOpen`, the
+  district, Moʻljal, and one "Yoʻnalish olish" button. It, or a tap on the (still: no drag or
+  zoom) map, opens `map/DirectionsSheet.tsx` — Yandex Maps, Google Maps, Yandex Go — via
+  Telegram `openLink`; the last choice is remembered (`map/directions.ts`,
+  `minipolya-miniapp-directions`) and the button then opens it directly ("Yandex Maps
+  orqali" + "oʻzgartirish"). **The stadium page shows the live map at once** (`mapOpen`, the
   owner's choice, 2026-12-09: every stadium view spends a map load); the team game and
   accept screens show a drawn preview and mount the Yandex map only after "Xaritani
   koʻrsatish". The pin is `lib/mapPin.ts` `PIN_HTML`, the same on Yandex and Leaflet. Only the owner's pickers (wizard,
@@ -684,8 +687,12 @@ Leaflet). The admin panel keeps Leaflet.
   chose, and the owner types the address. "Ilova haqida" links to the Yandex Maps
   terms of use.
 - **Language:** Yandex's v3 list has no Uzbek, so Uzbek users get `ru_RU`.
-- **Gestures:** until the map is tapped, one finger scrolls the page and two
-  fingers zoom. A tap outside locks it again.
+- **Gestures:** a location map (stadium page, game screens, wizard review) is still — no
+  drag or zoom, the page scrolls over it. The owner's pickers: until the map is tapped, one
+  finger scrolls the page and two fingers zoom; a tap outside locks it again.
+- **"Открыть в Картах" stays.** Yandex's own "Open in Yandex Maps" button is required by the
+  Maps API terms (yandex.ru/legal/maps_api 4.1.3.1, 4.1.3.3: shown, never hidden or covered),
+  like the logo and copyright — keep it even where our directions sheet does the same job.
 
 ## Runtime config
 

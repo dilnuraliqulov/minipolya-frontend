@@ -276,13 +276,13 @@ describe('YandexMap', () => {
     })
   })
 
-  it('starts on the point, in the app theme, with one finger left to the page', async () => {
+  it('a still map starts on the point, in the app theme, and never drags or zooms', async () => {
     document.documentElement.setAttribute('data-theme', 'dark')
     const { calls } = withApi()
     render(<YandexMap point={POINT} />)
     await waitFor(() => expect(calls.mapProps).toBeDefined())
     expect(calls.mapProps.theme).toBe('dark')
-    expect(calls.mapProps.behaviors).toEqual(['pinchZoom'])
+    expect(calls.mapProps.behaviors).toEqual([])
     expect(calls.mapProps.location).toMatchObject({ center: [69.25, 41.3] })
     expect(calls.markerProps.coordinates).toEqual([69.25, 41.3])
     expect(calls.markerProps.draggable).toBe(false)
@@ -296,10 +296,23 @@ describe('YandexMap', () => {
     await waitFor(() => expect(calls.updates).toContainEqual({ theme: 'dark' }))
   })
 
-  it('a tap unlocks dragging, and a tap outside locks it again', async () => {
+  it('a still map: a tap calls onPress, never unlocks, and shows no “tap to move” hint', async () => {
     const { calls } = withApi()
-    render(<YandexMap point={POINT} />)
+    const onPress = vi.fn()
+    render(<YandexMap point={POINT} onPress={onPress} />)
     await waitFor(() => expect(calls.tap).toBeDefined())
+    act(() => calls.tap(undefined, { coordinates: [69.3, 41.4] }))
+    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('Surish uchun xaritaga bosing')).toBeNull()
+    expect(calls.behaviors.flat()).not.toContain('drag')
+  })
+
+  it('a picker starts with one finger left to the page; a tap unlocks dragging, a tap outside locks it again', async () => {
+    const { calls } = withApi()
+    render(<YandexMap point={POINT} onPick={vi.fn()} />)
+    await waitFor(() => expect(calls.tap).toBeDefined())
+    expect(calls.mapProps.behaviors).toEqual(['pinchZoom'])
+    expect(await screen.findByText('Surish uchun xaritaga bosing')).toBeInTheDocument()
     act(() => calls.tap(undefined, { coordinates: [69.3, 41.4] }))
     expect(calls.behaviors.at(-1)).toContain('drag')
     fireEvent.pointerDown(document.body)

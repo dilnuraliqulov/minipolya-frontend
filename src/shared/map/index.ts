@@ -5,6 +5,7 @@ export {
   mapLink,
   TASHKENT,
   UZBEKISTAN_BOUNDS,
+  yandexGoLink,
   yandexMapsLink,
   yandexRouteLink,
 } from './mapLink'
