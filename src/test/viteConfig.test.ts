@@ -89,6 +89,57 @@ describe('vite preview config', () => {
       'https://web.telegram.org https://*.telegram.org https://telegram.org',
     )
     expect(directive('object-src')).toBe("'none'")
-    expect(csp).not.toContain("'unsafe-eval'; ")
+  })
+
+  it("allows what Yandex Maps v3 needs for the basic map, and nothing it doesn't", async () => {
+    const headers = (await loadConfig()).preview?.headers as Record<string, string>
+    const csp = headers['Content-Security-Policy'] ?? ''
+    const sources = (name: string) =>
+      (
+        csp
+          .split('; ')
+          .find((part) => part.startsWith(`${name} `))
+          ?.slice(name.length + 1) ?? ''
+      ).split(' ')
+
+    // Yandex's "CSP rules for basic API operation"
+    // (yandex.com/maps-api/docs/js-api/common/connection/csp.html).
+    const api = ['https://api-maps.yandex.ru', 'https://*.api-maps.yandex.ru']
+    expect(sources('script-src')).toEqual(
+      expect.arrayContaining([...api, 'https://yastatic.net', "'unsafe-eval'"]),
+    )
+    expect(sources('connect-src')).toEqual(
+      expect.arrayContaining([...api, 'https://*.maps.yandex.net']),
+    )
+    expect(sources('style-src')).toEqual(expect.arrayContaining([...api, 'https://yastatic.net']))
+    expect(sources('img-src')).toEqual(
+      expect.arrayContaining([
+        'data:',
+        ...api,
+        'https://*.maps.yandex.net',
+        'https://yastatic.net',
+      ]),
+    )
+    expect(sources('worker-src')).toEqual(
+      expect.arrayContaining(['data:', ...api, 'https://yastatic.net']),
+    )
+
+    // 'unsafe-eval' is for the map's scripts only.
+    for (const name of ['default-src', 'style-src', 'connect-src', 'worker-src']) {
+      expect(sources(name)).not.toContain("'unsafe-eval'")
+    }
+    // No suggest, search or routing: the app uses none of them.
+    expect(csp).not.toMatch(/suggest-maps|search-maps|api\.routing/)
+  })
+
+  it('still lets the OpenStreetMap fallback load', async () => {
+    const headers = (await loadConfig()).preview?.headers as Record<string, string>
+    const csp = headers['Content-Security-Policy'] ?? ''
+    const img = csp.split('; ').find((part) => part.startsWith('img-src ')) ?? ''
+    // Leaflet itself is bundled ('self'); its tiles come from OpenStreetMap.
+    expect(img).toContain('https://*.tile.openstreetmap.org')
+    expect(img).toContain('https://*.openstreetmap.org')
+    expect(csp).toContain("script-src 'self'")
+    expect(csp).toContain("style-src 'self' 'unsafe-inline'")
   })
 })

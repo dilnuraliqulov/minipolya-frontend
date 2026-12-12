@@ -670,8 +670,14 @@ Leaflet). The admin panel keeps Leaflet.
 - **Lazy:** the script loads only when a screen with a map opens. With no key, or
   if it fails to load, `YandexMap` falls back to Leaflet + OpenStreetMap, a lazy
   chunk that is not downloaded otherwise. Leaflet stays in the Mini App only as
-  that fallback. In `npm run dev` the reason is logged once to the console
-  (`[YandexMap] using Leaflet: …`), never the key.
+  that fallback. The reason is logged once per page with `console.warn`, in
+  production too (`[YandexMap] using OpenStreetMap (Leaflet) — <kind>: …`, kind
+  `no-key` / `load-error` / `timeout` / `auth-error` / `api-error`, plus any CSP
+  violation against Yandex's hosts by origin only), never the key.
+- **CSP:** the map needs Yandex's v3 "basic API operation" sources
+  (yandex.com/maps-api/docs/js-api/common/connection/csp.html), including
+  `'unsafe-eval'` in `script-src` for the vector engine. `vite.config.ts` has them;
+  the servers' policy is the backend's `deploy/Caddyfile` (R51) and must match.
 - **Free-use rules:** never hide or cover Yandex's logo, copyright or "Open in
   Yandex Maps" control; no map screenshots anywhere. **Never use Yandex search or
   geocoding** to fill or save an address: save only the coordinates the owner
