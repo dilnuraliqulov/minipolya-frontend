@@ -206,9 +206,11 @@ export function resetYandexMapsForTests(): void {
   fallbackExplained = false
 }
 
-/** Without a tap the map leaves one finger to the page; two fingers still zoom it. */
+/** A picker without a tap leaves one finger to the page; two fingers still zoom it. */
 const LOCKED = ['pinchZoom']
 const UNLOCKED = ['drag', 'pinchZoom', 'dblClick']
+/** A still map (a pitch's location) never moves: no drag, no zoom; the page scrolls over it. */
+const STILL: string[] = []
 
 const toLonLat = (point: LatLon): LonLat => [point.lon, point.lat]
 
@@ -220,6 +222,8 @@ export interface YandexMapOptions {
   pinElement: () => HTMLElement
   /** The pin can be dragged. */
   draggable: boolean
+  /** Never moves or zooms (`setUnlocked` does nothing): a preview inside a scrolling page. */
+  still?: boolean
   onTap: (point: LatLon) => void
   onDragEnd: (point: LatLon) => void
 }
@@ -233,7 +237,11 @@ export interface YandexMapHandle {
   destroy(): void
 }
 
-/** Builds one map. Yandex's logo, copyright and "Open in Yandex Maps" stay as Yandex draws them. */
+/**
+ * Builds one map. Yandex's logo, copyright and "Open in Yandex Maps" stay as Yandex draws
+ * them: the Maps API terms (yandex.ru/legal/maps_api, 4.1.3.1 and 4.1.3.3) require the
+ * «Открыть в Картах» button to be shown and never hidden or covered.
+ */
 export function createYandexMap(
   api: YandexApi,
   element: HTMLElement,
@@ -244,7 +252,7 @@ export function createYandexMap(
     {
       location: { center: toLonLat(options.center), zoom: options.zoom },
       theme: options.theme,
-      behaviors: LOCKED,
+      behaviors: options.still ? STILL : LOCKED,
     },
     [new api.YMapDefaultSchemeLayer({}), new api.YMapDefaultFeaturesLayer({})],
   )
@@ -301,7 +309,9 @@ export function createYandexMap(
     flyTo: (point, zoom, animate) =>
       map.setLocation({ center: toLonLat(point), zoom, duration: animate ? 400 : 0 }),
     zoomBy: (delta) => map.setLocation({ zoom: map.zoom + delta, duration: 200 }),
-    setUnlocked: (unlocked) => map.setBehaviors(unlocked ? UNLOCKED : LOCKED),
+    setUnlocked: (unlocked) => {
+      if (!options.still) map.setBehaviors(unlocked ? UNLOCKED : LOCKED)
+    },
     destroy: () => {
       destroyed = true
       map.destroy()
