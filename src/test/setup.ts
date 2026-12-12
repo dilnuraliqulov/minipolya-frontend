@@ -20,8 +20,13 @@ for (const name of [
 }
 
 afterEach(() => {
+  // Unmount first: RTL's cleanup() unmounts inside act(), which flushes any effect still
+  // pending — a screen that persists state (the wizard's draft, the remembered directions
+  // app, the start route) may write to storage right here. Clearing storage only after it
+  // means nothing a test leaves behind reaches the next one. A file's own afterEach runs
+  // *before* this one (Vitest runs after-hooks in reverse), so it cannot do this safely.
   cleanup()
   clearRuntimeConfig()
-  // The Mini App remembers the last directions app; every test starts with none chosen.
-  globalThis.localStorage?.removeItem('minipolya-miniapp-directions')
+  globalThis.localStorage?.clear()
+  globalThis.sessionStorage?.clear()
 })
