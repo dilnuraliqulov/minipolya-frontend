@@ -5,7 +5,15 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { isApiError } from '../../shared/api'
 import { formatTime } from '../../shared/format'
-import { errorMessage, errorMessageKey, errorTone, isDeclineKey } from '../api/errors'
+import {
+  errorMessage,
+  errorMessageKey,
+  errorTone,
+  isCardPaymentsRefusal,
+  isDeclineKey,
+} from '../api/errors'
+import { useCardPaymentsOff } from '../config/cardPayments'
+import { CardPaymentsOffNotice } from '../config/CardPaymentsOffNotice'
 import {
   cancelGame,
   CHALLENGES_KEY,
@@ -415,6 +423,8 @@ function PayTeamRemainderSheet({
   const toast = useToast()
   const queryClient = useQueryClient()
   const cards = useCards()
+  // Card payments switched off: the sheet only says so.
+  const cardsOff = useCardPaymentsOff()
   const [cardId, setCardId] = useState<string | null>(null)
   const list = cards.data ?? []
   const card = list.find((c) => c.id === cardId) ?? list[0]
@@ -434,7 +444,9 @@ function PayTeamRemainderSheet({
       if (
         isDeclineKey(key) ||
         key === 'errors.providerUnavailable' ||
-        key === 'errors.ownerNotConnected'
+        key === 'errors.ownerNotConnected' ||
+        // Refused before anything was charged (switch off, owner not ready).
+        isCardPaymentsRefusal(error)
       )
         return
       toast.show(errorMessage(error), 'danger')
@@ -450,17 +462,25 @@ function PayTeamRemainderSheet({
         if (!pay.isPending) onClose()
       }}
       actions={
-        <Button
-          haptic
-          disabled={!card}
-          loading={pay.isPending}
-          onClick={() => card && pay.mutate(card.id)}
-        >
-          {t('game.payButton', { amount: formatMoney(teamRemaining(team)) })}
-        </Button>
+        cardsOff ? (
+          <Button variant="secondary" onClick={onClose}>
+            {t('cards.back')}
+          </Button>
+        ) : (
+          <Button
+            haptic
+            disabled={!card}
+            loading={pay.isPending}
+            onClick={() => card && pay.mutate(card.id)}
+          >
+            {t('game.payButton', { amount: formatMoney(teamRemaining(team)) })}
+          </Button>
+        )
       }
     >
-      {cards.isPending ? (
+      {cardsOff ? (
+        <CardPaymentsOffNotice />
+      ) : cards.isPending ? (
         <SkeletonList count={2} variant="item" />
       ) : cards.isError ? (
         <ErrorState onRetry={() => void cards.refetch()} />
@@ -479,7 +499,7 @@ function PayTeamRemainderSheet({
           ))}
         </div>
       )}
-      {pay.isError && (
+      {pay.isError && !cardsOff && (
         <Notice tone={errorTone(errorMessageKey(pay.error))}>{errorMessage(pay.error)}</Notice>
       )}
     </BottomSheet>

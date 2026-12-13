@@ -168,6 +168,28 @@ describe('Ega rejimi — Jadval', () => {
     })
   })
 
+  it('walk-in form still works while card payments are switched off', async () => {
+    const api = stub({
+      'GET /api/config': { cardPaymentsEnabled: false },
+      [SUGGESTED]: { price: 15_000_000 },
+      'POST /api/owner/stadiums/s1/bookings': makeBooking(),
+    })
+    renderApp('/owner', { session })
+    const list = await screen.findByRole('list', { name: 'Jadval' })
+    fireEvent.click(within(list).getAllByText('Boʻsh')[0] as HTMLElement)
+    const sheet = await screen.findByRole('dialog', { name: 'Qoʻlda band qilish' })
+    await vi.waitFor(() => expect(within(sheet).getByLabelText('Narx, soʻm')).toHaveValue('150000'))
+    fireEvent.change(within(sheet).getByLabelText('Mijoz telefoni'), {
+      target: { value: '901112233' },
+    })
+    fireEvent.change(within(sheet).getByLabelText('Mijoz ismi'), { target: { value: 'Aziz' } })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Saqlash' }))
+    expect(await screen.findByText('Bron qoʻshildi')).toBeInTheDocument()
+    expect(api.calls('POST /api/owner/stadiums/s1/bookings')).toHaveLength(1)
+    // Owner mode never shows the players' "coming soon" notice.
+    expect(screen.queryByTestId('card-payments-off')).not.toBeInTheDocument()
+  })
+
   it('walk-in form: a night hour is booked at its real instant, not a day early', async () => {
     // The working day runs past midnight: its 00:00 hour happens on the NEXT date.
     const nightStartsAt = tashkentToUtc(nextDate(TODAY), '00:00')

@@ -8,6 +8,7 @@ import { tashkentToday } from '../../shared/format'
 import {
   errorMessageKey,
   errorTone,
+  isCardPaymentsRefusal,
   isDeclineKey,
   isPhoneRequired,
   isUnclearPaymentError,
@@ -17,6 +18,8 @@ import { createTeamGame, getTeamGameQuote, MY_GAMES_KEY, teamQuoteKey } from '..
 import { getAvailability } from '../api/stadiums'
 import { parseCheckoutParams, type CheckoutParams } from '../booking/checkoutParams'
 import { CardPicker } from '../cards/CardPicker'
+import { useCardPaymentsOff } from '../config/cardPayments'
+import { CardPaymentsOffNotice } from '../config/CardPaymentsOffNotice'
 import { UnclearOutcome } from '../games/UnclearOutcome'
 import { useCardChoice } from '../cards/useCardChoice'
 import {
@@ -120,6 +123,7 @@ function Opponent({ params }: { params: CheckoutParams }) {
   })
   const led = useLedTeams()
   const choice = useCardChoice()
+  const cardsOff = useCardPaymentsOff()
   const [teamId, setTeamId] = useState<string | null>(null)
   const [picked, setPicked] = useState<PaymentOption | null>(null)
   const create = useMutation({
@@ -187,7 +191,8 @@ function Opponent({ params }: { params: CheckoutParams }) {
     create.isError &&
     isApiError(create.error) &&
     create.error.status === 409 &&
-    !isPhoneRequired(create.error)
+    !isPhoneRequired(create.error) &&
+    !isCardPaymentsRefusal(create.error)
   const options = quote.data ? quoteChoice(quote.data) : null
   if (!slot || !quote.data || !options || slotTaken) {
     return (
@@ -211,7 +216,11 @@ function Opponent({ params }: { params: CheckoutParams }) {
   const team = led.teams.find((x) => x.id === teamId) ?? led.teams[0]
   const failure = create.isError ? errorMessageKey(create.error) : null
   const option = chosenOption(options, picked)
-  const footer = (
+  const footer = cardsOff ? (
+    <BottomBar>
+      <CardPaymentsOffNotice stadiumPhone={stadium.data.phone} />
+    </BottomBar>
+  ) : (
     <BottomBar>
       <PayNowLine amount={chosenAmount(options, option)} />
       <Button
@@ -300,7 +309,9 @@ function Opponent({ params }: { params: CheckoutParams }) {
         creating
       />
 
-      <CardPicker choice={choice} disabled={create.isPending} invalid={isDeclineKey(failure)} />
+      {!cardsOff && (
+        <CardPicker choice={choice} disabled={create.isPending} invalid={isDeclineKey(failure)} />
+      )}
 
       {failure && <Notice tone={errorTone(failure)}>{t(failure)}</Notice>}
     </Screen>

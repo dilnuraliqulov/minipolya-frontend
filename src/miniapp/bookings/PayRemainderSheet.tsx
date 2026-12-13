@@ -9,6 +9,8 @@ import {
   unclearPaymentMessageKey,
 } from '../api/errors'
 import { AddCardSheet } from '../cards/AddCardSheet'
+import { useCardPaymentsOff } from '../config/cardPayments'
+import { CardPaymentsOffNotice } from '../config/CardPaymentsOffNotice'
 import { CardRow } from '../cards/CardRow'
 import { useCards } from '../cards/queries'
 import { BottomSheet, Button, ErrorState, Notice, SkeletonList, useToast } from '../components'
@@ -70,6 +72,8 @@ function OpenPayRemainder({
   const cards = useCards()
   const payment = usePayment()
   const { state } = payment
+  // Card payments switched off: the sheet only says so and goes back.
+  const cardsOff = useCardPaymentsOff()
   const [cardId, setCardId] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
   const list = cards.data ?? []
@@ -121,7 +125,10 @@ function OpenPayRemainder({
           if (!paying) onClose(outcome)
         }}
         actions={
-          state.kind === 'checking' || state.kind === 'holdExpired' || unclear ? (
+          (cardsOff && !paying) ||
+          state.kind === 'checking' ||
+          state.kind === 'holdExpired' ||
+          unclear ? (
             <Button variant="secondary" onClick={() => onClose(outcome)}>
               {t('cards.back')}
             </Button>
@@ -138,7 +145,9 @@ function OpenPayRemainder({
           )
         }
       >
-        {cards.isPending ? (
+        {cardsOff && !paying ? (
+          <CardPaymentsOffNotice />
+        ) : cards.isPending ? (
           <SkeletonList count={2} variant="item" />
         ) : cards.isError ? (
           <ErrorState onRetry={() => void cards.refetch()} />

@@ -72,6 +72,8 @@ export type ErrorMessageKey =
   | 'errors.gameNotConfirmed'
   | 'errors.teamPaymentInFlight'
   | 'errors.teamNoMark'
+  | 'errors.cardPaymentsDisabled'
+  | 'errors.ownerNotReady'
   | 'errors.unknown'
 
 /** Card-binding codes (POST /api/cards, /resend, /confirm) → their text. */
@@ -139,6 +141,18 @@ export function isDeclineKey(key: ErrorMessageKey | null | undefined): boolean {
   )
 }
 
+/**
+ * 409 `CARD_PAYMENTS_DISABLED` (the platform's switch is off) or `OWNER_NOT_READY` (this
+ * stadium's owner cannot be paid yet): refused before anything was written or charged. Not
+ * "slot taken", not a decline and not unclear — another card or a retry cannot help now.
+ */
+export function isCardPaymentsRefusal(error: unknown): boolean {
+  return (
+    isApiError(error) &&
+    (error.code === API_CODES.cardPaymentsDisabled || error.code === API_CODES.ownerNotReady)
+  )
+}
+
 /** 409 `PHONE_REQUIRED`: the action needs a verified phone — run the phone flow, not "slot taken". */
 export function isPhoneRequired(error: unknown): boolean {
   return isApiError(error) && error.code === API_CODES.phoneRequired
@@ -152,6 +166,8 @@ export function errorMessageKey(error: unknown): ErrorMessageKey {
   if (error.code === API_CODES.phoneInUse) return 'errors.phoneInUse'
   if (error.code === API_CODES.phoneRequired) return 'errors.phoneRequired'
   if (error.code === API_CODES.ownStadium) return 'errors.ownStadium'
+  if (error.code === API_CODES.cardPaymentsDisabled) return 'errors.cardPaymentsDisabled'
+  if (error.code === API_CODES.ownerNotReady) return 'errors.ownerNotReady'
   // 202: paid, the rest still being settled by the backend.
   if (error.code === API_CODES.paymentPending) return 'errors.paymentPending'
   const cardKey = error.code === undefined ? undefined : CARD_CODES[error.code]
@@ -238,11 +254,15 @@ export function errorMessageKey(error: unknown): ErrorMessageKey {
 }
 
 /**
- * How a failure is shown: "try again later" (the payment system is down) is a warning,
+ * How a failure is shown: "try again later" (the payment system is down, card payments are
+ * switched off, the owner cannot be paid yet) is a warning,
  * so it never looks like a declined card; everything else is a danger notice.
  */
 export function errorTone(key: ErrorMessageKey): 'warning' | 'danger' {
-  return key === 'errors.providerUnavailable' || key === 'errors.ownerNotConnected'
+  return key === 'errors.providerUnavailable' ||
+    key === 'errors.ownerNotConnected' ||
+    key === 'errors.cardPaymentsDisabled' ||
+    key === 'errors.ownerNotReady'
     ? 'warning'
     : 'danger'
 }

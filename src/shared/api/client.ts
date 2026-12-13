@@ -9,6 +9,8 @@ export interface ApiClientConfig {
   onUnauthorized?: (error: ApiError) => void
   /** Called on 403 "Account is blocked", which can arrive from any endpoint. */
   onAccountBlocked?: (error: ApiError) => void
+  /** Called on every failed answer, after the hooks above (the Mini App watches a few codes). */
+  onError?: (error: ApiError) => void
 }
 
 let config: ApiClientConfig = { tokenStore: createMemoryTokenStore() }
@@ -135,6 +137,7 @@ function unwrap<T>(
     if (error.status === 403 && error.message === API_MESSAGES.accountBlocked) {
       config.onAccountBlocked?.(error)
     }
+    config.onError?.(error)
     throw error
   }
   return envelope.data as T

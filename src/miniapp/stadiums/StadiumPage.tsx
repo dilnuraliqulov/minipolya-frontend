@@ -31,6 +31,8 @@ import {
 } from '../components'
 import { formatMoney } from '../format'
 import { useProfileGate } from '../profile/useProfileGate'
+import { useCardPaymentsOff } from '../config/cardPayments'
+import { CardPaymentsOffNotice } from '../config/CardPaymentsOffNotice'
 import { useGoBack } from '../lib/useGoBack'
 import { BookingChoiceSheet } from '../teams/BookingChoiceSheet'
 import { useLedTeams } from '../teams/queries'
@@ -106,6 +108,9 @@ function StadiumContent({ stadium, header }: { stadium: StadiumDetail; header: R
   const { t } = useTranslation()
   const navigate = useNavigate()
   const gate = useProfileGate()
+  // Card payments switched off: everything stays browsable, the booking button gives way to
+  // a notice with the stadium's phone.
+  const cardsOff = useCardPaymentsOff()
   const [searchParams] = useSearchParams()
   const [today] = useState(() => tashkentToday())
   // The day chosen on Bosh sahifa, when it is one of the strip's days.
@@ -159,7 +164,7 @@ function StadiumContent({ stadium, header }: { stadium: StadiumDetail; header: R
             <span className="text-xs text-secondary">{t('stadiums.perHour')}</span>
           </span>
         </p>
-        {selected?.pricePerHour !== undefined ? (
+        {cardsOff ? null : selected?.pricePerHour !== undefined ? (
           <Button
             haptic
             className="flex-1"
@@ -185,6 +190,7 @@ function StadiumContent({ stadium, header }: { stadium: StadiumDetail; header: R
           </Button>
         )}
       </div>
+      {cardsOff && <CardPaymentsOffNotice stadiumPhone={stadium.phone} />}
     </BottomBar>
   )
 

@@ -136,7 +136,9 @@
     "locationRequired": "Mark the pitch on the map.",
     "ownStadium": "This is your pitch. To take it, add a manual booking in owner mode.",
     "phoneInUse": "This number is linked to another account.",
-    "phoneRequired": "Share your phone number to continue."
+    "phoneRequired": "Share your phone number to continue.",
+    "cardPaymentsDisabled": "Card payments are switched off for now. Nothing was charged — please try again later.",
+    "ownerNotReady": "This pitch cannot take card payments yet. Nothing was charged — please try again later."
   },
   "languages": {
     "uz": "Oʻzbekcha",
@@ -1444,5 +1446,12 @@
     "payText": "Cancel in time and your money comes back.",
     "language": "App language",
     "start": "Get started"
+  },
+  "cardPaymentsOff": {
+    "title": "Online booking is coming soon",
+    "contactBoth": "For now, contact the pitch directly or our support.",
+    "contactStadium": "For now, contact the pitch directly.",
+    "contactSupport": "If you have questions, write to our support.",
+    "later": "You can already browse pitches, times and prices."
   }
 }

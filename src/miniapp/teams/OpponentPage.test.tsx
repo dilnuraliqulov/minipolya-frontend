@@ -255,6 +255,29 @@ describe('Raqib qidirish', () => {
     expect(await screen.findByText('Bu vaqt band boʻlib qoldi')).toBeInTheDocument()
   })
 
+  it('says card payments are off on 409 CARD_PAYMENTS_DISABLED, not that the slot is taken', async () => {
+    stub({
+      'POST /api/games': jsonResponse(409, null, 'Karta orqali…', 'CARD_PAYMENTS_DISABLED'),
+    })
+    renderApp(URL)
+    await screen.findByRole('radio', { name: /•••• 1234/ })
+    fireEvent.click(screen.getByRole('button', { name: START }))
+    expect(
+      await screen.findByText(
+        'Karta orqali toʻlov hozircha oʻchirilgan. Pul yechilmadi — keyinroq urinib koʻring.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Bu vaqt band boʻlib qoldi')).not.toBeInTheDocument()
+  })
+
+  it('shows the notice instead of the card and the start button while card payments are off', async () => {
+    stub({ 'GET /api/config': { cardPaymentsEnabled: false } })
+    renderApp(URL)
+    expect(await screen.findByTestId('card-payments-off')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: START })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /•••• 1234/ })).not.toBeInTheDocument()
+  })
+
   it('tells a non-captain they cannot start one', async () => {
     stub({ 'GET /api/teams/me': [{ id: 't2', name: 'Sergeli Atlas' }] })
     renderApp(URL)

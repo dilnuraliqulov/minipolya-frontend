@@ -1,6 +1,11 @@
 import { API_CODES, isApiError } from '../../shared/api'
 import { getBooking, type Booking } from '../api/bookings'
-import { backendDetail, errorMessageKey, type ErrorMessageKey } from '../api/errors'
+import {
+  backendDetail,
+  errorMessageKey,
+  isCardPaymentsRefusal,
+  type ErrorMessageKey,
+} from '../api/errors'
 import { getMyPayments } from '../api/payments'
 
 export type PaymentType = 'booking' | 'remainder'
@@ -125,6 +130,9 @@ export async function runPayment(
     } else if (code === API_CODES.phoneRequired) {
       // No verified phone: nothing was created or charged. The page runs the phone flow.
       return { kind: 'failed', errorKey: 'errors.phoneRequired' }
+    } else if (isCardPaymentsRefusal(error)) {
+      // Card payments are off, or this owner cannot be paid yet: nothing was created.
+      return { kind: 'failed', errorKey: errorMessageKey(error) }
     } else if (paymentType === 'booking' && isApiError(error) && error.status === 409) {
       return { kind: 'slotTaken' }
     } else {

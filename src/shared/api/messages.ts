@@ -70,6 +70,17 @@ export const API_CODES = {
    * join (or undoes it and refunds) and notifies the player. Never pay again.
    */
   paymentPending: 'PAYMENT_PENDING',
+  /**
+   * 409 from every call that starts new card money (booking create / pay / pay-remainder,
+   * team game create / join / pay-remainder, casual share, adding a card): the platform's
+   * card-payment switch is off. Answered before anything is written or charged.
+   */
+  cardPaymentsDisabled: 'CARD_PAYMENTS_DISABLED',
+  /**
+   * 409 from the same payment calls (not card binding): this stadium's owner cannot receive
+   * card payouts yet. Answered before anything is written or charged.
+   */
+  ownerNotReady: 'OWNER_NOT_READY',
 } as const
 
 /**
@@ -102,6 +113,9 @@ export const API_MESSAGES = {
   refundNotFailedMark: 'Only a failed refund can be marked as refunded',
   /** 400 from `PUT /api/admin/stadiums/{id}/status` approving a stadium whose owner has no signed ATMOS contract. */
   contractNotSigned: "The owner's ATMOS contract is not signed",
+  /** 400 from approving a stadium whose owner cannot receive payouts (replaces the one above). */
+  ownerNotPayoutReady:
+    'The owner cannot receive payouts yet: legal form, a valid tax id and a signed ATMOS contract are required',
   /** 400 from `POST /api/owner/stadiums/{id}/photos`: not a JPEG, PNG or WebP (by its bytes). */
   unsupportedImage: 'Unsupported image type',
   /** 400 from `POST /api/owner/stadiums/{id}/photos`: the stadium already has 10 photos. */
