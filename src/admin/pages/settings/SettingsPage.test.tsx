@@ -166,6 +166,7 @@ describe('Sozlamalar', () => {
     expect(field('Minimal toʻlov')).toHaveValue('50 000')
     expect(field('Komissiya (karta)')).toHaveValue('1,5')
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Karta orqali toʻlovlar',
       'Xizmat haqi (oddiy bron)',
       'Jamoaviy oʻyin xizmat haqi (har bir jamoa)',
       'Standart minimal toʻlov',

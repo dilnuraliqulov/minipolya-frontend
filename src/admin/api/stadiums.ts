@@ -21,6 +21,12 @@ export interface StadiumListFields {
   atmosFee?: number
   /** The owner's ATMOS contract (R11); approval needs `signed`. */
   ownerContractStatus?: ContractStatus
+  /**
+   * The owner can receive card payouts: legal form, a valid tax id, a signed contract and its
+   * recipient id. False: the stadium cannot be approved and its card payments answer 409
+   * `OWNER_NOT_READY`.
+   */
+  ownerPayoutReady?: boolean
 }
 
 export type StadiumRow = AdminStadium & StadiumListFields

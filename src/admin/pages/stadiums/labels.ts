@@ -8,6 +8,17 @@ export const CONTRACT_LABELS: Record<ContractStatus, { label: string; tone: Badg
   signed: { label: 'Imzolangan', tone: 'success' },
 }
 
+/**
+ * `payoutReady` / `ownerPayoutReady`: whether card payouts can go to the owner (legal form,
+ * valid tax id, signed contract, recipient id — the backend decides). Not ready: the stadium
+ * cannot be approved and its card payments are refused.
+ */
+export function payoutLabel(ready: boolean): { label: string; tone: BadgeTone } {
+  return ready
+    ? { label: 'Toʻlovga tayyor', tone: 'success' }
+    : { label: 'Tayyor emas', tone: 'danger' }
+}
+
 export const LEGAL_TYPE_LABELS: Record<LegalType, string> = {
   yatt: 'YaTT',
   mchj: 'MChJ',

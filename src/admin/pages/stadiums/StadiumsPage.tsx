@@ -21,7 +21,7 @@ import { useDebounced } from '../../components/useDebounced'
 import { formatAgo, formatPitch } from '../../format'
 import { usePageHeader } from '../../layout/pageHeader'
 import { STADIUM_FORMATS, STADIUM_STATUSES, statusOf } from '../../statuses'
-import { CONTRACT_LABELS } from './labels'
+import { CONTRACT_LABELS, payoutLabel } from './labels'
 
 const PAGE_SIZE = 20
 
@@ -87,6 +87,18 @@ function columns(tab: StadiumTab, show: boolean): Column<StadiumRow>[] {
           return <StatusBadge tone={contract.tone}>{contract.label}</StatusBadge>
         },
       },
+    // Whether card payouts can go to the owner: unready stadiums cannot be approved, and
+    // their card payments are refused (OWNER_NOT_READY).
+    show && {
+      key: 'payout',
+      header: 'Toʻlov',
+      width: 150,
+      render: (row) => {
+        if (row.ownerPayoutReady === undefined) return '—'
+        const payout = payoutLabel(row.ownerPayoutReady)
+        return <StatusBadge tone={payout.tone}>{payout.label}</StatusBadge>
+      },
+    },
     {
       key: 'created',
       header: 'Qoʻshilgan',
@@ -141,6 +153,16 @@ function stadiumCard(tab: StadiumTab, show: boolean) {
           <>
             <dt>Oʻyinchilar uchun</dt>
             <dd className="whitespace-nowrap">{formatSom(row.playerPrice)}</dd>
+          </>
+        )}
+        {show && row.ownerPayoutReady !== undefined && (
+          <>
+            <dt>Toʻlov</dt>
+            <dd>
+              <StatusBadge tone={payoutLabel(row.ownerPayoutReady).tone}>
+                {payoutLabel(row.ownerPayoutReady).label}
+              </StatusBadge>
+            </dd>
           </>
         )}
         <dt>Qoʻshilgan</dt>

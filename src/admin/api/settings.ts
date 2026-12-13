@@ -21,7 +21,13 @@ export interface PlatformSettings {
    * fee; at or below a fee, that fee's minimum option is hidden.
    */
   defaultMinBookingAmount: number
-  /** UTC. */
+  /**
+   * The card-payment kill switch: false = no new card payment or card binding starts (the
+   * Mini App says "online booking is coming soon"). Changed only through
+   * `setCardPayments`, never with the form's other fields.
+   */
+  cardPaymentsEnabled: boolean
+  /** UTC — the last change of any setting, not of the switch alone. */
   updatedAt: string
 }
 
@@ -75,6 +81,25 @@ export function updateSettings(update: SettingsUpdate): Promise<PlatformSettings
 /** What `update` would do, before it is saved. */
 export function previewSettings(update: SettingsUpdate): Promise<SettingsPreview> {
   return api.post<SettingsPreview>('/api/admin/settings/preview', update)
+}
+
+/** `GET /api/admin/settings/card-payments`. */
+export interface CardPaymentsSetting {
+  cardPaymentsEnabled: boolean
+}
+
+export const CARD_PAYMENTS = 'GET /api/admin/settings/card-payments'
+/** R52: who last turned the switch, and when — not on the response yet. */
+export const CARD_PAYMENTS_CHANGED =
+  'GET /api/admin/settings/card-payments → changedAt, changedByName'
+
+export function getCardPayments(): Promise<CardPaymentsSetting> {
+  return api.get<CardPaymentsSetting>('/api/admin/settings/card-payments')
+}
+
+/** Turns card payments on or off; answers the whole settings row. Audited as SETTINGS_CHANGED. */
+export function setCardPayments(enabled: boolean): Promise<PlatformSettings> {
+  return api.put<PlatformSettings>('/api/admin/settings/card-payments', { enabled })
 }
 
 /** The audit actions a settings change is logged under (the second on old rows). */

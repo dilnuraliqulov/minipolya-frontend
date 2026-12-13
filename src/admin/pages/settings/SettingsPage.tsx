@@ -28,6 +28,7 @@ import { Skeleton } from '../../components/Skeleton'
 import { ErrorState } from '../../components/States'
 import { useToast } from '../../components/Toast'
 import { bpsToPercent, formatBps, percentToBps } from '../../format'
+import { CardPaymentsCard } from './CardPaymentsCard'
 import { VersionFooter } from './VersionFooter'
 
 const settingsKeys = {
@@ -584,6 +585,7 @@ export function SettingsPage() {
   const settings = useQuery({ queryKey: settingsKeys.settings, queryFn: getSettings })
   return (
     <div className="flex max-w-200 flex-col gap-6">
+      <CardPaymentsCard />
       {settings.isError ? (
         <div className={CARD}>
           <ErrorState onRetry={() => void settings.refetch()} />

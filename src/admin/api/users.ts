@@ -38,6 +38,11 @@ export interface OwnerLegalDetails {
   atmosContractStatus: ContractStatus
   /** Present only when the contract is signed. */
   atmosRecipientId?: string
+  /**
+   * Card payouts can go to this owner: legal form, a valid tax id, a signed contract and its
+   * recipient id. False stops new card payments on the owner's stadiums (`OWNER_NOT_READY`).
+   */
+  payoutReady?: boolean
   /** UTC. */
   updatedAt: string
   updatedByName?: string
