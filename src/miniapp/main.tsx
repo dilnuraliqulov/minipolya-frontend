@@ -6,6 +6,7 @@ import { App } from './App'
 import { AuthGate } from './auth/AuthGate'
 import { SessionProvider } from './auth/SessionProvider'
 import { createSession } from './auth/session'
+import { cardPaymentsErrorHandler, prefetchPublicConfig } from './config/cardPayments'
 import './i18n'
 import './index.css'
 import { initViewport } from './telegram'
@@ -24,7 +25,12 @@ configureApiClient({
   tokenStore,
   onUnauthorized: session.handleUnauthorized,
   onAccountBlocked: session.handleAccountBlocked,
+  // A 409 CARD_PAYMENTS_DISABLED turns every card flow off at once.
+  onError: cardPaymentsErrorHandler(queryClient),
 })
+// The card-payment switch (public, no sign-in), read once on start; screens read it again
+// whenever the player comes back to the app.
+void prefetchPublicConfig(queryClient)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

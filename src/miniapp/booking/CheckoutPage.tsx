@@ -27,6 +27,8 @@ import {
 } from '../api/bookings'
 import type { SavedCard } from '../api/cards'
 import { declineMessageKey, errorTone, isUnclearPaymentKey } from '../api/errors'
+import { useCardPaymentsOff } from '../config/cardPayments'
+import { CardPaymentsOffNotice } from '../config/CardPaymentsOffNotice'
 import { isAvailable } from '../api/missing'
 import {
   getAvailability,
@@ -218,6 +220,9 @@ function CheckoutForm({
   const goBack = useGoBack()
   const payment = usePayment()
   const { state } = payment
+  // Card payments switched off (read on start, on return, and flipped by a 409): no card and
+  // no pay button, only the notice — the hour and its price stay on screen.
+  const cardsOff = useCardPaymentsOff()
   // E3/E12: the deposit and the rest come with the slot; the client never works them out.
   const deposit = slot.depositAmount
   const [option, setOption] = useState<PaymentOption>(deposit !== undefined ? 'MINIMUM' : 'FULL')
@@ -392,9 +397,20 @@ function CheckoutForm({
       {t('checkout.hold', { time: hold.label })}
     </p>
   )
+  // Refused before anything was written (switch off, or this owner cannot be paid yet):
+  // another try cannot help, so the player goes back instead.
+  const refused =
+    state.kind === 'failed' &&
+    (state.errorKey === 'errors.cardPaymentsDisabled' || state.errorKey === 'errors.ownerNotReady')
   const footer = (
     <BottomBar>
-      {declined && !choosing ? (
+      {cardsOff && !paying ? (
+        <CardPaymentsOffNotice stadiumPhone={stadium.phone} />
+      ) : refused ? (
+        <Button variant="secondary" onClick={backToSlots}>
+          {t('checkout.chooseOther')}
+        </Button>
+      ) : declined && !choosing ? (
         <>
           {holdLine}
           <Button haptic onClick={pay}>
@@ -482,55 +498,57 @@ function CheckoutForm({
         />
       </section>
 
-      <section className="flex flex-col gap-3" aria-labelledby="pay-card">
-        <h2 id="pay-card" className="text-title font-bold text-primary">
-          {t('checkout.cardTitle')}
-        </h2>
-        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-3">
-          {cards.length > 0 ? (
-            <div role="radiogroup" aria-labelledby="pay-card" className="flex flex-col gap-3">
-              {cards.map((c) => (
-                <CardRow
-                  key={c.id}
-                  card={c}
-                  selected={c.id === card?.id}
-                  invalid={declined !== null && c.id === triedCardId}
-                  onSelect={() => {
-                    if (!locked) setCardId(c.id)
-                  }}
-                />
-              ))}
-            </div>
-          ) : (
-            <button
-              type="button"
-              disabled={locked}
-              onClick={() => setAdding(true)}
-              className="flex min-h-14 w-full items-center gap-3 rounded-xl px-1 text-left disabled:opacity-60"
-            >
-              <CreditCard size={22} className="shrink-0 text-link" aria-hidden />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-md font-semibold text-primary">
-                  {t('checkout.addCardFirst')}
+      {!cardsOff && (
+        <section className="flex flex-col gap-3" aria-labelledby="pay-card">
+          <h2 id="pay-card" className="text-title font-bold text-primary">
+            {t('checkout.cardTitle')}
+          </h2>
+          <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-3">
+            {cards.length > 0 ? (
+              <div role="radiogroup" aria-labelledby="pay-card" className="flex flex-col gap-3">
+                {cards.map((c) => (
+                  <CardRow
+                    key={c.id}
+                    card={c}
+                    selected={c.id === card?.id}
+                    invalid={declined !== null && c.id === triedCardId}
+                    onSelect={() => {
+                      if (!locked) setCardId(c.id)
+                    }}
+                  />
+                ))}
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={locked}
+                onClick={() => setAdding(true)}
+                className="flex min-h-14 w-full items-center gap-3 rounded-xl px-1 text-left disabled:opacity-60"
+              >
+                <CreditCard size={22} className="shrink-0 text-link" aria-hidden />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-md font-semibold text-primary">
+                    {t('checkout.addCardFirst')}
+                  </span>
+                  <span className="text-sm text-secondary">{t('checkout.cardKinds')}</span>
                 </span>
-                <span className="text-sm text-secondary">{t('checkout.cardKinds')}</span>
-              </span>
-              <ChevronRight size={18} className="shrink-0 text-secondary" aria-hidden />
-            </button>
-          )}
-          <div className="border-t border-border pt-1">
-            <Button
-              variant="ghost"
-              icon={CirclePlus}
-              block={false}
-              disabled={locked}
-              onClick={() => setAdding(true)}
-            >
-              {t('checkout.addNewCard')}
-            </Button>
+                <ChevronRight size={18} className="shrink-0 text-secondary" aria-hidden />
+              </button>
+            )}
+            <div className="border-t border-border pt-1">
+              <Button
+                variant="ghost"
+                icon={CirclePlus}
+                block={false}
+                disabled={locked}
+                onClick={() => setAdding(true)}
+              >
+                {t('checkout.addNewCard')}
+              </Button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {declined && (
         <div
@@ -547,7 +565,7 @@ function CheckoutForm({
           </div>
         </div>
       )}
-      {state.kind === 'failed' && !phoneRequired && (
+      {state.kind === 'failed' && !phoneRequired && !(cardsOff && refused) && (
         <Notice tone={errorTone(state.errorKey)}>{state.message ?? t(state.errorKey)}</Notice>
       )}
 

@@ -58,6 +58,7 @@ import {
   CONTRACT_LABELS,
   DAYS_SHORT,
   LEGAL_TYPE_LABELS,
+  payoutLabel,
   REJECT_REASONS,
 } from './labels'
 import { BookingTermsCard } from './BookingTermsCard'
@@ -71,6 +72,9 @@ const HISTORY_SIZE = 10
 /** Approval needs this many photos (D7). */
 const MIN_PHOTOS = 3
 const TOO_FEW_PHOTOS = 'Tasdiqlash uchun kamida 3 ta rasm kerak'
+/** The backend's approval guard (ownerPayoutReady false): the owner cannot be paid yet. */
+const NOT_PAYOUT_READY =
+  'Egasi hali toʻlov qabul qila olmaydi: huquqiy shakl, toʻgʻri STIR va imzolangan ATMOS shartnomasi kerak'
 
 function Card({
   title,
@@ -442,6 +446,13 @@ function OwnerCard({ stadium }: { stadium: StadiumDetail }) {
               {details.atmosRecipientId && (
                 <Row label="Qabul qiluvchi ID">{details.atmosRecipientId}</Row>
               )}
+              {details.payoutReady !== undefined && (
+                <Row label="Karta toʻlovlari">
+                  <StatusBadge tone={payoutLabel(details.payoutReady).tone}>
+                    {payoutLabel(details.payoutReady).label}
+                  </StatusBadge>
+                </Row>
+              )}
             </dl>
             <div>
               {editButton(
@@ -591,9 +602,11 @@ function DecisionPanel({ stadium }: { stadium: StadiumDetail }) {
           ? 'Maydon topilmadi'
           : isApiError(error) && error.message === API_MESSAGES.contractNotSigned
             ? 'Egasining ATMOS shartnomasi imzolanmagan'
-            : isApiError(error) && error.message === API_MESSAGES.tooFewPhotos
-              ? TOO_FEW_PHOTOS
-              : 'Amalni bajarib boʻlmadi. Qayta urinib koʻring',
+            : isApiError(error) && error.message === API_MESSAGES.ownerNotPayoutReady
+              ? NOT_PAYOUT_READY
+              : isApiError(error) && error.message === API_MESSAGES.tooFewPhotos
+                ? TOO_FEW_PHOTOS
+                : 'Amalni bajarib boʻlmadi. Qayta urinib koʻring',
       )
     },
   })
@@ -610,11 +623,15 @@ function DecisionPanel({ stadium }: { stadium: StadiumDetail }) {
     isAvailable(STADIUM_DETAIL_FIELDS) &&
     stadium.photos !== undefined &&
     stadium.photos.length < MIN_PHOTOS
+  // The backend also needs the legal form and a valid tax id (ownerPayoutReady).
+  const notReady = !unsigned && stadium.ownerPayoutReady === false
   const blocker = unsigned
     ? 'Egasining ATMOS shartnomasi imzolanmagan'
-    : fewPhotos
-      ? TOO_FEW_PHOTOS
-      : null
+    : notReady
+      ? NOT_PAYOUT_READY
+      : fewPhotos
+        ? TOO_FEW_PHOTOS
+        : null
   const last = decision.data
   const shownStatus = stadium.status
 

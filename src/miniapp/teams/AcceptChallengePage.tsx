@@ -7,6 +7,7 @@ import { isApiError } from '../../shared/api'
 import {
   errorMessageKey,
   errorTone,
+  isCardPaymentsRefusal,
   isDeclineKey,
   isPhoneRequired,
   isUnclearPaymentError,
@@ -22,6 +23,8 @@ import {
   type Challenge,
 } from '../api/games'
 import { CardPicker } from '../cards/CardPicker'
+import { useCardPaymentsOff } from '../config/cardPayments'
+import { CardPaymentsOffNotice } from '../config/CardPaymentsOffNotice'
 import { UnclearOutcome } from '../games/UnclearOutcome'
 import { useCardChoice } from '../cards/useCardChoice'
 import {
@@ -188,6 +191,7 @@ function AcceptForm({
   const queryClient = useQueryClient()
   const goBack = useGoBack('/team')
   const choice = useCardChoice()
+  const cardsOff = useCardPaymentsOff()
   const quote = useQuery({
     queryKey: joinQuoteKey(challenge.gameId),
     queryFn: () => getJoinQuote(challenge.gameId),
@@ -259,7 +263,8 @@ function AcceptForm({
     accept.isError &&
     isApiError(accept.error) &&
     accept.error.status === 409 &&
-    !isPhoneRequired(accept.error)
+    !isPhoneRequired(accept.error) &&
+    !isCardPaymentsRefusal(accept.error)
   ) {
     return (
       <Screen header={header}>
@@ -329,7 +334,11 @@ function AcceptForm({
     const vars = { cardId: choice.card.id, paymentOption: option }
     void phone.require(() => send(vars))
   }
-  const footer = (
+  const footer = cardsOff ? (
+    <BottomBar>
+      <CardPaymentsOffNotice />
+    </BottomBar>
+  ) : (
     <BottomBar>
       <PayNowLine amount={chosenAmount(options, option)} />
       <Button
@@ -412,7 +421,9 @@ function AcceptForm({
         {t('accept.rule')}
       </p>
 
-      <CardPicker choice={choice} disabled={accept.isPending} invalid={isDeclineKey(failure)} />
+      {!cardsOff && (
+        <CardPicker choice={choice} disabled={accept.isPending} invalid={isDeclineKey(failure)} />
+      )}
 
       {failure && <Notice tone={errorTone(failure)}>{t(failure)}</Notice>}
 

@@ -13,6 +13,8 @@ import {
   SkeletonList,
   useToast,
 } from '../components'
+import { useCardPaymentsOff } from '../config/cardPayments'
+import { CardPaymentsOffNotice } from '../config/CardPaymentsOffNotice'
 import { useGoBack } from '../lib/useGoBack'
 import { AddCardSheet } from './AddCardSheet'
 import { CardRow } from './CardRow'
@@ -25,6 +27,8 @@ export function CardsPage() {
   const toast = useToast()
   const cards = useCards()
   const remove = useDeleteCard()
+  // Card payments switched off: no card can be added (the saved ones can still be removed).
+  const cardsOff = useCardPaymentsOff()
   const [adding, setAdding] = useState(false)
   const [menuCard, setMenuCard] = useState<SavedCard | null>(null)
   const [confirmCard, setConfirmCard] = useState<SavedCard | null>(null)
@@ -52,18 +56,22 @@ export function CardsPage() {
             icon={CreditCard}
             title={t('cards.emptyTitle')}
             description={t('cards.emptyText')}
-            actionLabel={t('cards.add')}
-            onAction={() => setAdding(true)}
+            {...(cardsOff ? {} : { actionLabel: t('cards.add'), onAction: () => setAdding(true) })}
           />
+          {cardsOff && <CardPaymentsOffNotice />}
         </div>
       ) : (
         <>
           {cards.data.map((card) => (
             <CardRow key={card.id} card={card} onMore={() => setMenuCard(card)} />
           ))}
-          <Button variant="ghost" icon={Plus} haptic onClick={() => setAdding(true)}>
-            {t('cards.add')}
-          </Button>
+          {cardsOff ? (
+            <CardPaymentsOffNotice />
+          ) : (
+            <Button variant="ghost" icon={Plus} haptic onClick={() => setAdding(true)}>
+              {t('cards.add')}
+            </Button>
+          )}
           <p className="text-sm text-secondary">{t('cards.footer')}</p>
         </>
       )}
@@ -113,7 +121,7 @@ export function CardsPage() {
         }
       />
       <AddCardSheet
-        open={adding}
+        open={adding && !cardsOff}
         onClose={() => setAdding(false)}
         onSaved={() => setAdding(false)}
       />

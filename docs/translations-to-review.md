@@ -1497,3 +1497,18 @@ These keys came with the stadium page, slot picker and checkout redesign on this
 | `checkout.secure` | Xavfsiz onlayn toʻlov | Безопасная онлайн-оплата | Secure online payment |
 | `booked.paidRow` | Toʻlangan | Оплачено | Paid |
 | `booked.remainingRow` | Qolgan toʻlov | Осталось оплатить | Left to pay |
+
+### Card payments switched off (2026-12-13)
+
+Shown while `GET /api/config` says `cardPaymentsEnabled: false`, and for the two 409s
+`CARD_PAYMENTS_DISABLED` / `OWNER_NOT_READY`.
+
+| Key | uz | ru | en |
+|---|---|---|---|
+| `errors.cardPaymentsDisabled` | Karta orqali toʻlov hozircha oʻchirilgan. Pul yechilmadi — keyinroq urinib koʻring. | Оплата картой временно отключена. Деньги не списаны — попробуйте позже. | Card payments are switched off for now. Nothing was charged — please try again later. |
+| `errors.ownerNotReady` | Bu maydon hozircha karta orqali toʻlov qabul qila olmaydi. Pul yechilmadi — keyinroq urinib koʻring. | Эта площадка пока не может принимать оплату картой. Деньги не списаны — попробуйте позже. | This pitch cannot take card payments yet. Nothing was charged — please try again later. |
+| `cardPaymentsOff.title` | Onlayn bron qilish tez orada ishga tushadi | Онлайн-бронирование скоро заработает | Online booking is coming soon |
+| `cardPaymentsOff.contactBoth` | Hozircha maydon bilan bevosita yoki qoʻllab-quvvatlash xizmati orqali bogʻlaning. | Пока свяжитесь с площадкой напрямую или с поддержкой. | For now, contact the pitch directly or our support. |
+| `cardPaymentsOff.contactStadium` | Hozircha maydon bilan bevosita bogʻlaning. | Пока свяжитесь с площадкой напрямую. | For now, contact the pitch directly. |
+| `cardPaymentsOff.contactSupport` | Savollar boʻlsa, qoʻllab-quvvatlash xizmatiga yozing. | Если есть вопросы, напишите в поддержку. | If you have questions, write to our support. |
+| `cardPaymentsOff.later` | Maydonlar, vaqtlar va narxlarni hozir ham koʻrishingiz mumkin. | Площадки, время и цены можно смотреть уже сейчас. | You can already browse pitches, times and prices. |

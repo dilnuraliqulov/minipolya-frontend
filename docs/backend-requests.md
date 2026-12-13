@@ -71,10 +71,42 @@ waits on; the panel shows "Tez orada" for those until they ship.
 `src/miniapp/api/missing.ts` is the same list for the Mini App. Both lists
 hold only the entries of requests that are still open.
 
-R24, R25, R46, R47 and R48 are listed in `src/miniapp/api/missing.ts`; Bosh sahifa
+R52 is listed in `src/admin/api/missing.ts`. R24, R25, R46, R47 and R48 are listed in `src/miniapp/api/missing.ts`; Bosh sahifa
 requests neither and shows no "Yaqin atrofda" or "Boʻsh maydonlar" section
 yet. R31 shipped on backend branch `feature/start-banner` (under Done). R27 was superseded by the per-slot
 `depositAmount` / `remainderAmount`; R30 and R33 shipped (all under Done).
+
+### R52 — Who last turned the card-payment switch, and when
+
+**What's needed**
+Sozlamalar shows the card-payment switch ("Karta orqali toʻlovlar") and should say who
+turned it last and when. `GET /api/admin/settings/card-payments` answers only
+`{ cardPaymentsEnabled }`, and `PlatformSettingsResponse.updatedAt` is the last change of
+*any* setting, so it cannot stand in. The audit log has the change (`SETTINGS_CHANGED`,
+field `cardPaymentsEnabled`) but cannot be filtered by field, and searching a page of it in
+the client would be a fake server filter.
+
+**Which screen needs it**
+Admin panel — Sozlamalar, the "Karta orqali toʻlovlar" card. Until it ships the card says
+"Kim va qachon oʻzgartirgani: Tez orada" and points to "Oʻzgarishlar tarixi"
+(`CARD_PAYMENTS_CHANGED` in `src/admin/api/missing.ts`).
+
+**Proposed endpoint**
+`GET /api/admin/settings/card-payments` — admin. Two new optional fields
+(`NON_NULL`; absent until the switch is first turned):
+
+| Field | Type | Notes |
+|---|---|---|
+| `changedAt` | string, ISO-8601 **UTC** | when the switch last changed value |
+| `changedByName` | string | the admin who changed it (absent for a system change) |
+
+The same two on `PlatformSettingsResponse` (and so on the `PUT` answer) would save the
+panel a second request.
+
+Error cases — none new (403 for non-admins, as today).
+
+**Priority**
+Low — the history table below the card already names who and when.
 
 ### R51 — The Caddyfile CSP must allow Yandex Maps v3
 

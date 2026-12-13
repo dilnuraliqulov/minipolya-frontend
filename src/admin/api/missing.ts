@@ -1,3 +1,5 @@
+import { CARD_PAYMENTS_CHANGED } from './settings'
+
 /**
  * THE list of endpoints (and fields) the admin panel needs that the backend
  * has not shipped yet, each with its request in docs/backend-requests.md, e.g.
@@ -9,10 +11,11 @@
  * ever filled in instead.
  *
  * When the backend ships one, delete its line: the real call takes over.
- * Every request the panel had asked for has shipped (backend 00d3bb7), so the
- * list is empty.
+ * Open: R52 (who last turned the card-payment switch, and when).
  */
-export const MISSING_ENDPOINTS: Record<string, string> = {}
+export const MISSING_ENDPOINTS: Record<string, string> = {
+  [CARD_PAYMENTS_CHANGED]: 'R52',
+}
 
 export type Availability = 'available' | 'soon'
 

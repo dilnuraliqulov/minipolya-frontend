@@ -737,3 +737,60 @@ describe('Maydonlar — detail', () => {
     expect(await screen.findByText('Maydon topilmadi')).toBeInTheDocument()
   })
 })
+
+describe('Maydonlar — owner payout readiness', () => {
+  useAdminTestSetup()
+
+  it('shows Toʻlovga tayyor / Tayyor emas from ownerPayoutReady on the list', async () => {
+    backend({
+      '/api/admin/stadiums': [
+        200,
+        page([
+          { ...pending, ownerPayoutReady: true },
+          { ...sergeli, ownerPayoutReady: false },
+        ]),
+      ],
+    })
+    signIn()
+    renderAt('/maydonlar')
+    await screen.findByText('Chilonzor Arena', { selector: 'span' })
+    const table = within(screen.getByRole('grid'))
+    expect(table.getByText('Toʻlov')).toBeInTheDocument()
+    expect(table.getByText('Toʻlovga tayyor')).toBeInTheDocument()
+    expect(table.getByText('Tayyor emas')).toBeInTheDocument()
+  })
+
+  it('keeps Tasdiqlash disabled when the owner cannot receive payouts, and shows payoutReady', async () => {
+    backend({
+      '/api/admin/stadiums/s1': [200, { ...detail, ownerPayoutReady: false }],
+      '/api/admin/users/o1/legal-details': [200, { ...signed, payoutReady: false }],
+    })
+    signIn()
+    renderAt('/maydonlar/s1')
+    const reason =
+      'Egasi hali toʻlov qabul qila olmaydi: huquqiy shakl, toʻgʻri STIR va imzolangan ATMOS shartnomasi kerak'
+    expect(await screen.findByText(reason, { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tasdiqlash' })).toBeDisabled()
+    expect(await screen.findByText('Karta toʻlovlari')).toBeInTheDocument()
+    expect(screen.getByText('Tayyor emas')).toBeInTheDocument()
+  })
+
+  it('shows the backend refusing an approval for an owner who is not payout-ready', async () => {
+    backend({
+      'PUT /api/admin/stadiums/s1/status': [
+        400,
+        'The owner cannot receive payouts yet: legal form, a valid tax id and a signed ATMOS contract are required',
+      ],
+    })
+    signIn()
+    renderAt('/maydonlar/s1')
+    fireEvent.click(await screen.findByRole('button', { name: 'Tasdiqlash' }))
+    const dialog = screen.getByRole('dialog', { name: 'Maydonni tasdiqlash' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Tasdiqlash' }))
+    expect(
+      await screen.findByText(
+        'Egasi hali toʻlov qabul qila olmaydi: huquqiy shakl, toʻgʻri STIR va imzolangan ATMOS shartnomasi kerak',
+      ),
+    ).toBeInTheDocument()
+  })
+})

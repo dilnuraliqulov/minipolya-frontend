@@ -136,7 +136,9 @@
     "locationRequired": "Maydon joyini xaritada belgilang.",
     "ownStadium": "Bu sizning maydoningiz. Uni band qilish uchun ega rejimida qoʻlda bron qoʻshing.",
     "phoneInUse": "Bu raqam boshqa hisobga ulangan.",
-    "phoneRequired": "Davom etish uchun telefon raqamingizni ulashing."
+    "phoneRequired": "Davom etish uchun telefon raqamingizni ulashing.",
+    "cardPaymentsDisabled": "Karta orqali toʻlov hozircha oʻchirilgan. Pul yechilmadi — keyinroq urinib koʻring.",
+    "ownerNotReady": "Bu maydon hozircha karta orqali toʻlov qabul qila olmaydi. Pul yechilmadi — keyinroq urinib koʻring."
   },
   "languages": {
     "uz": "Oʻzbekcha",
@@ -1444,5 +1446,12 @@
     "payText": "Vaqtida bekor qilsangiz, pulingiz qaytariladi.",
     "language": "Ilova tili",
     "start": "Boshlash"
+  },
+  "cardPaymentsOff": {
+    "title": "Onlayn bron qilish tez orada ishga tushadi",
+    "contactBoth": "Hozircha maydon bilan bevosita yoki qoʻllab-quvvatlash xizmati orqali bogʻlaning.",
+    "contactStadium": "Hozircha maydon bilan bevosita bogʻlaning.",
+    "contactSupport": "Savollar boʻlsa, qoʻllab-quvvatlash xizmatiga yozing.",
+    "later": "Maydonlar, vaqtlar va narxlarni hozir ham koʻrishingiz mumkin."
   }
 }

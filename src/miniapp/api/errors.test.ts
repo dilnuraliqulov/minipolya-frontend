@@ -6,6 +6,7 @@ import {
   errorMessage,
   errorMessageKey,
   errorTone,
+  isCardPaymentsRefusal,
   isDeclineKey,
   isUnclearPaymentError,
 } from './errors'
@@ -139,6 +140,47 @@ describe('errorMessageKey — the one mapping from backend errors to our text', 
     expect(errorTone(errorMessageKey(owner))).toBe('warning')
     expect(isUnclearPaymentError(owner)).toBe(false)
     expect(isDeclineKey(errorMessageKey(owner))).toBe(false)
+  })
+
+  it.each([
+    [
+      'CARD_PAYMENTS_DISABLED',
+      'errors.cardPaymentsDisabled',
+      {
+        uz: 'Karta orqali toʻlov hozircha oʻchirilgan. Pul yechilmadi — keyinroq urinib koʻring.',
+        ru: 'Оплата картой временно отключена. Деньги не списаны — попробуйте позже.',
+        en: 'Card payments are switched off for now. Nothing was charged — please try again later.',
+      },
+    ],
+    [
+      'OWNER_NOT_READY',
+      'errors.ownerNotReady',
+      {
+        uz: 'Bu maydon hozircha karta orqali toʻlov qabul qila olmaydi. Pul yechilmadi — keyinroq urinib koʻring.',
+        ru: 'Эта площадка пока не может принимать оплату картой. Деньги не списаны — попробуйте позже.',
+        en: 'This pitch cannot take card payments yet. Nothing was charged — please try again later.',
+      },
+    ],
+  ] as const)(
+    '409 %s: its own text in uz/ru/en, a warning, never "slot taken" or unclear',
+    async (code, key, texts) => {
+      const error = new ApiError('Backend prose', 409, code)
+      expect(errorMessageKey(error)).toBe(key)
+      expect(errorTone(key)).toBe('warning')
+      expect(isCardPaymentsRefusal(error)).toBe(true)
+      expect(isUnclearPaymentError(error)).toBe(false)
+      expect(isDeclineKey(key)).toBe(false)
+      for (const [language, text] of Object.entries(texts)) {
+        await i18n.changeLanguage(language)
+        expect(errorMessage(error)).toBe(text)
+      }
+      await i18n.changeLanguage('uz')
+    },
+  )
+
+  it('a plain 409 is not a card-payments refusal', () => {
+    expect(isCardPaymentsRefusal(new ApiError('Slot taken', 409))).toBe(false)
+    expect(isCardPaymentsRefusal(new ApiError('x', 409, 'PHONE_REQUIRED'))).toBe(false)
   })
 
   it('a wrong confirmation code is a decline the player may retry', () => {

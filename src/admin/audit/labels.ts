@@ -208,6 +208,7 @@ export const FIELD_LABELS: Record<string, FieldLabel> = {
   // No longer a setting (the service-fee model has no rounding); kept for old entries.
   paymentRoundingStep: { label: 'Narxni yaxlitlash (eski)', kind: 'money' },
   defaultMinBookingAmount: { label: 'Standart minimal toʻlov', kind: 'money' },
+  cardPaymentsEnabled: { label: 'Karta orqali toʻlovlar', kind: 'bool' },
   // A team of a team game (T10), logged as `teamA.<field>` / `teamB.<field>`.
   remainderStatus: {
     label: 'Qoldiq holati',
