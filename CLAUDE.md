@@ -54,6 +54,7 @@ src/
 │   ├── bookings/     #   Oʻyinlarim list, booking detail, pay the rest, cancel, review; status.ts = THE status → badge mapping
 │   ├── cards/        #   Kartalarim, AddCardSheet (number → SMS), CardRow
 │   ├── components/   #   shared Mini App UI from the design's Components frames
+│   ├── config/       #   GET /api/config: useCardPaymentsOff (start, visibilitychange, 409 flips it) + CardPaymentsOffNotice
 │   ├── games/        #   team game detail, chat, Oʻyinlarim games section, UnclearOutcome; status.ts = THE game status → badge mapping
 │   ├── layout/       #   TabBar (player tabs, or owner tabs via props), TabScreen
 │   ├── map/          #   YandexMap (the one map component) + yandexMaps.ts (loader, API wrapper)
@@ -618,6 +619,16 @@ booking. This overrides the multi-slot selection drawn in the design
 (`Maydon / 3 soat tanlangan`). Unavailable slots (`available: false`, no
 price) are disabled; the date strip runs from today (Tashkent) to 28 days
 ahead, the backend's 4-week window (`app.booking.max-weeks-ahead`).
+
+**Card payments switch.** `GET /api/config` → `cardPaymentsEnabled` (public), read on start
+(`main.tsx`), again on every `visibilitychange`, and set to off by any 409
+`CARD_PAYMENTS_DISABLED` (the API client's `onError`). Off → the stadium page, checkout, the
+pay-the-rest sheets, team create / join and Kartalarim's "Karta qoʻshish" show
+`CardPaymentsOffNotice` ("Onlayn bron qilish tez orada ishga tushadi", the stadium phone,
+support) instead; browsing and owner mode are untouched. Only a clear `false` turns flows off.
+409 `CARD_PAYMENTS_DISABLED` / `OWNER_NOT_READY` are `isCardPaymentsRefusal`: never "slot
+taken", never unclear, never retried. Admin: Sozlamalar → "Karta orqali toʻlovlar"
+(`/api/admin/settings/card-payments`), confirmed both ways.
 
 **Paying.** `POST /api/bookings` creates and charges in one call, and
 `pay-remainder` charges a saved card; both go through `payment/machine.ts`
